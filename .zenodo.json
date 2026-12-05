@@ -1,12 +1,33 @@
 {
   "title": "Kill Swarm: an open, pre-registered forecasting engine for research claims (software)",
   "upload_type": "software",
-  "creators": [{"name": "Sarin, Taj", "affiliation": "Tempus Innovation Corp."}],
+  "creators": [
+    {
+      "name": "Sarin, Taj",
+      "affiliation": "Tempus Innovation Corp.",
+      "orcid": "0009-0007-4277-7204"
+    }
+  ],
   "license": "MIT",
-  "keywords": ["forecasting", "research integrity", "pre-registration", "Brier score", "LLM critics", "falsification"],
+  "keywords": [
+    "forecasting",
+    "research integrity",
+    "pre-registration",
+    "Brier score",
+    "LLM critics",
+    "falsification"
+  ],
   "description": "<p>Simulated objections to research claims, each with the test that would settle it, plus a hash-chained, timestamped forecast ledger scored against base rates (protocol P1, first evaluation at 20 resolved prospective claims).</p><p>Calibration 1 (protocol P2, 11 resolved retrospective claims) found no forecasting arm distinguishable from a constant 0.5, so the tool is used as an objection generator first (protocol P3). Every report is simulated critique, not expert opinion.</p><p>Developed by Taj Sarin with AI assistance (Claude, Anthropic).</p>",
   "related_identifiers": [
-    {"identifier": "10.5281/zenodo.24859197", "relation": "isDocumentedBy", "scheme": "doi"},
-    {"identifier": "https://github.com/AstroTaj91/kill-swarm", "relation": "isSupplementTo", "scheme": "url"}
+    {
+      "identifier": "10.5281/zenodo.24859197",
+      "relation": "isDocumentedBy",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/AstroTaj91/kill-swarm",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
   ]
 }

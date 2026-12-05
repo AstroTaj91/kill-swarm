@@ -8,6 +8,7 @@ authors:
     given-names: Taj
     affiliation: "Tempus Innovation Corp."
     email: consult@tempusinnovation.com
+    orcid: "https://orcid.org/0009-0007-4277-7204"
 repository-code: "https://github.com/AstroTaj91/kill-swarm"
 license: MIT
 keywords: [forecasting, research integrity, pre-registration, Brier score, LLM critics, falsification]
@@ -21,6 +22,7 @@ preferred-citation:
     - family-names: Sarin
       given-names: Taj
       affiliation: "Tempus Innovation Corp."
+      orcid: "https://orcid.org/0009-0007-4277-7204"
   year: 2026
   publisher: {name: Zenodo}
   doi: 10.5281/zenodo.24859197
