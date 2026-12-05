@@ -1,0 +1,27 @@
+{
+ "claim_id": "p1-m11-hidden-hardware-sweep",
+ "claim_text": "At least one object currently carried as a natural near-Earth asteroid in the JPL/MPC catalogue (as of 5 Dec 2026) is launch hardware (a spent upper stage or spacecraft) from an identified launch, shown by a backward-integrated low-speed Earth-Moon departure within days of a catalogued escape launch AND a fitted area-to-mass ratio too large for a natural rock.",
+ "claim_type": "candidate_object",
+ "measurable": "Passes if, after a blind method proof (at least 3 of 4 known artificial objects matched to the correct launch), at least one still-catalogued object has a launch match with chance probability under 1% from pre-registered null runs (shuffled launch dates and a synthetic natural Earth-like population through the same pipeline), a fitted A/m of at least 0.003 m2/kg (or a spectrum showing artificial material), and the match is reproduced with a second orbit-fitting tool and a second integrator (T3).",
+ "method": "Refit orbits of Earth-like-orbit near-Earth asteroids from MPC astrometry with a solar-radiation-pressure term (REBOUND/ASSIST on JPL DE ephemerides), integrate covariance clones back to 1959, match slow Earth-Moon departures against GCAT's record of escape launches, measure the chance-coincidence rate with null runs, then check survivors with Find_Orb or OpenOrb and JPL Horizons or GMAT.",
+ "evidence": [
+  "JPL SBDB (checked 5 Dec 2026): 1,714 NEAs on Earth-like orbits (a 0.85-1.15 au, e<0.2, i<12 deg); 280 have arcs over a year; only 23 asteroids in the whole catalogue have a fitted A1 term",
+  "Confirmed artificial objects (2020 SO, 2018 CN41, 2022 UQ1, 2018 AV2, 2023 NM) are deleted from SBDB",
+  "Known artificial A/m 0.01-0.015 m2/kg (Gray's fits); strongest natural Earth-like A/m about 0.0005-0.0006 m2/kg (from JPL A1)",
+  "Disclosure: before this card, the operator listed JPL's stored A1 values for the 23 asteroids that have them; no refits, backward runs or launch matching had been done"
+ ],
+ "prior_work": [
+  "Battle et al. 2024, PSJ 5, 96 (2020 SO)",
+  "Hibberd 2025, arXiv:2506.09478 (dark comets vs Venera probes, Tisserand)",
+  "ESA ASIPS (SDC9 paper 74, 2025), forward screening of NEOCP",
+  "Bill Gray, sat_id and pseudo-MPECs",
+  "Loeb & Cloete 2025 (2005 VL1) and rebuttals by McDowell and Spada"
+ ],
+ "data_sources": [
+  "JPL SBDB API",
+  "MPC observations API",
+  "GCAT hcocat/lprcat/deepcat (J. McDowell)",
+  "JPL DE441 ephemeris",
+  "JPL Horizons"
+ ]
+}

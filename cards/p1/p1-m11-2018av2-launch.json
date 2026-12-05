@@ -1,0 +1,20 @@
+{
+ "claim_id": "p1-m11-2018av2-launch",
+ "claim_text": "The known artificial object 2018 AV2 (ZA9872D; Gray's fitted A/m 0.0145 m2/kg; launch unknown) can be tied to one specific catalogued launch by a backward-integrated Earth-Moon departure matching that launch's date, with a chance probability under 1%.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the backward-integration clone cloud of 2018 AV2, fitted with a solar-radiation-pressure term, departs the Earth-Moon system within the pre-registered window of exactly one GCAT escape launch, the null runs give a chance probability under 1%, and a second integrator reproduces the departure date.",
+ "method": "Refit 2018 AV2's astrometry with an A/m term, integrate clones back to 1959, match against GCAT escape launches, null runs with shuffled launch dates, check with JPL Horizons or GMAT.",
+ "evidence": [
+  "Gray's pseudo-MPEC fits AMR 0.014483 +/- 0.000901 m2/kg and lists it as an unidentified artsat",
+  "The Apollo 10 'Snoopy' identification was suggested and then abandoned by Gray; a Fourmilab forum post claims a 98% match"
+ ],
+ "prior_work": [
+  "Bill Gray, projectpluto.com/pluto/mpecs/2018av2.htm"
+ ],
+ "data_sources": [
+  "MPC/Gray astrometry for 2018 AV2",
+  "GCAT",
+  "JPL DE441",
+  "JPL Horizons"
+ ]
+}
