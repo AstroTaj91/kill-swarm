@@ -62,3 +62,6 @@ An arm is also marked incomplete if any planned case ends with no scored run. Wi
 - **Cause definitions.** Critics and the judge see the same one-line cause descriptions as the grader.
 - **Cards.** An optional `method` field on a card (how the claim was or would be checked) is part of the card and is shown to critics and the judge.
 - **Stability.** Measure 5 uses only cases with at least 2 scored repeats; the number of such cases is reported (`n_cases_for_stability`).
+
+### Amendment P2-A4 (5 Dec 2026, before any calibration run)
+To cut cost, at Taj's request: the panel_sonnet arm is dropped from this calibration (arms: base, single, samples, panel); each model arm runs 2 repeats per case instead of 3 (stability is computed from these 2); the total budget is 15.00 USD (per-run cap unchanged at 1.00 USD). Taj approved the 11 cards and the outcome notes on 4 Dec 2026, 22:26 Toronto time. All other P2 rules and amendments stand.
