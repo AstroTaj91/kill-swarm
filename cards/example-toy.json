@@ -1,0 +1,9 @@
+{
+  "claim_id": "toy-coin-14of20",
+  "claim_text": "A coin flipped 20 times that lands heads 14 times is biased.",
+  "claim_type": "toy_example",
+  "measurable": "Probability of heads differs from 0.5.",
+  "evidence": ["Observed 14 heads in 20 flips, one run, one coin."],
+  "prior_work": ["Exact binomial test; standard textbook material."],
+  "data_sources": ["The 20 recorded flips (illustrative, harmless toy example)."]
+}

@@ -1,0 +1,135 @@
+"""Append-only, hash-chained forecast ledger (JSON Lines).
+
+A forecast says, before the outcome is known: the probability a claim dies (p_kill)
+and, if it dies, the probability of each cause. Entries are chained by SHA-256 so a
+later edit is detectable; the public timestamp is the git commit that adds the line.
+"""
+import hashlib, json, math, os
+from datetime import datetime, timezone
+
+CAUSES = ["statistics", "identifiability", "error_calibration", "prior_art",
+          "routine_unpublished", "our_error", "determinism", "other"]
+
+def _now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+def _hash(obj):
+    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()
+
+def parse_time(s):
+    """ISO 8601 string with a UTC offset -> aware datetime. Raises ValueError otherwise."""
+    if not isinstance(s, str):
+        raise ValueError(f"time must be an ISO 8601 string, got {s!r}")
+    try:
+        t = datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"time is not ISO 8601: {s!r}") from None
+    if t.tzinfo is None or t.utcoffset() is None:
+        raise ValueError(f"time needs a UTC offset (e.g. +00:00): {s!r}")
+    return t
+
+def _head_path(path):
+    return path + ".head"
+
+def read(path):
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+def verify(path):
+    """True if every entry's hash and back-link are intact AND the head file matches.
+
+    The head file (`<ledger>.head`: entry count + last hash) is rewritten on every append,
+    so deleting entries from the end is caught as long as the head file is left alone.
+    Anyone who can edit both files can still rewrite history; the git history is the
+    real public timestamp. Never raises: any malformed content gives False.
+    """
+    try:
+        entries = []
+        if os.path.exists(path):
+            with open(path) as f:
+                entries = [json.loads(line) for line in f if line.strip()]
+        prev = "0" * 64
+        for e in entries:
+            if not isinstance(e, dict) or not isinstance(e.get("prev"), str) or not isinstance(e.get("hash"), str):
+                return False
+            body = {k: v for k, v in e.items() if k != "hash"}
+            if e["prev"] != prev or _hash(body) != e["hash"]:
+                return False
+            prev = e["hash"]
+        hp = _head_path(path)
+        if not os.path.exists(hp):
+            return not entries  # a non-empty ledger with no head file cannot be checked
+        with open(hp) as f:
+            head = json.load(f)
+        return head == {"count": len(entries), "last_hash": prev}
+    except Exception:
+        return False
+
+def _append(path, entry):
+    entries = read(path)
+    entry["prev"] = entries[-1]["hash"] if entries else "0" * 64
+    entry["hash"] = _hash(entry)
+    with open(path, "a") as f:
+        f.write(json.dumps(entry, sort_keys=True) + "\n")
+    tmp = _head_path(path) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump({"count": len(entries) + 1, "last_hash": entry["hash"]}, f)
+    os.replace(tmp, _head_path(path))
+    return entry
+
+def _check_when(entries, when, ordered):
+    t = parse_time(when)
+    if ordered and entries:
+        try:
+            last = parse_time(entries[-1]["time"])
+        except (KeyError, ValueError):
+            last = None
+        if last is not None and t < last:
+            raise ValueError(f"time {when} is earlier than the previous entry ({entries[-1]['time']})")
+
+def register(path, claim_id, claim_text, claim_type, p_kill, cause_probs,
+             source="human", mode="prospective", when=None):
+    if not 0.0 <= p_kill <= 1.0:
+        raise ValueError("p_kill must be between 0 and 1")
+    bad = set(cause_probs) - set(CAUSES)
+    if bad:
+        raise ValueError(f"unknown causes: {sorted(bad)}")
+    for k, v in cause_probs.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or not 0.0 <= v <= 1.0:
+            raise ValueError(f"cause_probs[{k!r}] must be a finite number between 0 and 1")
+    if cause_probs and abs(sum(cause_probs.values()) - 1.0) > 1e-6:
+        raise ValueError("cause_probs must sum to 1")
+    entries = read(path)
+    if any(e["kind"] == "resolution" and e["claim_id"] == claim_id for e in entries):
+        raise ValueError("claim already resolved; a forecast must come before the outcome")
+    when = when or _now()
+    _check_when(entries, when, ordered=True)
+    return _append(path, {"kind": "forecast", "claim_id": claim_id, "claim_type": claim_type,
+                          "claim_sha256": hashlib.sha256(claim_text.encode()).hexdigest(),
+                          "p_kill": p_kill, "cause_probs": cause_probs, "source": source,
+                          "mode": mode, "time": when})
+
+def resolve(path, claim_id, killed, cause=None, evidence="", when=None):
+    if killed and cause not in CAUSES:
+        raise ValueError(f"cause must be one of {CAUSES}")
+    entries = read(path)
+    if any(e["kind"] == "resolution" and e["claim_id"] == claim_id for e in entries):
+        raise ValueError("claim already resolved")
+    when = when or _now()
+    # Same rule as register: not before the previous entry, and not before the latest forecast
+    # for this claim (an outcome cannot precede the forecast it resolves). Compared as datetimes.
+    _check_when(entries, when, ordered=True)
+    t = parse_time(when)
+    for e in entries:
+        if e.get("kind") == "forecast" and e.get("claim_id") == claim_id:
+            try:
+                ft = parse_time(e["time"])
+            except (KeyError, ValueError):
+                continue
+            if t < ft:
+                raise ValueError(f"time {when} is earlier than the forecast for {claim_id} ({e['time']})")
+    return _append(path, {"kind": "resolution", "claim_id": claim_id, "killed": bool(killed),
+                          "cause": cause if killed else None, "evidence": evidence,
+                          "time": when})

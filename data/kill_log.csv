@@ -1,0 +1,12 @@
+case_id,claim,claim_type,killed,cause,resolved,source_doc
+m10-xray,X-ray catalogue features add close-binary detection power for young stars,detection_method,yes,statistics,2026-12-01,Mission_10_Young_Binary_Sieve.md
+m5-stein2051b,DPAC planet candidate around Stein 2051 B is a planet,candidate_object,yes,identifiability,2026-12-04,Gaia_DR4_Wobble_Sieve.md
+m5-three-survivors,Three white-dwarf survivors in the first DR4 sweep are real signals,candidate_object,yes,error_calibration,2026-12-04,Discovery_Missions.md
+sarin-window-discovery,The Sarin window is a new discovery,novelty_claim,yes,routine_unpublished,2026-12-01,Discovery_Missions.md
+tool-bugs-new,Two new bugs in jplephem and GMAT,novelty_claim,yes,prior_art,2026-12-02,Discovery_Missions.md
+gmat-0p8km,GMAT flyby altitude agrees within 0.8 km,numerical_result,yes,our_error,2026-12-02,Discovery_Missions.md
+sarin-2035-single-optimum,The 2035 window has one optimum at 108.3 m/s,numerical_result,yes,determinism,2026-12-02,Discovery_Missions.md
+m2-depot-findings,Mission 2 depot findings hold in the real model and GMAT,numerical_result,no,,2026-12-01,Discovery_Missions.md
+m5-gaia4b-recovery,The Wobble Sieve recovers Gaia-4b,detection_method,no,,2026-11-30,Discovery_Missions.md
+m8-parker-c3,Parker & Anderson C3 offset is real,numerical_result,no,,2026-12-01,Mission_8_Trajectory_Reproducibility_Audit.md
+v040-jah-conclusion,Jah et al. plane-change conclusion reproduces,numerical_result,no,,2026-12-03,Discovery_Missions.md

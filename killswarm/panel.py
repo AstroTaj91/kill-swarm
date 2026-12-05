@@ -1,0 +1,276 @@
+"""AI critic panel: independent persona critics, one judge, hard cost cap.
+
+Every report is simulated critique, not expert opinion.
+"""
+import json, math, os, statistics
+from . import ledger, providers, verify
+from .personas import PERSONAS
+from .schema import validate_critique
+
+HEADER = "Simulated critique, not expert opinion."
+ARMS = ("panel", "single", "samples", "base")
+
+SCHEMA_TEXT = f"""Return ONLY one JSON object, no prose, no code fences, with exactly this shape:
+{{"p_kill": <number 0 to 1: probability this claim, as written, will be withdrawn, corrected or shown not new>,
+ "cause_probs": {{<one key per cause, values sum to 1>}},
+ "objections": [{{"text": "<the objection>", "cause": "<one cause>", "severity": <integer 1 to 5>,
+                 "test": "<concrete test that would settle it>", "citations": ["<arXiv id, DOI or full reference>"]}}]}}
+The fixed cause list is: {", ".join(ledger.CAUSES)}.
+Every objection must include a concrete test that would settle it (what to run, on what data, what result would count). Do not invent citations; leave citations empty if unsure."""
+
+def persona_system(p):
+    return (f"ROLE: CRITIC. You are the {p['name']}. {p['stance']}\nChecklist:\n"
+            + "\n".join(f"- {c}" for c in p["checklist"])
+            + "\nYou review alone and never see other critics.\n\n" + SCHEMA_TEXT)
+
+NEUTRAL_SYSTEM = ("ROLE: NEUTRAL REVIEWER. You are a careful, neutral reviewer. Try to find how this claim could be wrong, "
+                  "not new, or not checkable, and say how likely it is to be killed.\n\n" + SCHEMA_TEXT)
+
+JUDGE_SYSTEM = ("ROLE: JUDGE. You are given anonymous critiques of one claim. Merge duplicate objections, rank the rest by "
+                "importance, and give one calibrated forecast. In each merged objection set raised_by to the number of critics "
+                "who raised it. Do not add objections nobody raised.\n\n" + SCHEMA_TEXT
+                + '\nEach objection may also carry "raised_by": <integer>.')
+
+def user_prompt(card, base_rate):
+    s = "CLAIM CARD\n" + json.dumps(card.to_dict(), indent=1)
+    if base_rate is not None:
+        s += (f"\n\nBase rate: {base_rate:.0%} of past claims of type '{card.claim_type}' in this program were killed. "
+              "Treat it as a prior, not a verdict.")
+    return s
+
+def parse_json(text):
+    """First JSON object in text, tolerant of code fences and chatter; None if none."""
+    t = text.strip()
+    dec = json.JSONDecoder()
+    pos = t.find("{")
+    while pos != -1:
+        try:
+            obj, _ = dec.raw_decode(t[pos:])
+            if isinstance(obj, dict):
+                return obj
+        except ValueError:
+            pass
+        pos = t.find("{", pos + 1)
+    return None
+
+class _Run:
+    """Tracks calls, tokens, cost and the budget stop."""
+    def __init__(self, provider, budget):
+        self.provider, self.budget = provider, budget
+        self.log, self.spent, self.stopped = [], 0.0, False
+        self.tin = self.tout = 0
+
+    def call(self, role, model, system, user, max_tokens=4000, tag=""):
+        worst = providers.worst_case_cost(model, system, user, max_tokens)
+        if self.spent + worst > self.budget:  # hard cap: refuse if this call could push us over
+            self.stopped = True
+            return None
+        rec = {"role": role, "tag": tag, "model": model, "system": system, "user": user}
+        try:
+            r = self.provider.complete(model, system, user, max_tokens)
+        except Exception as e:
+            rec["error"] = f"{type(e).__name__}: {e}"
+            # failed attempts may still have been billed: charge the worst case for each
+            self.spent += worst * getattr(e, "failed_attempts", 1)
+            self.stopped = self.stopped or self.spent > self.budget
+            self.log.append(rec)
+            return None
+        c = providers.cost(model, r["input_tokens"], r["output_tokens"])
+        c += worst * r.get("failed_attempts", 0)
+        rec["failed_attempts"] = r.get("failed_attempts", 0)
+        self.spent += c;
+        self.stopped = self.stopped or self.spent > self.budget
+        self.tin += r["input_tokens"]; self.tout += r["output_tokens"]
+        rec.update(text=r["text"], input_tokens=r["input_tokens"], output_tokens=r["output_tokens"], cost_usd=c)
+        self.log.append(rec)
+        return r["text"]
+
+    def critique(self, role, model, system, user, tag):
+        """One call, validate, ONE repair call on failure. Returns (critique or None, errors)."""
+        text = self.call(role, model, system, user, tag=tag)
+        if text is None:
+            return None, ["no response (budget stop or call error)"]
+        obj = parse_json(text)
+        crit, errs = (None, ["no JSON object found"]) if obj is None else validate_critique(obj)
+        if crit:
+            return crit, []
+        fix = (user + "\n\nYour previous reply was:\n" + text + "\n\nIt failed validation:\n"
+               + "\n".join(f"- {e}" for e in errs) + "\nReturn ONLY the corrected JSON object.")
+        text2 = self.call(role + "_repair", model, system, fix, tag=tag)
+        if text2 is None:
+            return None, errs + ["repair not attempted (budget stop or call error)"]
+        obj = parse_json(text2)
+        crit, errs2 = (None, ["no JSON object found after repair"]) if obj is None else validate_critique(obj)
+        return (crit, []) if crit else (None, errs2)
+
+def base_arm_forecast(card, pool):
+    """P2 base arm. pool: leave-one-out rows (score.loo_pool), so only cases resolved before the
+    claim's own resolution. p_kill = Laplace-smoothed kill rate for the claim type (else overall,
+    else 0.5); causes = Laplace-smoothed distribution of causes of earlier killed cases (uniform if none)."""
+    from . import score
+    rates = score.base_rates(pool)
+    p = rates.get(card.claim_type, rates.get("_all", 0.5))
+    causes = [r["cause"] for r in pool if r["killed"] and r.get("cause") in ledger.CAUSES]
+    k = len(ledger.CAUSES)
+    cp = {c: (causes.count(c) + 1) / (len(causes) + k) for c in ledger.CAUSES}
+    return {"p_kill": p, "cause_probs": cp, "objections": []}
+
+def mechanical_merge(critiques):
+    ps = [c["p_kill"] for c in critiques]
+    cp = {k: sum(c["cause_probs"][k] for c in critiques) / len(critiques) for k in ledger.CAUSES}
+    tot = sum(cp.values())
+    objs = [dict(o, raised_by=1) for c in critiques for o in c["objections"]]
+    return {"p_kill": statistics.median(ps), "cause_probs": {k: v / tot for k, v in cp.items()},
+            "objections": objs}
+
+def _norm(s):
+    return " ".join(s.lower().split())
+
+def constrain_judge(final, critiques):
+    """Enforce, in code, what the judge prompt only asks for. Edits `final` in place.
+
+    - raised_by must be 1..number of valid critics, else it is set to 1.
+    - citations no critic gave are dropped.
+    - an objection whose cause no critic stated with a concrete test stays vague.
+    """
+    n = len(critiques)
+    concrete = {o["cause"] for c in critiques for o in c["objections"] if not o["vague"]}
+    given = {_norm(x) for c in critiques for o in c["objections"] for x in o["citations"]}
+    given_ids = {i for c in critiques for o in c["objections"] for i in verify.extract_ids(o["citations"])}
+    for o in final["objections"]:
+        if not 1 <= o["raised_by"] <= n:
+            o["raised_by"] = 1
+        o["citations"] = [x for x in o["citations"]
+                          if (set(verify.extract_ids([x])) & given_ids) or _norm(x) in given]
+        if not o["vague"] and o["cause"] not in concrete:
+            o["vague"] = True
+    return final
+
+def _judge_prompt(card, critiques, base_rate):
+    parts = [user_prompt(card, base_rate)]
+    for i, c in enumerate(critiques):
+        parts.append(f"CRITIC {chr(65 + i)}\n" + json.dumps(
+            {"p_kill": c["p_kill"], "cause_probs": c["cause_probs"],
+             "objections": [{k: o[k] for k in ("text", "cause", "severity", "test", "citations")}
+                            for o in c["objections"]]}, indent=1))
+    return "\n\n".join(parts)
+
+def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claude-opus-5-5",
+             personas=None, base_rate=None, budget_usd=1.0, out_dir=None, arm="panel",
+             verify_citations=False, fetch=None, base_pool=None):
+    if arm not in ARMS:
+        raise ValueError(f"arm must be one of {ARMS}")
+    if (isinstance(budget_usd, bool) or not isinstance(budget_usd, (int, float))
+            or not math.isfinite(budget_usd) or budget_usd <= 0):
+        raise ValueError("budget_usd must be a finite number greater than 0")
+    personas = personas or PERSONAS
+    run = _Run(provider, budget_usd)
+    user = user_prompt(card, base_rate)
+    critiques, dropped, final, fell_back = [], [], None, False
+
+    if arm == "base":  # no model calls: leave-one-out base rate and cause history (P2)
+        final = base_arm_forecast(card, base_pool or [])
+    elif arm == "single":
+        final, errs = run.critique("single", judge_model, NEUTRAL_SYSTEM, user, "single")
+        if final is None:
+            dropped.append({"critic": "single", "errors": errs})
+        else:
+            critiques = [final]
+    else:
+        if arm == "panel":
+            jobs = [(p["id"], persona_system(p)) for p in personas]
+        else:
+            jobs = [(f"sample_{i + 1}", NEUTRAL_SYSTEM) for i in range(len(personas))]
+        for tag, system in jobs:  # sequential; each job is independent, so this could run in parallel
+            c, errs = run.critique("critic", critic_model, system, user, tag)
+            if c:
+                critiques.append(c)
+            else:
+                dropped.append({"critic": tag, "errors": errs})
+            if run.stopped:
+                break
+        if len(critiques) == 1 and not run.stopped:
+            final = critiques[0]
+        elif critiques:
+            jc = None
+            if not run.stopped:
+                jc, _ = run.critique("judge", judge_model, JUDGE_SYSTEM,
+                                     _judge_prompt(card, critiques, base_rate), "judge")
+            if jc:
+                final = constrain_judge(jc, critiques)
+            else:
+                final, fell_back = mechanical_merge(critiques), True
+
+    objs = sorted(final["objections"], key=lambda o: (-o["severity"], -o["raised_by"])) if final else []
+    ranked = [o for o in objs if not o["vague"]]
+    vague = [o for o in objs if o["vague"]]
+    cites = [c for o in ranked for c in o["citations"]]
+    unverified = []
+    for c in cites:
+        if not verify.extract_ids([c]):
+            unverified.append(f"{c}: no identifier")
+    report = {
+        "header": HEADER, "claim_id": card.claim_id, "arm": arm,
+        "models": ({"critic": None, "judge": None} if arm == "base" else
+                   {"critic": None if arm == "single" else critic_model, "judge": judge_model}),
+        "p_kill": final["p_kill"] if final else None,
+        "cause_probs": final["cause_probs"] if final else None,
+        "objections": ranked, "vague": vague,
+        "critics_valid": len(critiques), "critics_dropped": dropped,
+        "judge_fallback": fell_back,
+        "calls": len([r for r in run.log if "error" not in r]),
+        "input_tokens": run.tin, "output_tokens": run.tout, "cost_usd": run.spent,
+        "budget_usd": budget_usd, "budget_stopped": run.stopped,
+        "complete": not run.stopped,
+        "unverified_citations": unverified,
+    }
+    if verify_citations:
+        res = verify.check(verify.extract_ids(cites), fetch)
+        report["citation_check"] = res
+        report["unverified_citations"] += [f"{i}: not found" for i in res["unverified"]]
+    if out_dir:
+        _save(out_dir, card, run, report)
+    return report
+
+def _save(out_dir, card, run, report):
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, "card.json"), "w") as f:
+        json.dump(card.to_dict(), f, indent=1)
+    with open(os.path.join(out_dir, "calls.jsonl"), "w") as f:
+        for r in run.log:
+            f.write(json.dumps(r) + "\n")
+    with open(os.path.join(out_dir, "report.json"), "w") as f:
+        json.dump(report, f, indent=1)
+    with open(os.path.join(out_dir, "report.md"), "w") as f:
+        f.write(to_markdown(report))
+
+def to_markdown(r):
+    L = [r["header"], "", f"# {r['claim_id']} ({r['arm']})", "", "## Forecast"]
+    if r["p_kill"] is None:
+        L.append("No forecast: no valid critic output.")
+    else:
+        L.append(f"- p_kill: {r['p_kill']:.2f}")
+        top = sorted(r["cause_probs"].items(), key=lambda kv: -kv[1])
+        L.append("- causes: " + ", ".join(f"{k} {v:.2f}" for k, v in top if v > 0))
+    if r["budget_stopped"]:
+        L.append("- BUDGET STOPPED: a call was refused by the cost cap; the run is incomplete and must not be registered as a full forecast.")
+    if r["judge_fallback"]:
+        L.append("- Judge output unusable; used a mechanical merge (median p_kill, mean causes).")
+    L += ["", "## Objections, ranked"]
+    for i, o in enumerate(r["objections"], 1):
+        L += [f"{i}. [{o['cause']}, severity {o['severity']}, raised by {o['raised_by']}] {o['text']}",
+              f"   - Test: {o['test']}"]
+        if o["citations"]:
+            L.append("   - Citations: " + "; ".join(o["citations"]))
+    if not r["objections"]:
+        L.append("None with a concrete test.")
+    L += ["", "## Vague objections (no concrete test, not ranked)"]
+    L += [f"- [{o['cause']}] {o['text']}" for o in r["vague"]] or ["None."]
+    if r["unverified_citations"]:
+        L += ["", "## Unverified citations"] + [f"- {c}" for c in r["unverified_citations"]]
+    if r["critics_dropped"]:
+        L += ["", "## Dropped critics"] + [f"- {d['critic']}: {'; '.join(d['errors'])}" for d in r["critics_dropped"]]
+    L += ["", "## Cost",
+          f"- calls {r['calls']}, tokens in {r['input_tokens']} out {r['output_tokens']}, "
+          f"cost ${r['cost_usd']:.4f} of ${r['budget_usd']:.2f} cap"]
+    return "\n".join(L) + "\n"

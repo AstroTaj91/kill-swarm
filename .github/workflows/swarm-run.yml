@@ -1,0 +1,50 @@
+name: swarm-run
+on:
+  workflow_dispatch:
+    inputs:
+      card: {description: "Path to claim card JSON", required: true, default: "cards/example-toy.json"}
+      arm: {description: "panel, single or samples", required: true, default: "panel", type: choice, options: [panel, single, samples]}
+      budget: {description: "Hard cost cap in USD", required: true, default: "1.0"}
+      register: {description: "Append forecast to the ledger and push", required: true, default: false, type: boolean}
+permissions:
+  contents: write
+concurrency:
+  group: swarm-run-ledger   # two runs must not append to the ledger at the same time
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      CARD: ${{ inputs.card }}
+      ARM: ${{ inputs.arm }}
+      BUDGET: ${{ inputs.budget }}
+      REGISTER: ${{ inputs.register }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . "anthropic>=0.40,<1"
+      - name: Check budget input
+        run: |
+          case "$BUDGET" in
+            ''|*[!0-9.]*|.*|*.|*.*.*) echo "budget must be a plain positive number"; exit 1;;
+          esac
+          python3 -c "import sys; v=float(sys.argv[1]); sys.exit(0 if 0 < v < float('inf') else 1)" "$BUDGET" \
+            || { echo "budget must be greater than 0"; exit 1; }
+      - name: Run panel
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          flag=""
+          if [ "$REGISTER" = "true" ]; then flag="--register"; fi
+          killswarm panel "$CARD" --arm "$ARM" --budget "$BUDGET" --out runs/run $flag
+      - uses: actions/upload-artifact@v4
+        with: {name: swarm-run, path: runs/run}
+      - name: Commit ledger line
+        if: ${{ inputs.register }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger/forecasts.jsonl ledger/forecasts.jsonl.head
+          git commit -m "Ledger: panel forecast for $CARD ($ARM)"
+          git push
