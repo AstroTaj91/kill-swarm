@@ -1,0 +1,20 @@
+{
+ "claim_id": "p1-m3-99p-activity",
+ "claim_text": "Comet 99P/Kowal 1 was active at 6.64 au from the Sun in July 2026 Rubin data.",
+ "claim_type": "candidate_object",
+ "measurable": "Passes if the extended profile is confirmed by deeper data or stacking of further Rubin epochs at a chance probability below 0.1%.",
+ "method": "Ring-excess statistic on two Rubin detections compared with 80 asteroid detections at signal-to-noise 7.5 to 12.5.",
+ "evidence": [
+  "Two detections at signal-to-noise about 9",
+  "Ring excess 0.49 and 0.80; 7.5% of controls exceed 0.45",
+  "Joint chance about 0.6% if independent"
+ ],
+ "prior_work": [
+  "Known distant activity of Centaurs and Jupiter-family comets",
+  "Earlier 99P observations"
+ ],
+ "data_sources": [
+  "Rubin alerts via Fink",
+  "IMCCE Miriade"
+ ]
+}

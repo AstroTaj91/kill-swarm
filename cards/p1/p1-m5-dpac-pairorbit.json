@@ -1,0 +1,24 @@
+{
+ "claim_id": "p1-m5-dpac-pairorbit",
+ "claim_text": "Among Gaia DR4 Exoplanet Candidate Catalogue entries whose host star has a co-moving wide companion resolved by Gaia, at least 5 candidates that are not already flagged by DPAC or in published work are better explained by the pair's own orbital acceleration than by a planet.",
+ "claim_type": "candidate_object",
+ "measurable": "Passes if at least 5 such candidates each show (a) an acceleration model explaining at least 90% of the candidate's Keplerian improvement in chi-square and (b) a DR4 acceleration for the companion that points the opposite way with a ratio giving a physically plausible mass ratio, and none of the 5 is already reported as a binary artefact.",
+ "method": "Cross-match all 9,595 catalogue entries with co-moving Gaia neighbours (parallax and proper motion consistent), pull DR4 epoch astrometry and acceleration solutions for both stars, fit single-star, acceleration and Keplerian models per star with errors rescaled to the jerk-model scatter, then test the opposite-sign acceleration pairing.",
+ "evidence": [
+  "Gaia DR4 released 2 Dec 2026 with a 9,595-entry Exoplanet Candidate Catalogue",
+  "One catalogue candidate (Gaia-ASOI-01310, around the white dwarf Stein 2051 B) was shown in a public preprint to be the A-B pair's orbital motion, using this method (doi:10.5281/zenodo.24851258)",
+  "A second DPAC candidate (Gaia DR3 1711005951573009792) has a plain acceleration explaining 99% of its signal in a quick look",
+  "Tool already reproduces DPAC orbits for candidates in its period range"
+ ],
+ "prior_work": [
+  "Gaia DR4 documentation and candidate catalogue validation",
+  "Giovinazzi et al. 2026 orbit of Stein 2051",
+  "El-Badry et al. 2021 wide binary catalogue",
+  "Literature on astrometric planet false positives from binaries"
+ ],
+ "data_sources": [
+  "Gaia DR4 Exoplanet Candidate Catalogue",
+  "Gaia DR4 epoch astrometry and nss_acceleration_astro",
+  "Gaia DR3 gaia_source for neighbours"
+ ]
+}

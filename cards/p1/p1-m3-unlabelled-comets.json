@@ -1,0 +1,22 @@
+{
+ "claim_id": "p1-m3-unlabelled-comets",
+ "claim_text": "Rubin's public alert stream contains about 61 detections of 21 known comets that carry no solar-system label, because Rubin associates an alert with a known object only within about 1 arcsec of prediction.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if at least 90% of the 61 detections are confirmed as the comet (consistent offset and motion across nights, no unrelated source at the position) and the labelling rule explains the missing labels.",
+ "method": "All 4,092 known comets propagated through 3,888 alert-producing exposures; Miriade positions; Fink cone searches within 20 arcsec.",
+ "evidence": [
+  "61 detections of 21 comets within 20 arcsec of prediction",
+  "Several show consistent multi-night offsets",
+  "Some detections are low signal-to-noise (5 to 7)"
+ ],
+ "prior_work": [
+  "Rubin solar-system processing documentation",
+  "Rubin Comet Catchers",
+  "Fink solar-system classifier"
+ ],
+ "data_sources": [
+  "Rubin alerts via Fink",
+  "IMCCE Miriade",
+  "MPC comet orbits"
+ ]
+}

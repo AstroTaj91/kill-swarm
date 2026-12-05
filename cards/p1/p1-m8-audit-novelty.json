@@ -1,0 +1,23 @@
+{
+ "claim_id": "p1-m8-audit-novelty",
+ "claim_text": "No published study has measured, across many papers, how often published lunar-flyby and cislunar trajectory results can be reproduced by an outsider from what the papers print, with a taxonomy of the causes of failure.",
+ "claim_type": "novelty_claim",
+ "measurable": "Passes if a pre-publication search of ADS, arXiv, Google Scholar, AIAA/AAS proceedings indexes and NASA NTRS finds no multi-paper reproducibility audit of trajectory results with a rate and cause taxonomy.",
+ "method": "Adversarial prior-art search before publishing, including grey literature and citation chase from single-paper validation studies.",
+ "evidence": [
+  "Earlier search (1 Dec 2026) found single-paper validations and tool-versus-tool check cases only",
+  "Blind spots then: ADS and paywalled proceedings"
+ ],
+ "prior_work": [
+  "Mehta (SJSU 2021) single-paper reproduction",
+  "NESC lunar check-cases",
+  "General computational reproducibility studies"
+ ],
+ "data_sources": [
+  "NASA ADS",
+  "arXiv",
+  "Google Scholar",
+  "NASA NTRS",
+  "AIAA and AAS proceedings indexes"
+ ]
+}

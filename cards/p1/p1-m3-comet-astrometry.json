@@ -1,0 +1,21 @@
+{
+ "claim_id": "p1-m3-comet-astrometry",
+ "claim_text": "Rubin detections of comets 357P and 218P lie about 5.6 to 7.0 arcsec from current orbit predictions, and the positions are good astrometry that would correct those orbits.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the offsets persist against the newest JPL and MPC orbits as of submission and the detections fit a refitted orbit to within about 1 arcsec.",
+ "method": "Miriade predictions compared with Rubin alert positions; offsets consistent in direction across nights.",
+ "evidence": [
+  "357P: 5 detections over 7 nights, offsets 6.7 to 7.0 arcsec, consistent direction",
+  "218P: 3 detections over 14 nights, offsets 5.6 to 6.1 arcsec",
+  "Both sources extended"
+ ],
+ "prior_work": [
+  "MPC and JPL orbit solutions for 357P and 218P"
+ ],
+ "data_sources": [
+  "Rubin public alerts via Fink",
+  "IMCCE Miriade",
+  "JPL SBDB",
+  "MPC"
+ ]
+}
