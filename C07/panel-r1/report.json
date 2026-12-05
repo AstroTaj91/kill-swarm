@@ -1,0 +1,114 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C07",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.38,
+ "cause_probs": {
+  "statistics": 0.08,
+  "identifiability": 0.1,
+  "error_calibration": 0.1,
+  "prior_art": 0.1,
+  "routine_unpublished": 0.12,
+  "our_error": 0.3,
+  "determinism": 0.16,
+  "other": 0.04
+ },
+ "objections": [
+  {
+   "text": "The claim text says 'lunar flyby altitude', but the windows are described as 'four published Mars windows'. The flyby body, reference radius and altitude definition are unclear, so the 0.8 km pass criterion is not tied to a defined quantity. This may be a mislabel or a wrong input.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "For each of the four windows, take the flyby body, epoch and altitude definition from the Sarin paper and the engine outputs. Recompute closest-approach altitude in both tools with one shared reference radius and frame. Report the per-window differences.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The altitude difference may depend on numerical settings rather than physics: integrator type, step control, tolerance, the event-location algorithm, GMAT version, and the initial guess for the differential corrector. Any of these could move the result across the 0.8 km bound.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Re-run all four windows over integrator tolerances from 1e-10 to 1e-13, at least two integrators, two GMAT versions, and perturbed corrector initial guesses, with the DE421 file and the engine commit pinned. The claim fails if any configuration exceeds 0.8 km.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "'Same ephemeris and force model' is asserted but not shown. Gravity degree and order, third-body list, SRP, relativity, constants such as GM_Moon, frames, time scale (TDB vs TT) and light-time settings may differ between the tools. Any unmatched term could produce offsets above 0.8 km.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Export both tools' force-model and frame/time configurations and diff them line by line. Toggle each term in turn and measure the altitude change. Compare state vectors at an epoch before the flyby to isolate any mismatch.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The 0.8 km threshold has no stated justification or uncertainty budget. It is not tied to integrator error, DE421 uncertainty or a mission requirement, and may have been chosen post hoc. No per-window table of altitudes and differences is given.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Derive the tolerance a priori from a combined integrator, interpolation and ephemeris error budget. Monte Carlo the initial states and publish a per-window table of engine altitude, GMAT altitude, difference and settings. Check that 0.8 km exceeds the numerical spread.",
+   "citations": [
+    "Folkner, W.M. et al. 2009, The Planetary and Lunar Ephemerides DE421, JPL IPN Progress Report 42-178"
+   ],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Cross-tool re-flying of trajectories is routine flight-dynamics verification that is usually not published, so this reads as a verification step rather than a discovery.",
+   "cause": "routine_unpublished",
+   "severity": 3,
+   "test": "Ask flight-dynamics groups whether they routinely cross-check trajectories in GMAT and record it only in internal V&V. If they do, reframe the claim as a verification note.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Four windows is a tiny sample for an 'every window' extreme-value claim. No negative controls show that the comparison would reject a wrong match.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Extend to 20 or more windows or a launch-date grid around each window and report the difference distribution with confidence intervals. Apply perturbed controls (epoch shifted 1 min, velocity perturbed 1 m/s, point-mass gravity), which should fail the 0.8 km criterion.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Because both tools share the ephemeris and force model, agreement tests only the propagator implementation. Shared assumptions or a common altitude definition could produce a match that the data cannot tell apart from correct replication.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Vary the altitude definition and the ephemeris (DE430 or DE440). Add a third independent tool. Check whether the agreement survives only under the correct definition.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "An equivalent engine-vs-GMAT flyby comparison may already appear in the Sarin paper's validation section or in the GMAT validation and tool-comparison literature.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Search the Sarin paper, NASA NTRS, AAS/AIAA proceedings, ADS and arXiv for GMAT cross-tool flyby comparisons on these windows. If a comparable agreement is already reported, the claim is not new.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20617,
+ "output_tokens": 16736,
+ "cost_usd": 0.09146779999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Folkner, W.M. et al. 2009, The Planetary and Lunar Ephemerides DE421, JPL IPN Progress Report 42-178: no identifier"
+ ]
+}

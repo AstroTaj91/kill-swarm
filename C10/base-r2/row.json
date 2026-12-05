@@ -1,0 +1,24 @@
+{
+ "row": {
+  "card_id": "C10",
+  "case_id": "sarin-2035-single-optimum",
+  "arm": "base",
+  "repeat": 2,
+  "p_kill": 0.25,
+  "top_cause": null,
+  "n_objections": 0,
+  "cost_usd": 0.0,
+  "runtime_min": 0.0,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": null,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": null,
+  "grade_cost_usd": 0.0
+ },
+ "grade": null
+}

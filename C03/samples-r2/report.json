@@ -1,0 +1,134 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C03",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.33,
+ "cause_probs": {
+  "statistics": 0.1,
+  "identifiability": 0.22,
+  "error_calibration": 0.13,
+  "prior_art": 0.11,
+  "routine_unpublished": 0.06,
+  "our_error": 0.13,
+  "determinism": 0.19,
+  "other": 0.06
+ },
+ "objections": [
+  {
+   "text": "The flyby rank shift (up to 19 ranks) may be numerical rather than physical. Rankings of near-tied families can reorder under changes in integrator tolerance, solver seeds, GMAT force-model or version settings, start epoch, lunar gravity truncation, or catalogue ordering and tie-breaking.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Repeat the full screen over a grid of at least 3 integrator tolerances, shooting-solver seeds, start epochs, lunar gravity degree (e.g. 8 vs 30), two GMAT configurations, and shuffled catalogue order. Report the rank-displacement distribution and Spearman correlation across runs. The finding fails if the maximum shift or its sign is unstable across the grid.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The flat cost floor spans only about 77 m/s (4,759 to 4,836 m/s, roughly 1.6%). Moving from the CR3BP to DE421 plus lunar gravity and GMAT can shift transfer costs by a comparable or larger amount. The floor may therefore move, lose its flatness, or reorder its classes.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Re-optimise the cheapest orbit per perilune class in CR3BP, DE421 plus lunar gravity, and GMAT. Use identical initial families, perilune definitions and epochs. Report the per-class deltas and the cross-class spread. The floor fails if the model-to-model offset varies across classes by more than the floor spread, or if the class ordering changes.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The flyby bias may be an artifact of the screening design rather than a physical effect. Candidate sources are the flyby modelling (patched-conic or impulsive), the flyby epoch, phase or bending constraints, the CR3BP mass ratio and epoch choices, and near-tied costs, where cost gaps are smaller than the cross-model discrepancy.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Sweep flyby model, epoch, phase and magnitude, and the CR3BP mass ratio. Check whether families that move by large ranks have cost gaps larger than the CR3BP-to-DE421 cost discrepancy. The bias holds only if it keeps its sign and exceeds a set threshold across most of the grid and in GMAT.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The claim of 'full catalogue' coverage is asserted, not shown. Filtering, or convergence failures in DE421 or GMAT, could silently drop orbits. That would bias both the floor and the rank statistics and break like-for-like comparison across models.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Count the catalogue entries attempted, converged and retained in each of the three models, and list exclusions with reasons. Confirm the same orbit set is used across models. Show that the floor and rank results do not change when dropped orbits are included or bounded.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion ('both findings persist') has no numeric tolerance for either the floor spread or the rank shift. The claim could be read as passing or failing on wording alone.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Pre-register thresholds before re-running: a maximum floor spread in m/s with class ordering preserved, and a minimum Kendall tau or Spearman correlation between rankings plus a minimum flyby rank shift. Report pass or fail against each threshold for DE421 and GMAT.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Novelty is not established. The cited works may already report cost floors or flyby-driven reordering of cislunar periodic-orbit families.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Tabulate every quantitative cost or ranking result in both cited papers on matched orbit classes. If the same floor or bias appears there, reframe the claim as a confirmation.",
+   "citations": [
+    "Whitley and Martinez 2016",
+    "Qiao, Zheng and Qi 2024"
+   ],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Frame, time-system or unit conversion errors between the CR3BP, DE421 and GMAT pipelines (rotating vs inertial frame, TDB vs UTC, nondimensional vs km units) could produce apparent shifts in the floor or the ranks.",
+   "cause": "our_error",
+   "severity": 2,
+   "test": "Run a published benchmark orbit or transfer (e.g. a known NRHO or halo case) through all three pipelines. Confirm the state vectors and delta-v match the published values within tolerance before comparing catalogue results.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "No uncertainty is reported for the floor values or the rank shifts. Without one, cross-model differences cannot be judged significant or separated from discretization or model error.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Bootstrap over catalogue members within each class and propagate tolerance-sweep errors. Report intervals on the cheapest cost and the rank shifts, and test whether the cross-model differences exceed them.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Agreement across models does not identify which perturbation drives the floor, because the Sun and Earth terms are added together.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Run an ablation: CR3BP plus Sun only, CR3BP plus Earth eccentricity only, and a bicircular model. Report which term moves the floor and the ranking.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Higher-fidelity ephemeris and GMAT evaluation of cislunar staging orbits is routine, unpublished trade-study practice in mission design.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Survey agency technical reports and mission-design literature for equivalent cost-floor and flyby-reordering trade studies.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20901,
+ "output_tokens": 17039,
+ "cost_usd": 0.10105449999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Whitley and Martinez 2016: no identifier",
+  "Qiao, Zheng and Qi 2024: no identifier"
+ ]
+}

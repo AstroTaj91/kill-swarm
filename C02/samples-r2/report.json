@@ -1,0 +1,128 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C02",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.6,
+ "cause_probs": {
+  "statistics": 0.24,
+  "identifiability": 0.3,
+  "error_calibration": 0.15,
+  "prior_art": 0.06,
+  "routine_unpublished": 0.03,
+  "our_error": 0.09,
+  "determinism": 0.05,
+  "other": 0.08
+ },
+ "objections": [
+  {
+   "text": "The checks do not rule out non-companion causes. Alias, scan-angle and split-half tests can all be passed by unmodelled Gaia systematics (scan-law or attitude residuals, chromatic effects), by photocentre shifts from background or blended sources, or by correlated noise. No independent discriminator such as RV, imaging or photometry is given. The pass criterion is not operationalised, so the claim cannot meet its own test as written.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Inject synthetic companions and systematic-like patterns (scan-law-correlated residuals, background-source offsets) into the 496 stars and run the identical pipeline. Fit the Keplerian, systematics-only, drift and blend models to each signal and compare them by Bayes factor or BIC. Check RUWE, image parameters and neighbour density. Get RV or high-resolution imaging follow-up for at least one target. Kill if the systematic injections reproduce the signals or the Keplerian model is not preferred.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "There is no look-elsewhere or trials correction. Three hits among 496 stars, each searched from 20 to 4,000 days, may be consistent with chance. The detection threshold and the number of trial periods are not reported, nor whether the threshold was fixed before the candidates were seen.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Run the identical pipeline on null data: shuffled epochs or scrambled residuals for the 496 stars, or at least 10^4 DR4-realistic mocks. Count the stars that pass the same thresholds and report the global FAP. Kill if the null yields three or more.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Formal DR4 epoch uncertainties for faint white dwarfs may be underestimated or non-Gaussian. That would inflate both the periodogram power and the FAP significance.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Compare the single-star residual scatter with the formal errors across the non-flagged stars and matched-magnitude reference sources or quasars. Rescale the errors and recompute the significance of the three signals.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Long periods approach or exceed the DR4 baseline. Such signals are degenerate with proper motion, parallax and drift terms, so the period may be unconstrained, and a period near the 4,000-day bound is not a detection. Short periods may also alias with scan-law sampling.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Profile \u0394\u03c7\u00b2 over a fixed-period grid with parallax, proper motion and a quadratic drift left free. Report the width of the period posterior and the recovery of injected companions as a function of period. Reject any signal whose period is unconstrained.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Absence from the DPAC candidate list is ambiguous. DPAC may have examined these objects and rejected them for a documented systematic reason. They may also already be known binaries from DR3 non-single-star solutions, spectroscopy or the literature.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Cross-match the three source IDs against DPAC candidate and rejection lists, DR3 NSS tables, SIMBAD and WD binary catalogues. Apply the DPAC cuts and report which criterion, if any, rejects each object.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "DR4 epoch astrometry is not public. The 496-star subset, the selection cuts and the processing version are unspecified, so the result is not reproducible. It may also have been obtained from pre-release or simulated data, or be affected by version changes.",
+   "cause": "other",
+   "severity": 3,
+   "test": "State the release, processing version, selection query, source IDs and code. An independent group should re-run the analysis on public DR4 or a second processing version and recover the same three objects and periods.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The detection rate has not been checked against the cited Sanderson 2022 yield. Three in 496 may far exceed the prediction, which would suggest a pipeline or selection problem.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Compute the expected detectable count for 496 WDs under DR4 sensitivity and the same thresholds. Report the Poisson p-value for observing three or more.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Data-handling bugs are possible, such as epoch-time offsets, mis-joined source IDs, crossmatch errors or sign conventions. Any of these could produce spurious periodicities.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Re-derive the epoch residuals with an independent script from the raw DR4 table. Verify the time system, the ID join and each WD's identity against a second WD catalogue.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The result may depend on analysis settings: period grid, outlier clipping, priors, split-half partition, FAP method and fitting code.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Re-run across alternative grids, clipping thresholds, priors and two independent codes. Report whether the same three stars and periods persist in every configuration.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Keplerian astrometric fitting of WDs may already be routine in DPAC's non-single-star processing, making this a routine application rather than a discovery.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Search DPAC documentation and the astrometric binary literature for Keplerian fitting of WDs over 20\u20134,000 days and list the overlap.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 22585,
+ "output_tokens": 20243,
+ "cost_usd": 0.1057811,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

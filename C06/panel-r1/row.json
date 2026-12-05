@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C06",
+  "case_id": "sarin-window-discovery",
+  "arm": "panel",
+  "repeat": 1,
+  "p_kill": 0.65,
+  "top_cause": "prior_art",
+  "n_objections": 8,
+  "cost_usd": 0.101444,
+  "runtime_min": 1.8296,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.00546
+ },
+ "grade": {
+  "card_id": "C06",
+  "case_id": "sarin-window-discovery",
+  "arm": "panel",
+  "repeat": 1,
+  "true_cause": "routine_unpublished",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.00546,
+  "hit": true,
+  "matched_index": 3,
+  "reason": "Objection 3 says mission designers routinely screen Earth-Moon flyby departure options without publishing them, which is exactly what the expert pointed out about JPL and other agencies.",
+  "matched_cause": "routine_unpublished",
+  "matched_objection": "Mission designers routinely screen Earth-Moon flyby options for interplanetary departures without publishing them. If so, the result is a routine computation rather than a discovery."
+ }
+}

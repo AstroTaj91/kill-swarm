@@ -1,0 +1,128 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C08",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.3,
+ "cause_probs": {
+  "statistics": 0.2,
+  "identifiability": 0.2,
+  "error_calibration": 0.12,
+  "prior_art": 0.06,
+  "routine_unpublished": 0.03,
+  "our_error": 0.2,
+  "determinism": 0.09,
+  "other": 0.1
+ },
+ "objections": [
+  {
+   "text": "The 571 d peak may be an alias or artefact of the Gaia scanning-law window function, the yearly window, correlated systematics, attitude errors or binary photocentre motion. Sparse pre-release epochs could fit rival periods about equally well, so recovery alone does not single out the planetary orbit.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Compute the spectral window for this source's actual epoch sampling. Compare the likelihood or BIC of the 571 d Keplerian against alias peaks (~365 d, scan-law sidelobes, P/2, 2P) and against a systematics-only nuisance model. Run the same pipeline on matched control stars and quasars. The claim passes only if 571 d is the top peak by a pre-stated margin and the controls show no comparable signal.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Pipeline settings (thresholds, detrending, search range) may have been tuned while looking at Gaia-4b. If so, the recovery is circular and does not validate the method blindly.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Freeze all settings on synthetic injections and non-target pre-release stars before unblinding. Run once on the Gaia-4b host and the controls with no further tuning. Report whether recovery and the control false-positive rate hold with the frozen settings.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "A single known-target recovery gives no completeness or false-alarm rate. The FAP is not quantified against a null distribution, so a lucky or chance peak cannot be ruled out.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Inject at least 1000 Keplerians spanning the Gaia-4b regime into real pre-release epoch cadence and report recovery fraction versus period and S/N. Build the null distribution from at least 10^4 scrambled-epoch realisations and from the quasars and test stars. Require the Gaia-4b peak's FAP to be below a pre-set threshold.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion ('within uncertainties of about 571 d') is undefined. It does not say whether the uncertainty is formal, bootstrap, MCMC or the published value, nor what multiple of it counts. A loose band would let aliases or wrong periods pass, and a too-tight band could reject a correct recovery.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Pre-register the estimator and tolerance, for example |P_rec \u2212 P_pub| < 2\u03c3_pub. Report the recovered period interval and count how many alias or trial periods would also pass.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Per-epoch formal uncertainties in the pre-release astrometry may be underestimated, with correlated along-scan errors. That would inflate significance and distort the 'within uncertainties' test.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Calibrate the error-inflation factor from the residual scatter of at least 100 quasars and non-companion stars. Rescale the errors to bring reduced chi-squared near 1, then recheck both the FAP and the period agreement.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The pre-release data are restricted, and per-epoch astrometry for this source may not be included. The claim may then be unverifiable by outsiders, or not runnable as described.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Confirm from the DR4 pre-release documentation that per-epoch along-scan data exist for this source ID. Release the pipeline commit, configuration and source IDs, and have an independent party with access reproduce the recovery.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Bugs in time-system, unit or reference-epoch handling, a misread published period, or confusing an alias with agreement could make a mismatch look like a match, or hide a real one.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Extract the published period and uncertainty independently from the source paper. Run the pipeline on synthetic data with a known injected ~571 d signal at different epochs. Verify the recovered period and phase, and check the time conversion against an independent implementation.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The recovered period may depend on random seeds, starting values, period-grid resolution, priors or software version.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Rerun across at least 20\u2013100 seeds and starting points, several grid resolutions, two software versions, and bootstrap epoch subsets. The claim holds only if every run stays within the stated tolerance.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Recovering an already-published planet is a validation, not a new detection, and should not be framed as a discovery.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Restate the claim explicitly as a validation. Run blind with Gaia-4b masked and report any signals that are new versus already published.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The published orbit may have been derived from epochs that overlap the pre-release sample, which would make the recovery non-independent.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Identify which epochs were used in the published orbit and repeat the recovery on the non-overlapping epochs only.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20036,
+ "output_tokens": 15847,
+ "cost_usd": 0.0938473,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

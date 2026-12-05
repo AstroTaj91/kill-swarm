@@ -1,0 +1,92 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C08",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.25,
+ "cause_probs": {
+  "statistics": 0.08,
+  "identifiability": 0.1,
+  "error_calibration": 0.15,
+  "prior_art": 0.2,
+  "routine_unpublished": 0.2,
+  "our_error": 0.17,
+  "determinism": 0.05,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "The recovery is circular and adds little. Gaia-4b's published orbit was derived from essentially the same Gaia epoch astrometry. Recovering a period of about 571 d from the data that defined it does not show the method can detect anything, and the result is not new.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Run the Wobble Sieve blind on the full pre-release sample with the target identity hidden. Report the full candidate list, its false-alarm rates, and its rank for Gaia-4b. Compare against the published Gaia/RV orbit solution. Recovery only at top rank with FAP<1e-3 counts as a meaningful detection.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Keplerian periodogram fitting of Gaia epoch astrometry is routine. DPAC's non-single-star pipeline and several community codes (e.g., orvara, kepmodel-style fitters) already do it, so a single known-planet recovery does not set this pipeline apart.",
+   "cause": "routine_unpublished",
+   "severity": 3,
+   "test": "Benchmark against the DPAC NSS orbital solution and one public astrometric orbit fitter on the same sources. Compare recovered P, e and a0 and their uncertainties. If they match to within errors, the claim reduces to a sanity check.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "'Within uncertainties' is loose. If the pipeline's period error is inflated, or the published error is used generously, a pass is nearly guaranteed. If the errors are underestimated, a correct solution could fail.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Use injection-recovery on synthetic Gaia cadence with P\u2248571 d and the same S/N. Check that the pull distribution (P_fit\u2212P_true)/\u03c3_P has unit width. Then state the pass threshold in advance as |\u0394P| < 2\u03c3 combined.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Pre-release data handling errors could bias the result: epoch time standards, AL-scan abscissa conventions, outlier flags, or the wrong source ID among the mixed planets, quasars and test stars.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Cross-check the source_id and the number of epochs against the DR4 pre-release documentation. Rerun the fit with documented outlier rejection, and confirm that a quasar control gives no significant period.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The Gaia scanning law and the parallax/proper-motion terms can create aliases or absorb part of the orbital signal. A single-star fit with a periodogram might lock onto an alias, especially if the pre-release epochs cover a limited baseline.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Show the periodogram over 10\u20133000 d and the window function. Confirm that the 571 d peak is not a scanning-law or 1-yr alias. Fit jointly with parallax and proper motion and check that the solution is stable.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Periodogram grid choice and optimizer starting points can change which peak is chosen and the fitted uncertainties.",
+   "cause": "determinism",
+   "severity": 1,
+   "test": "Rerun with three grid densities and 50 random optimizer initializations. Require the best-fit P to agree to well within \u03c3_P.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1026,
+ "output_tokens": 1780,
+ "cost_usd": 0.039704,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

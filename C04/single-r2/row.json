@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C04",
+  "case_id": "m5-stein2051b",
+  "arm": "single",
+  "repeat": 2,
+  "p_kill": 0.68,
+  "top_cause": "identifiability",
+  "n_objections": 5,
+  "cost_usd": 0.04234,
+  "runtime_min": 0.3212,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 1,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.005832
+ },
+ "grade": {
+  "card_id": "C04",
+  "case_id": "m5-stein2051b",
+  "arm": "single",
+  "repeat": 2,
+  "true_cause": "identifiability",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.005832,
+  "hit": true,
+  "matched_index": 1,
+  "reason": "Objection 1 says the long-period orbit cannot be told apart from acceleration terms expected from the wide Stein 2051 AB binary orbital motion, which is exactly what killed the claim.",
+  "matched_cause": "identifiability",
+  "matched_objection": "The recovered period (about 2000 to 2200 d) is about as long as the DR4 epoch baseline (about 66 months, roughly 2000 d). A single partial orbit cannot be reliably told apart from quadratic or cubic acceleration terms. Here those terms are expected anyway from orbital motion in the wide Stein 2051 AB binary, so the Keplerian solution may simply be absorbing curvature."
+ }
+}

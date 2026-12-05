@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C02",
+  "case_id": "m5-three-survivors",
+  "arm": "single",
+  "repeat": 1,
+  "p_kill": 0.68,
+  "top_cause": "statistics",
+  "n_objections": 6,
+  "cost_usd": 0.028748,
+  "runtime_min": 0.2094,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 1,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.005356
+ },
+ "grade": {
+  "card_id": "C02",
+  "case_id": "m5-three-survivors",
+  "arm": "single",
+  "repeat": 1,
+  "true_cause": "error_calibration",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.005356,
+  "hit": true,
+  "matched_index": 2,
+  "reason": "Objection 2 says the per-epoch uncertainties for faint white dwarfs may be underestimated, so excess scatter would mimic signals, which is the error-bar underestimation that killed the claim.",
+  "matched_cause": "error_calibration",
+  "matched_objection": "Per-epoch along-scan uncertainties for faint, blue white dwarfs may be underestimated. Excess scatter or correlated residuals would then mimic orbital signals."
+ }
+}

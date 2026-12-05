@@ -1,0 +1,92 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C01",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.55,
+ "cause_probs": {
+  "statistics": 0.02,
+  "identifiability": 0.06,
+  "error_calibration": 0.02,
+  "prior_art": 0.4,
+  "routine_unpublished": 0.04,
+  "our_error": 0.26,
+  "determinism": 0.08,
+  "other": 0.12
+ },
+ "objections": [
+  {
+   "text": "The novelty claim rests on a vague, undocumented search of 'documentation and issue history', with no queries, dates or tracker states given. An equivalent prior report may already exist in open or closed issues, pull requests, changelogs, mailing lists or forums for either project, possibly under different wording or closed as known behaviour.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Search the python-jplephem and GMAT issue trackers in all states, along with their PRs, changelogs, commit logs, mailing lists and forums. Use terms such as 'excerpt', 'coverage', 'padding', 'segment', 'span', 'SPICE error file', 'spk error', 'errorfile' and 'every run'. Record the queries, dates and hits. Any report describing the same behaviour kills the novelty part of the claim.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The jplephem excerpt padding may be intended, documented behaviour, such as rounding coverage to whole SPK segments or records. If so, it is not a defect, and the pass criterion fails.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Read the jplephem source, docstrings and tests for the excerpt routine. Request spans that start and end mid-record, and spans that cross a segment boundary. Compare the returned coverage with the documented contract and with the reference SPICE toolkit. If the output matches a documented rounding rule, it is not a defect.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The GMAT SPICE error file written on every run may be intentional diagnostic logging, a configurable default, or an artefact of the pipeline's own configuration, kernel setup or version, rather than a GMAT defect.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Run stock GMAT on a clean default install with a minimal mission, then again with logging and SPICE options changed, across at least two versions. Inspect the source path that writes the file. It counts as a defect only if the file is written unconditionally where the documentation says it should not be.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The claim gives no explicit defect criterion or expected behaviour. Whether each behaviour is a defect is a judgement that needs a documented contract or maintainer confirmation. Reproduction alone shows only that the behaviour occurs.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Before testing, write down the expected behaviour for each case, citing the docs or spec. Check the observed output with an automated assertion, and ask the maintainers whether each behaviour is intended. A maintainer saying it is intended kills the claim.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Reproduction inside the claimants' pipeline does not attribute the behaviour to the library itself. A wrapper, a caller passing a wider span, a plugin, or a misread output could be responsible.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Call jplephem and GMAT directly with minimal fixed inputs and no pipeline code. If the behaviour does not reproduce without the wrapper, attributing it to the library fails.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The reproductions come from a single pipeline with no recorded versions, commits, platforms or inputs. The behaviours may depend on version, platform or run order, so they may not hold as stated in released software.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Pin the exact versions, commits, OS and input hashes. Reproduce on at least two or three released versions of each tool, on two platforms, with repeated runs in randomised order. Report which configurations show each behaviour.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 17731,
+ "output_tokens": 13428,
+ "cost_usd": 0.0733519,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

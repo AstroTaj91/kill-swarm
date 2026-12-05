@@ -1,0 +1,128 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C09",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.45,
+ "cause_probs": {
+  "statistics": 0.1,
+  "identifiability": 0.15,
+  "error_calibration": 0.04,
+  "prior_art": 0.3,
+  "routine_unpublished": 0.06,
+  "our_error": 0.12,
+  "determinism": 0.18,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "The claim is not new. It restates the Jah et al. (1999) conclusion on five cases with a newer ephemeris and GMAT, and Choi et al. (2021) covers similar ground. The card does not say what is new, so this reads as a replication rather than a finding.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Tabulate the cases in Jah et al. (1999) and Choi et al. (2021) (inclination, epoch, geometry, delta-v) against the five new cases. Count how many outcomes differ in sign or by more than the stated uncertainties. If none differ, reframe the claim as a reproduction.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The flyby win may reflect an under-searched direct-transfer baseline: fewer starts, a coarser grid, a local solver or different settings. In that case the result measures optimiser quality, not physics, and could change with seeds or optimiser choice.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Rerun both arms with matched compute, the same number of random starts (20 to 200 seeds) and at least two independent optimisers. Report the spread of the best delta-v for each arm. The claim holds only if the flyby wins in all five cases against the worst-case direct baseline.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The two arms may not be compared on equal terms. The definition of 'best direct transfer' (impulse model, free or fixed node and epoch), the time-of-flight and launch-window bounds, the cost function, and whether departure and insertion burns are included are all unstated. A different but reasonable baseline could flip outcomes.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Rerun all five cases with identical degrees of freedom, bounds and cost function for both arms, under at least three direct-baseline definitions (single impulse at apogee, optimal combined burn, split burns). Check whether the all-five pass holds under each.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The pass test is binary over only five cases. No margin, error bars or sensitivity analysis is reported, so a single near-tie, for example at 28.5 degrees where direct plane changes are cheap, could flip the verdict.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Report the flyby-minus-direct margin with an interval from seed, tolerance and ephemeris perturbations for each case. The claim holds only if every interval excludes zero, including the 28.5-degree case.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Validation rests on a single, unnamed published three-body solution. One agreement does not validate the pipeline across 28.5 to 80 degrees. If the reference is Jah et al. itself, the check is not independent.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Name the reference solution. Reproduce at least three independent published solutions spanning the inclination range. Run a null test with lunar gravity switched off; the flyby advantage should vanish.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The outcome may depend on modelling choices: restricted three-body versus full ephemeris, GMAT version, integrator tolerance, or DE442 versus DE440. Small margins could be within this model-to-model spread.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Recompute each case under a restricted three-body model, full ephemeris, two integrator tolerances (differing by a factor of ten), two GMAT builds and DE440. Check that the winner is the same in every setting and that the margin exceeds the spread.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The arms may use different force models (n-body DE442 versus patched-conic), or there may be setup errors in frame conversion, ephemeris epoch handling or the plane-change definition. These could bias the comparison toward the flyby.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Model both arms in GMAT with identical force model, DE442, integrator tolerances and conventions. Cross-check against an independent propagator and confirm the sign of every difference is unchanged.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The result may depend on the chosen launch window or lunar phasing, so a win at one epoch could reverse at another.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Sweep departure epochs across lunar cycles, and over a nodal cycle if feasible, for each case. Report the fraction of epochs where the flyby wins.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The case selection is unverified and small. 'Fixed before runs' has no pre-registration record, and dropped cases are possible.",
+   "cause": "other",
+   "severity": 2,
+   "test": "Provide timestamped case-selection records and run logs. Sweep inclinations in 5-degree steps and compare the fraction of flyby wins with the five-case result.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Flyby-versus-direct plane-change trades are routine, mostly unpublished mission-design studies.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Survey trajectory-design groups or trade-study reports. If the comparison is standard practice, reframe the work as a verification exercise.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20284,
+ "output_tokens": 16201,
+ "cost_usd": 0.0917364,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

@@ -1,0 +1,150 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C11",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.45,
+ "cause_probs": {
+  "statistics": 0.35,
+  "identifiability": 0.27,
+  "error_calibration": 0.08,
+  "prior_art": 0.09,
+  "routine_unpublished": 0.03,
+  "our_error": 0.09,
+  "determinism": 0.05,
+  "other": 0.04
+ },
+ "objections": [
+  {
+   "text": "X-ray detection and luminosity are confounded with age, mass, distance, activity and Gaia brightness. APOGEE spectroscopic-binary detection also depends on magnitude and mass. The AUC gain may therefore come from population proxies rather than from binarity.",
+   "cause": "identifiability",
+   "severity": 5,
+   "test": "Fit a baseline with G magnitude, BP-RP, distance, an age/mass proxy, region membership and RUWE. Then add the X-ray features, and separately match binaries and singles on these covariates. The claim fails if delta-AUC loses significance after matching or within strata.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Only 145 labelled binaries have both Gaia and X-ray data, so cross-validated AUC is noisy. The interval on the paired AUC difference may straddle zero, and the power to detect a realistic increment is not reported.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Report the positive and negative counts in the subset and per fold. Run 100+ repeats of stratified k-fold with a paired bootstrap or DeLong interval on delta-AUC. Run a power simulation at the observed class balance. Pass only if the lower bound exceeds zero.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The APOGEE spectroscopic-binary labels are incomplete and biased toward short-period, high-amplitude, well-sampled bright stars. Negatives are not verified singles, and young-star jitter contaminates the positives. Label noise correlated with X-ray detection or epoch coverage may inflate the gain and limit generality to 'close binaries'.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Restrict to stars with uniform RV epoch coverage and high-confidence orbits. Run label-noise injection. Evaluate delta-AUC on an independent label set, such as eclipsing or astrometric binaries.",
+   "citations": [
+    "Kounkel 2019 (APOGEE young-star binary catalogue)"
+   ],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "With ten X-ray catalogues and many possible match radii, feature sets and non-detection rules, there is a garden-of-forking-paths risk. The reported gain may be a selected maximum.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Pre-register one catalogue configuration, or nest all selection inside the CV folds. Repeat the full selection pipeline on 1000 label permutations and require the observed gain to exceed the 95th percentile of the null distribution of max delta-AUC.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion is mis-specified. 'AUC interval above zero' is trivially met by any classifier, since chance AUC is 0.5. The criterion also sets no minimum effect size, so it does not test added value.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Restate the criterion as the 95% interval of the paired delta-AUC (with minus without X-ray) on identical folds excluding zero, or exceeding a pre-set minimum gain such as 0.02.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Non-detections and missing footprint coverage carry information. If they are coded as zeros, pooled across heterogeneous catalogues with different depths, the feature may encode survey selection.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Restrict to the uniform-depth footprint or a single homogeneous catalogue. Treat non-detections as censored upper limits or with a missingness indicator, and confirm that delta-AUC is stable.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "A weak Gaia baseline that omits RUWE or astrometric excess noise would inflate the increment. X-ray activity as a binarity or youth indicator may also already be known, and the prior-art search is incomplete.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Use a baseline with RUWE, excess noise, G and colour, and report delta-AUC over it. Search ADS for X-ray-based binary studies in young clusters; restate the claim as a replication if such work exists.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Cross-match errors in crowded regions, such as ambiguous counterparts, radius choice and duplicate matches, could create or remove the signal.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Report match statistics and repeat with stricter radii and unique matches only, using pinned catalogue versions. The gain must be stable.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "No null or permutation run is reported. The X-ray features may add AUC as noise features in a small sample.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Shuffle the X-ray columns while preserving marginals and rerun CV 1000 times. Require the observed delta-AUC to exceed the 95th percentile of this null. Also check that label shuffling gives AUC near 0.5.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Random CV folds leak shared region properties such as age and extinction, which could inflate the gain.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Use grouped CV by star-forming region and check that the delta-AUC interval still excludes zero.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Results may depend on seeds, fold assignment, hyperparameter tuning and classifier family.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Run 50+ seeds with nested tuning and 2-3 classifier families. Check that the sign and interval of delta-AUC are stable.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The 'beyond' wording implies a physical contribution that a predictive classifier gain on one sample cannot establish.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Reword the claim as incremental predictive gain, or validate it on an independent region or survey.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 10,
+ "input_tokens": 26252,
+ "output_tokens": 22029,
+ "cost_usd": 0.11069899999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Kounkel 2019 (APOGEE young-star binary catalogue): no identifier"
+ ]
+}

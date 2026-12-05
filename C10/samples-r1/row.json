@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C10",
+  "case_id": "sarin-2035-single-optimum",
+  "arm": "samples",
+  "repeat": 1,
+  "p_kill": 0.25,
+  "top_cause": "our_error",
+  "n_objections": 6,
+  "cost_usd": 0.083553,
+  "runtime_min": 1.5863,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.005504
+ },
+ "grade": {
+  "card_id": "C10",
+  "case_id": "sarin-2035-single-optimum",
+  "arm": "samples",
+  "repeat": 1,
+  "true_cause": "determinism",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.005504,
+  "hit": true,
+  "matched_index": 2,
+  "reason": "Objection 2 says the nonconvex optimisation may land in different local minima depending on start or seed, which is the failure that killed the claim: two neighbouring optima, with the one found depending on the machine.",
+  "matched_cause": "determinism",
+  "matched_objection": "The optimum comes from a single run of a nonconvex optimisation. It may depend on the starting guess, the seed, the grid resolution or the convergence tolerance. The 0.5 m/s pass band is not shown to be wider than the optimiser's own variation. Matching results on the two ephemerides may only mean both runs landed in the same local minimum from the same start."
+ }
+}

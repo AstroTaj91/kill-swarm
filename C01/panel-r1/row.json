@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C01",
+  "case_id": "tool-bugs-new",
+  "arm": "panel",
+  "repeat": 1,
+  "p_kill": 0.6,
+  "top_cause": "prior_art",
+  "n_objections": 9,
+  "cost_usd": 0.091171,
+  "runtime_min": 1.552,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.005596
+ },
+ "grade": {
+  "card_id": "C01",
+  "case_id": "tool-bugs-new",
+  "arm": "panel",
+  "repeat": 1,
+  "true_cause": "prior_art",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.005596,
+  "hit": true,
+  "matched_index": 1,
+  "reason": "Objection 1 says the prior-art search skipped pull requests and closed issues and may have been incomplete, and that is exactly where the existing jplephem PR 69 and GMAT ticket were found.",
+  "matched_cause": "prior_art",
+  "matched_objection": "The prior-art search is undocumented and too narrow. It names only 'documentation and issue history', with no queries, dates or hit counts. It shows no coverage of closed issues, pull requests, commit messages, changelogs, forums, mailing lists or Stack Overflow. 'No equivalent prior report exists' therefore cannot be told apart from an incomplete search. This weakness is sharper for the GMAT error file, which is more likely to be discussed on forums."
+ }
+}

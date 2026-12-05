@@ -1,0 +1,87 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C03",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.5,
+ "cause_probs": {
+  "statistics": 0.05,
+  "identifiability": 0.1,
+  "error_calibration": 0.05,
+  "prior_art": 0.15,
+  "routine_unpublished": 0.1,
+  "our_error": 0.25,
+  "determinism": 0.25,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "Periodic orbits from the CR3BP catalogue do not stay periodic under DE421 ephemerides. The real-ephemeris costs depend on how orbits are converged, on the epoch and on the number of revolutions. A 'flat floor' of 4,759 to 4,836 m/s (a spread of about 1.6%) could appear or disappear depending on these choices.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Re-converge the quasi-periodic ephemeris orbits at three or more epochs spread across an 18.6-year lunar nodal cycle and with different revolution counts. Recompute the cheapest cost per perilune class. If the cross-class spread exceeds about 3% or the ranking reverses, the finding fails.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "GMAT is not an independent check if the same transfer design, initial guesses and differential corrector targets are fed into it. Agreement may only reflect the shared inputs, not robustness of the result.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Use independently generated transfers in GMAT, built with its own targeting from LEO, and compare per-class minima to the model within a stated tolerance, e.g. 1%.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The 19-rank shift from a powered flyby may be an artifact of how the screening was set up. Possible sources are the flyby altitude bounds, the departure orbit and the choice of the minimum over a coarse grid. Rank changes among families with nearly identical costs are expected, so they are not meaningful.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Bootstrap or perturb the grid resolution and flyby constraints, then compute the Kendall tau between ranks with and without the flyby. Report rank shifts only where the cost difference exceeds the model error.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Earlier cislunar transfer surveys, including Whitley and Martinez 2016 and work on NRHO/DRO cost comparisons, already report similar near-uniform transfer costs and the benefit of lunar flybys. Both findings may therefore be known.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Compare the per-class minima and the flyby effect with tables in Whitley & Martinez 2016 and Qiao et al. 2024. If they agree within 2%, the result is not novel.",
+   "citations": [
+    "Whitley R., Martinez R., 'Options for Staging Orbits in Cislunar Space', IEEE Aerospace Conference 2016"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "'Full catalogue' coverage is doubtful. The JPL catalogue is sampled, and some families, such as resonant orbits, may be truncated. Missing members could move the cost floor.",
+   "cause": "our_error",
+   "severity": 2,
+   "test": "List the families and members screened against the JPL API counts, and densify the sampling to check that the minima are stable.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1070,
+ "output_tokens": 1097,
+ "cost_usd": 0.02622,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Whitley R., Martinez R., 'Options for Staging Orbits in Cislunar Space', IEEE Aerospace Conference 2016: no identifier"
+ ]
+}

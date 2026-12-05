@@ -1,0 +1,125 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C02",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.6,
+ "cause_probs": {
+  "statistics": 0.27,
+  "identifiability": 0.25,
+  "error_calibration": 0.17,
+  "prior_art": 0.07,
+  "routine_unpublished": 0.04,
+  "our_error": 0.1,
+  "determinism": 0.06,
+  "other": 0.04
+ },
+ "objections": [
+  {
+   "text": "No global false-alarm probability is given. Three hits among 496 stars, searched over a 20 to 4,000 day period grid, have no trials factor or look-elsewhere correction and no injection-recovery calibration. The alias, scan-angle and split-half checks have no stated null distribution, so the three hits could be the expected noise tail.",
+   "cause": "statistics",
+   "severity": 5,
+   "test": "Run the identical pipeline on noise-only versions of the 496 stars (shuffled residuals or simulated DR4-like epochs), on matched control white dwarfs, and with injected companions. Report the global false-alarm count at the adopted threshold, corrected over periods and stars. The claim survives only if three clearly exceeds the null expectation.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The listed checks do not separate a companion from rival causes. Candidates include a background or blended source, photocentre shifts, unresolved binary light, a scan-law or attitude systematic stable across both halves, and intrinsic variability. The stated pass criterion requires excluding all of these.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "For each target, check RUWE, excess noise, neighbour density, deep imaging and photometric variability at the reported period. Fit companion, systematic and background-source models and compare their Bayesian evidence. Apply the pipeline to non-WD control stars. Seek RV or follow-up astrometry at the predicted period.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Per-epoch DR4 errors for faint white dwarfs may be underestimated or correlated. That would inflate periodogram power and make noise look like an orbit.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Compare residual scatter with formal errors per magnitude bin for non-signal stars, quasars and known single white dwarfs. Inflate errors until reduced chi-squared is about 1, then rerun the search and check whether all three signals survive.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Periods near or beyond the DR4 baseline (up to 4,000 days) are degenerate with proper-motion and parallax residuals and with period-eccentricity-mass trade-offs. The orbit may be prior-dominated or multimodal, and no period or mass posterior is reported.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Run nested sampling with quadratic proper-motion terms plus a Keplerian for each signal. Report the period, eccentricity and mass posteriors and the fraction of the orbit sampled. Reject any signal whose posterior is unbounded at long periods or multimodal across aliases.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Absence from DPAC's candidate list does not establish novelty. The objects may appear in DR3 non-single-star solutions, white-dwarf binary or RV catalogues, Hipparcos-Gaia proper-motion anomaly lists, or DPAC internal vetting as rejected sources. Standard DPAC orbit searches may already cover them routinely.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Cross-match the three source IDs against the DR3 NSS tables, the DR4 NSS and exoplanet tables including rejected or flagged entries, SIMBAD, and published white-dwarf companion surveys. Ask DPAC about the vetting logs. Any prior consistent solution kills the novelty claim.",
+   "citations": [
+    "Gaia Collaboration, Arenou et al. 2023, A&A 674, A34, DOI 10.1051/0004-6361/202243782"
+   ],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Three detections in 496 stars far exceeds the low white-dwarf companion yield predicted by Sanderson 2022. This points to a lenient threshold or an undisclosed sample enrichment, and the card makes no comparison.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Compute the expected detectable count for this subsample from the Sanderson 2022 rates and injection-measured sensitivity. Report the Poisson probability of seeing three or more.",
+   "citations": [
+    "Sanderson 2022, expected Gaia white-dwarf planet yield"
+   ],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion of a 'real companion' is not operationalised. No follow-up is cited, and planet versus stellar companion is left undetermined without a mass inference.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Define acceptance as a companion mass and period confirmed by independent RV or imaging. Report the mass posterior and drop 'planetary' unless the stellar regime is excluded.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The detections may depend on pipeline settings such as period grid spacing, outlier clipping, weighting, false-alarm estimator and split-half seed.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Rerun across a grid of these settings and report whether all three sources and their periods survive every variant.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The data version and 496-star selection are unspecified. DR4 epoch data may be pre-release, so results may change with final processing and cannot be reproduced.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Publish the release or version tag, a query or file hashes, and the exact input list. Rerun the analysis on the pinned data and confirm the same three objects and periods are recovered.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 23623,
+ "output_tokens": 20594,
+ "cost_usd": 0.1079831,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Sanderson 2022, expected Gaia white-dwarf planet yield: no identifier"
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "claim_id": "C11",
+ "claim_text": "X-ray catalogue features add close-binary detection power for young stars beyond Gaia astrometric noise and brightness.",
+ "claim_type": "detection_method",
+ "measurable": "Passes if adding X-ray features raises cross-validated AUC with a 95% interval above zero.",
+ "evidence": [
+  "5,007 young stars in nearby star-forming regions with 288 spectroscopic binaries",
+  "10 X-ray catalogues and Gaia DR3 cross-matched",
+  "145 labelled binaries have both Gaia and X-ray data"
+ ],
+ "prior_work": [
+  "APOGEE young-star binary catalogue (Kounkel 2019)",
+  "Gaia RUWE as a binarity indicator"
+ ],
+ "data_sources": [
+  "APOGEE",
+  "Gaia DR3",
+  "HEASARC"
+ ],
+ "method": "Classifier with and without X-ray features, labels from spectroscopic binaries."
+}

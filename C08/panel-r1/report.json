@@ -1,0 +1,150 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C08",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.33,
+ "cause_probs": {
+  "statistics": 0.2,
+  "identifiability": 0.2,
+  "error_calibration": 0.14,
+  "prior_art": 0.12,
+  "routine_unpublished": 0.07,
+  "our_error": 0.13,
+  "determinism": 0.08,
+  "other": 0.06
+ },
+ "objections": [
+  {
+   "text": "There is no false-alarm rate on the null population. Many trial periods searched across many stars can produce spurious peaks, and the false-alarm check is never quantified on the quasars and test stars in the sample.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Run the fixed pipeline on all quasars and test stars in the pre-release sample with a pre-set grid and threshold. Report the number of detections above threshold and a shuffled-epoch null FAP. Check that Gaia-4b's peak exceeds the null maximum after correcting for the number of trial periods and stars.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Aliasing and model degeneracy: Gaia's scan law produces strong yearly and ~63 d window aliases, and harmonics. A peak near 571 d could be an alias, a harmonic, a scan-angle systematic, or a binary orbit rather than the planet, and a single recovery cannot separate these rivals.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Compute the spectral window of the actual epoch sampling. Inject a Gaia-4b-like signal at the true period and at its top aliases into the real epochs. Fit the planet, a binary, a scan-angle systematic model and each alias period, and compare BIC or Bayes factors. Show the 571 d planet wins by a stated margin.",
+   "citations": [
+    "Scargle 1982, ApJ 263, 835"
+   ],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Error calibration: Gaia formal and pre-release astrometric errors are often underestimated, and synthetic-cadence injections omit real scan-angle systematics and correlated noise. A pass within these errors may be spurious, and the claimed FAP may be miscalibrated.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Inject several hundred signals into real field-star epochs using the actual error columns. Check the coverage of the 68% and 95% period intervals. Rerun the fit with a systematic error floor and confirm the agreement survives. Compare the empirical FAP against the nominal FAP.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Circularity: the card does not say the pipeline settings (period grid, detrending, thresholds, acceptance window) were frozen before Gaia-4b was inspected. If they were tuned on Gaia-4b or on the same pre-release sample, recovering it is not an independent validation.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Freeze all settings in a dated, versioned config built from injections and known-null sources only. Run once, blinded to the target, on a held-out set of planets and null stars. Report the recovery rate and false-alarm rate, and show the Gaia-4b recovery holds across a grid of thresholds.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion is undefined and too loose. The card gives no reference period, uncertainty or source. A wide posterior from sparse epochs could let wrong aliases pass, so the test may be unable to fail.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Pre-register the published period, its uncertainty and a citation, plus a tolerance (for example 1-sigma or under 2%). Report the recovered period with bootstrap or MCMC intervals. Show the criterion would reject the neighbouring alias periods.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "No actual recovery result is reported. The evidence lists only pipeline construction and injection tests; no recovered period, peak power or FAP for Gaia-4b is given.",
+   "cause": "other",
+   "severity": 4,
+   "test": "Run the frozen pipeline on Gaia-4b's pre-release epochs. Report the period with its uncertainty, the peak power and the FAP, then apply the pre-stated pass criterion.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The result is not novel. Recovering a published planet with a standard single-star Keplerian fit plus periodogram is a routine validation step that resembles the Gaia NSS pipelines, so it does not show a new capability.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Run a baseline (Lomb-Scargle plus Keplerian fit, or the Gaia NSS-style fit) on the same epochs. Claim novelty only if the Sieve recovers planets the baseline misses at the same FAP.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Stability: the recovered period may change with random seeds, grid spacing, starting values, optimiser or software version.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Rerun with 20 or more seeds, 3 grid spacings, several starting periods and two software versions. Confirm every run stays within tolerance of 571 d.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Reproducibility: the pre-release data are not a pinned, public version, and the code and configuration are not shared, so outside teams cannot verify the result. Pre-release processing quirks could also differ from the final DR4.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Record the data product ID, checksums and processing flags, and release the code, configuration and seeds. Rerun in a clean environment and compare against the final DR4 when it becomes available.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The pre-release epochs may overlap the data used to derive the published Gaia-4b orbit, which would make agreement partly circular.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Identify which epochs the published orbit used. Report the overlap with the pre-release sample and rerun the recovery excluding the overlapping epochs.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The injection code and its fidelity are unverified, and only the period is compared. Eccentricity, inclination and amplitude may disagree with the published orbit.",
+   "cause": "our_error",
+   "severity": 2,
+   "test": "Have an independent rerun of the injection code on shared synthetic data. Compare the full recovered orbital elements with the published solution, parameter by parameter.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Recovering a known planet is routine, unpublished validation practice for astrometry teams.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Check the Gaia DR3 and DR4 validation documentation for known-companion recovery. State explicitly what the Sieve adds beyond that practice.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 10,
+ "input_tokens": 23757,
+ "output_tokens": 20180,
+ "cost_usd": 0.1056835,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Scargle 1982, ApJ 263, 835: no identifier"
+ ]
+}

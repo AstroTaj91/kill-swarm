@@ -1,0 +1,20 @@
+{
+ "claim_id": "C09",
+ "claim_text": "A lunar gravity assist beats direct plane changes for Earth-orbit plane changes, as Jah et al. (1999) concluded, in five modern cases.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the flyby total is below the best direct transfer in all five cases, checked in GMAT.",
+ "evidence": [
+  "Five cases from 28.5 to 80 degrees inclination",
+  "Cases fixed before the runs",
+  "Three-body method check against a published solution"
+ ],
+ "prior_work": [
+  "Jah, Potterveld, Rustick & Madler 1999",
+  "Choi et al. 2021"
+ ],
+ "data_sources": [
+  "JPL DE442",
+  "GMAT"
+ ],
+ "method": "Lunar-flyby and direct-transfer optimisation on JPL DE442, then GMAT."
+}

@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C11",
+  "case_id": "m10-xray",
+  "arm": "samples",
+  "repeat": 1,
+  "p_kill": 0.37,
+  "top_cause": "statistics",
+  "n_objections": 11,
+  "cost_usd": 0.096799,
+  "runtime_min": 1.4443,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.005512
+ },
+ "grade": {
+  "card_id": "C11",
+  "case_id": "m10-xray",
+  "arm": "samples",
+  "repeat": 1,
+  "true_cause": "statistics",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.005512,
+  "hit": true,
+  "matched_index": 1,
+  "reason": "Objection 1 predicts that the AUC gain from X-ray features would have a wide interval possibly including zero, and that is exactly how the claim failed (delta-AUC -0.012 with an interval spanning zero).",
+  "matched_cause": "statistics",
+  "matched_objection": "Only 145 labelled binaries have both Gaia and X-ray data. With so few positives, the cross-validated AUC gain from X-ray features will have a wide interval that may include zero, so the stated pass criterion could fail on power alone. Overfitting is also possible with features from 10 catalogues."
+ }
+}

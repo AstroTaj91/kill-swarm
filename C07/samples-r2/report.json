@@ -1,0 +1,101 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C07",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.3,
+ "cause_probs": {
+  "statistics": 0.08,
+  "identifiability": 0.08,
+  "error_calibration": 0.13,
+  "prior_art": 0.07,
+  "routine_unpublished": 0.07,
+  "our_error": 0.3,
+  "determinism": 0.22,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "The claim is internally inconsistent. It names a 'lunar flyby altitude' but refers to 'published Mars windows'. The flyby body, the event and the altitude definition are unclear: closest-approach method, reference radius and shape model are all unstated. A label error or a definitional mismatch between the tools could make the comparison invalid.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Pull the four Sarin windows and state the flyby body, epoch and encounter type for each. Recompute the altitude in both tools with one shared definition: minimum body-centred distance from a dense ephemeris with a common root-finder, minus the same reference radius. Correct the claim text if the body differs.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The 0.8 km agreement may depend on integrator type, step size, tolerance or GMAT version rather than on the dynamics. A single run per window does not show that the bound is robust.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Re-run all four windows over a grid of settings: at least three tolerances (1e-10 to 1e-13), two integrators (for example RKF7(8) and PD) and two GMAT versions. The claim fails if the altitude difference exceeds 0.8 km in any window under reasonable settings.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The 0.8 km threshold has no justification and no uncertainty budget, and it may have been chosen after seeing the results. No error bars are given for either tool's altitude.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Derive an error budget from integrator truncation, ephemeris interpolation and closest-approach root-finding error. Fix the threshold in advance and check that it exceeds the converged numerical spread. Report per-window differences with uncertainties.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "'Same ephemeris and force model' is asserted but not verified. Silent mismatches could produce km-scale offsets or masked cancellations: TDB vs TT vs UTC time scales, frame conventions, light-time handling, body constants, gravity degree, or DE421 interpolation.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Export and tabulate the full configuration of both tools. Propagate a single shared state for one day and require agreement to within about 1 m. Then perturb one setting at a time and confirm the altitude difference responds as expected.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Four windows is a small sample and the windows may have been selected after the fact. The claim wording could be read as general agreement.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Pre-register the window list. Extend to all Sarin windows or to a sweep over launch dates, and report the distribution and maximum of the altitude differences. Otherwise restrict the wording to the four windows.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Cross-validating against GMAT with the same dynamics is routine verification. A comparable comparison may already appear in the GMAT validation documentation or the Sarin paper.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Search the Sarin paper and the GMAT validation reports for an engine-to-GMAT flyby comparison on these windows. If one exists, reframe the claim as a confirmation.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Both tools share DE421 and the same force model, so agreement may reflect shared assumptions and would not catch a common modelling error. It is not independent validation. If the engine solutions were taken directly from the Sarin paper, the test is also not independent.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Rerun with an alternative ephemeris (for example DE440) and a varied force model. Inject a deliberate engine error and confirm the comparison detects it. Confirm the engine solutions were re-solved independently.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 18871,
+ "output_tokens": 14325,
+ "cost_usd": 0.07988529999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

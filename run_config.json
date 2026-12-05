@@ -1,0 +1,79 @@
+{
+ "killswarm": "0.0.6",
+ "cards": [
+  [
+   "C01",
+   "tool-bugs-new"
+  ],
+  [
+   "C02",
+   "m5-three-survivors"
+  ],
+  [
+   "C03",
+   "m2-depot-findings"
+  ],
+  [
+   "C04",
+   "m5-stein2051b"
+  ],
+  [
+   "C05",
+   "m8-parker-c3"
+  ],
+  [
+   "C06",
+   "sarin-window-discovery"
+  ],
+  [
+   "C07",
+   "gmat-0p8km"
+  ],
+  [
+   "C08",
+   "m5-gaia4b-recovery"
+  ],
+  [
+   "C09",
+   "v040-jah-conclusion"
+  ],
+  [
+   "C10",
+   "sarin-2035-single-optimum"
+  ],
+  [
+   "C11",
+   "m10-xray"
+  ]
+ ],
+ "arms": [
+  "base",
+  "single",
+  "samples",
+  "panel"
+ ],
+ "repeats": 2,
+ "budget": 1.0,
+ "total_budget": 15.0,
+ "dry_run": false,
+ "critic_model": "claude-haiku-5-5",
+ "judge_model": "claude-opus-5-5",
+ "grade": true,
+ "grader_model": "claude-opus-5-5",
+ "card_sha256": {
+  "C01": "add2802c25ce131e08ca55d151112ad768c38c2111ab42f63b6d0c5374ab97ed",
+  "C02": "e9d87df640989ee20bd709c4a659ddeab477994d16d03cb30ca596f44d82c65d",
+  "C03": "b572d341e23b000598798be5398e7107676fdcd33ac52297ce22c607e2e1120f",
+  "C04": "82d82d793089594be61b8a4f17f7fe932a3e807ee9ce73f633f768ce7d0c7be6",
+  "C05": "ab9360cf03732374bf892bebabed4714a10269a558f414b4d0f35d3e62960a64",
+  "C06": "4eb0ca825a33b29ebe8a38bc1bd5b3ece1c83e1a0139924660456b821e33c22e",
+  "C07": "c4986f8682dba1622ddfc82a3741570e6c7ff18699241813f736512ee8592138",
+  "C08": "ce94f411d14afc364adc2a2e2f7277891335061bae81f71a93abe012e66269fe",
+  "C09": "a7dd27fd38b840b1dd6936e36457c2ccfd7235f596640d8f11a40d70e3c59dfd",
+  "C10": "dadd56a6b84ab9576fa8bd7e62a8ce97f5fe3c68179c92330fe5c2de77da84f4",
+  "C11": "9f0bd16db51c9791833a2e7ad0ca522303aa032b4150310c22faac56d422b496"
+ },
+ "base_rates_sha256": "58e08a320265e4d74d78106fea6eedf52ae232a3a713df96a64cf3a5a24b627b",
+ "id_map_sha256": "897e3ce211fd485b1f32eeaf5a19dcc344a8002421ad0e883182498a00e2329f",
+ "outcome_notes_sha256": "8b91f40d6253c9962a9d8be8ef189f48963f551524a0fc4b79f29d7e44f1278f"
+}

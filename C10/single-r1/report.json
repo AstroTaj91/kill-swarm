@@ -1,0 +1,83 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C10",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.27,
+ "cause_probs": {
+  "statistics": 0.03,
+  "identifiability": 0.1,
+  "error_calibration": 0.07,
+  "prior_art": 0.05,
+  "routine_unpublished": 0.05,
+  "our_error": 0.3,
+  "determinism": 0.3,
+  "other": 0.1
+ },
+ "objections": [
+  {
+   "text": "The evidence cites only a DE421 run. The DE442 figure may have been carried over by assumption rather than actually computed. If so, the claim as stated is unverified. Another risk is that the SPICE furnsh step still loads de421.bsp.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Run the full model with only de442.bsp in the kernel list. Log the loaded kernel names with ktotal/kdata. Confirm 108.3\u00b10.5 m/s at 124\u00b110 km.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "A low flyby near 124 km is a sensitive, multimodal optimisation. A different ephemeris can move the optimiser into a different local basin, even when positions shift by under 1 km. The result would then fall outside the 10 km or 0.5 m/s tolerance.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Run a multi-start optimisation (at least 50 random initial guesses) on DE442 and on DE421. Compare the best and runner-up optima. The claim holds only if the same basin wins within tolerance on DE442.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Rerunning the survey grid on a new ephemeris can change which grid cell seeds the full model. The stage-2 optimum then shifts, and 'same grid and settings' does not guarantee the same seed.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Compare the top-5 survey seeds on DE421 and DE442. Check that the full model started from each seed converges to the same optimum.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "'Under 1 km' Earth/Moon differences can still matter. A low flyby amplifies small position offsets into changes in B-plane targeting, so 1 km is not a calibrated bound on the change in \u0394v or altitude.",
+   "cause": "error_calibration",
+   "severity": 2,
+   "test": "Perturb the lunar position by \u00b11 km in the DE421 model. Measure the resulting changes in optimal \u0394v and altitude. Both should stay within 0.5 m/s and 10 km.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Optimiser tolerance and integrator settings may give result variation comparable to the 0.5 m/s window.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Rerun on DE442 with integrator tolerance tightened tenfold. The \u0394v change should be well under 0.5 m/s.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1036,
+ "output_tokens": 1248,
+ "cost_usd": 0.029104,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

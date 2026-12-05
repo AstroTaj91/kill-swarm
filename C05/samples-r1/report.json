@@ -1,0 +1,105 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C05",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.5,
+ "cause_probs": {
+  "statistics": 0.14,
+  "identifiability": 0.2,
+  "error_calibration": 0.15,
+  "prior_art": 0.05,
+  "routine_unpublished": 0.03,
+  "our_error": 0.28,
+  "determinism": 0.08,
+  "other": 0.07
+ },
+ "objections": [
+  {
+   "text": "The counts do not reconcile and 'systematic' is not supported. 26 transfers were rebuilt, but only 18 rows were matched, and only 9 of those 18 show the offset. Half the matched rows agree with the monograph. No matching rule is given, which invites selection effects, and the same-sign claim is not quantified by any statistic.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Publish the full 26-row table with the matching rule. Give per-row printed C3, rebuilt C3 and the signed difference. Run a sign test and a paired test with a confidence interval on the mean offset over all matched rows. The claim passes only if the offset is significant at a pre-stated alpha.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The 0.02-0.03 km\u00b2/s\u00b2 offset may come from printed-table rounding. If C3 or its inputs (v-infinity, epochs) are printed to limited precision, the differences may lie within rounding. That would also explain why only some rows differ.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Find the printed precision of every C3 and input column. Propagate the rounding intervals (e.g. Monte Carlo over the rounding bins) and round the rebuilt C3 to the printed precision. If the 0.021-0.032 offsets fall inside the rounding envelope, the claim fails.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Convention or model differences could produce a same-sign shift without the monograph being wrong. Candidates are the ephemeris (monograph-era versus DE421), GM values and the Earth-Moon mass ratio, the frame, the time scale, the C3 definition point, and patched-conic versus full-ephemeris propagation.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Identify the monograph's stated constants, ephemeris, frame and C3 definition. Rebuild using them, then vary one choice at a time (including DE440 or older ephemerides). Report which choice removes the offset.",
+   "citations": [
+    "Folkner et al. 2009, JPL IPN Progress Report 42-178 (DE421)"
+   ],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The GMAT pass criterion is weak and not independent. If GMAT shares the Python inputs, transcription and conventions, agreement only shows that the two codes agree. It does not show the monograph is wrong. 'Persists' also has no numeric threshold.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Have a second person transcribe the inputs into GMAT independently from the monograph. Pre-define a numeric pass threshold, for example an offset greater than 3 times the propagated uncertainty. Require both codes to disagree with the monograph beyond rounding uncertainty.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The rebuild itself may contain an error: a unit or C3 definition mistake (v_inf\u00b2 versus 2\u00d7energy, km versus m), a misread column, or wrong input epochs. The pipeline has not been checked against a known-good case.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Audit the units and the C3 formula. Hand-check several rows. Run the pipeline on a published benchmark transfer with a known C3 and require agreement better than 1e-4 km\u00b2/s\u00b2.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The offset may depend on integrator tolerance, step size or force-model settings. No convergence check is reported.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Re-run all transfers at tolerances of 1e-10, 1e-12 and 1e-14, with two integrators, and with and without lunar harmonics and solar perturbations. The offset must be stable and must exceed the run-to-run spread.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The discrepancy may already be documented in monograph errata or in the lunar transfer literature.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Search the Parker & Anderson errata, JPL notes and the lunar transfer literature for reported C3 discrepancies on these transfers.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20981,
+ "output_tokens": 17032,
+ "cost_usd": 0.0894409,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Folkner et al. 2009, JPL IPN Progress Report 42-178 (DE421): no identifier"
+ ]
+}

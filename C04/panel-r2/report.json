@@ -1,0 +1,146 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C04",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.55,
+ "cause_probs": {
+  "statistics": 0.2,
+  "identifiability": 0.3,
+  "error_calibration": 0.2,
+  "prior_art": 0.05,
+  "routine_unpublished": 0.02,
+  "our_error": 0.07,
+  "determinism": 0.08,
+  "other": 0.08
+ },
+ "objections": [
+  {
+   "text": "Stein 2051 B has a known wide companion, the red dwarf Stein 2051 A. The method is a single-star fit, so it does not model the A\u2013B orbital motion or possible photocentre contamination from A. Either could leak into the fit as a spurious long-period residual, and the card does not rule this out.",
+   "cause": "identifiability",
+   "severity": 5,
+   "test": "Refit with an explicit model of the A\u2013B system, using A's astrometry and parallax as constraints, plus a free acceleration or curvature term. Compare Bayesian evidence and BIC against the single-star-plus-planet model. The claim fails if the ~2000\u20132200 d signal loses significance or the companion-orbit model fits equally well.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The Gaia formal astrometric uncertainties may be underestimated for this bright, nearby source. Scan-angle-correlated, attitude and chromatic systematics would then inflate \u0394\u03c7\u00b2 = 149 and make the \u00b1263 d period error too small.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Rescale the per-epoch errors so the single-star reduced \u03c7\u00b2 equals 1, or apply empirical inflation from quasars and single-star controls of similar magnitude and colour. Recompute \u0394\u03c7\u00b2 and the false-alarm probability (FAP). Also check the reference stars for residual 5\u20136 yr periodicities. The detection must stay at roughly 5\u03c3-equivalent after rescaling.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The evidence shows a periodic astrometric signal, not a planetary-mass companion. The card gives no companion-mass posterior, so a brown dwarf or low-mass star is not excluded, and 'is a planet' is not supported as written.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Fit a full Keplerian with inclination and eccentricity free, using the measured white-dwarf mass and the 5.5 pc distance. Report P(M_c < 13 M_Jup) and add RV or high-contrast imaging limits. The claim fails, or must be reworded as a companion candidate, if the posterior does not clearly exclude masses above the planetary range.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "\u0394\u03c7\u00b2 = 149 is reported without a false-alarm probability. It is not corrected for the number of trial periods searched or the number of white dwarfs searched (look-elsewhere effect).",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Build an empirical null distribution of peak \u0394\u03c7\u00b2 over the full period grid. Use residual shuffles or injections on this source, and apply the same pipeline to a control sample of white dwarfs and single stars of similar magnitude and parallax. Report the global FAP; the claim fails if 149 is not beyond the 99.9th percentile of the null.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The 'independent recovery' reuses the same DR4 epoch astrometry and similar models, so it is a refit, not a confirmation. The 2011 d and 2219 d periods agree only loosely (about 0.8\u03c3), which shows the period is weakly constrained.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Rerun with a separately written pipeline that uses different priors, outlier handling and calibration. Run about 1000 injection-recovery trials of matched amplitude and period on this source's scan law, and report the recovery rate and period scatter compared with the real candidate.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The period is comparable to the DR4 baseline (~2000 d), so less than about one orbit is sampled. Over such a window, the orbit is degenerate with proper-motion and parallax errors and with slow secular trends.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Grid the period from 0.5\u00d7 to 3\u00d7 the baseline and compare the Keplerian fit with models using linear or quadratic trends, applying BIC or evidence penalties. The claim fails if a trend model is preferred or the period posterior is unbounded at long periods.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The best-fit period and \u0394\u03c7\u00b2 may depend on starting points, priors, the period grid and the outlier cuts. The card reports no sensitivity analysis.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Refit from at least 100 random starts with 2\u20133 alternative priors on eccentricity, inclination and mass, plus alternative grids and outlier cuts. The claim holds only if most runs recover the same solution and stay above threshold.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Instrumental artefacts could produce a similar Keplerian signal: scan-law aliasing, attitude residuals, or a background or blended source. The card does not exclude any of these.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Split the epochs by scan angle and by time block and check that phase and amplitude agree within errors. Check imaging for background contaminants. The claim fails if the signal is not stable across the splits.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The result relies on DR4 data and a DPAC candidate list whose processing version is not pinned, and the inputs and code are not available. The result may not reproduce on the final public release.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Release the epoch data, code and configuration, then reproduce the period and \u0394\u03c7\u00b2 on the official public DR4 within the stated uncertainties.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Novelty is weak. The candidate is already a DPAC catalogue entry, and earlier analyses may already show the same acceleration, such as the Hipparcos\u2013Gaia proper-motion anomaly catalogue or DR3 solutions.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Query the proper-motion anomaly catalogues, DR3 non-single-star solutions and the literature for Stein 2051 B. Reframe the claim as follow-up of a known candidate if the signal is already reported.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Listing the DPAC catalogue entry as supporting evidence is circular, because inclusion in a candidate list is a selection outcome, not a validation.",
+   "cause": "other",
+   "severity": 2,
+   "test": "Re-evaluate the claim using only the independent fit with a calibrated FAP. The claim should stand without the catalogue listing.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion is vague and sets no numeric thresholds for false-alarm probability or companion mass.",
+   "cause": "other",
+   "severity": 2,
+   "test": "Pre-register thresholds, for example FAP < 1e-3 and P(M < 13 M_Jup) > 0.9, plus a named confirmation method, and evaluate the claim against them.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 23040,
+ "output_tokens": 24428,
+ "cost_usd": 0.1373095,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

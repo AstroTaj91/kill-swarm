@@ -1,0 +1,99 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C04",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.6,
+ "cause_probs": {
+  "statistics": 0.12,
+  "identifiability": 0.45,
+  "error_calibration": 0.13,
+  "prior_art": 0.05,
+  "routine_unpublished": 0.02,
+  "our_error": 0.1,
+  "determinism": 0.08,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "Stein 2051 B is in a wide binary with the M dwarf Stein 2051 A, about 10 arcsec away. The orbital motion of that pair adds acceleration and curvature to the astrometry. A period of about 2000-2200 d is close to the DR4 baseline (about 2000 d), so a partial Keplerian orbit is nearly degenerate with acceleration plus jerk from the wide binary. The planet interpretation is therefore not uniquely identified.",
+   "cause": "identifiability",
+   "severity": 5,
+   "test": "Refit the DR4 epoch astrometry with an acceleration plus jerk model that includes the known orbital constraints of the A\u2013B pair (Hipparcos\u2013Gaia proper-motion anomaly, historical relative astrometry). Compare against the Keplerian model with BIC or Bayes factors. The planet claim fails if the \u0394\u03c7\u00b2 advantage of the Keplerian drops below about 25 or the period posterior is unbounded above the baseline.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The bright companion Stein 2051 A, roughly 2\u20133 mag brighter in G and about 10 arcsec away, can contaminate the windows of along-scan transits. That contamination depends on scan angle, and Gaia's scan law has quasi-periodic structure, so it can create spurious periodic residuals.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Correlate the residuals with scan position angle and with the projected separation and position angle of A within the observing window. Refit after excluding transits where A falls within about 2\u20134 arcsec of the across-scan window, or after down-weighting them. The signal should persist with consistent amplitude and period.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "With a period at or near the baseline, the period uncertainty (\u00b1263 d) and the mass and inclination are poorly constrained. The companion mass could lie in the brown dwarf regime rather than the planetary one. 'Is a planet' needs an upper mass limit below about 13 M_Jup at high confidence.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Run full MCMC posteriors on M_p sin i and M_p using the white dwarf mass from Sahu et al. 2017 lensing. Report the 95% upper mass bound. The claim fails if that bound exceeds 13 M_Jup.",
+   "citations": [
+    "Sahu et al. 2017, Science 356, 1046"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "A \u0394\u03c7\u00b2 of 149 from a periodogram scan of many trial periods, using formal DR4 epoch uncertainties, may overstate significance. Excess-noise and attitude-noise underestimation is common for bright or crowded sources.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Inflate the epoch errors so that the single-star reduced \u03c7\u00b2 equals 1. Recompute the false-alarm probability using bootstrap or injection\u2013recovery on scrambled residuals with the same time sampling. The claim needs FAP below 1e-3 after accounting for the look-elsewhere effect.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Gaia candidates are not confirmations. Long-period white dwarf companions lack independent RV confirmation, because white dwarf spectral lines are weak and broad. The claim may be downgraded to 'candidate'.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Seek an independent constraint, for example JWST or high-contrast imaging limits on a companion at the implied separation, or a Hipparcos\u2013Gaia proper-motion anomaly consistent with the orbit.",
+   "citations": [
+    "Sanderson, Bonsor & Mustill 2022, MNRAS 517, 5835"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The independent recovery (2219 d) differs from the DPAC value (2011 d). This hints that the solution depends on fit choices such as outlier rejection, priors and the treatment of the binary.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Repeat the fit with different outlier clipping, initial periods and noise models. Check whether the period, amplitude and significance remain stable within their errors.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1085,
+ "output_tokens": 1882,
+ "cost_usd": 0.04198,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Sahu et al. 2017, Science 356, 1046: no identifier",
+  "Sanderson, Bonsor & Mustill 2022, MNRAS 517, 5835: no identifier"
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C10",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.3,
+ "cause_probs": {
+  "statistics": 0.08,
+  "identifiability": 0.1,
+  "error_calibration": 0.07,
+  "prior_art": 0.12,
+  "routine_unpublished": 0.05,
+  "our_error": 0.3,
+  "determinism": 0.23,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "The optimum is a single run with no reported spread across starting points, seeds, survey-grid resolution, optimiser tolerance or run order. 108.3 m/s may be a local optimum or a grid artefact. The DE421 check shares the same code, grid and settings, so it cannot rule this out.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Run at least 50 randomised starts on DE442, with grid spacing halved, doubled and offset by half a step, and with optimiser tolerance tightened 10x. Report the distribution of delta-v and altitude. The claim passes only if the best value is reproduced within 0.5 m/s and 10 km by most runs.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The DE421 and DE442 runs give the identical 108.3 m/s. That is consistent with the DE442 kernel never having been loaded: a silent fallback, stale meta-kernel or furnsh ordering, a cached trajectory, or a survey candidate list reused from the DE421 run. The card shows no evidence that the loaded ephemeris actually changed.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Log the loaded kernel list (ktotal/kdata) and the SHA-256 of each BSP at run time for both runs. Compare Earth and Moon spkezr states at several 2035 epochs. They should differ by roughly sub-km amounts, not zero. Rerun on DE442 alone in a fresh process with the survey regenerated from scratch, and confirm the result.",
+   "citations": [
+    "10.3847/1538-3881/abd414"
+   ],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The 2035 window, the saving and the flyby altitude may already appear in the Sarin window paper. The card does not say what that paper reports or which model it used, so the result may be a reproduction rather than a new finding.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Extract the 2035 delta-v, flyby altitude and model settings from the Sarin paper's tables and compare them with 108.3 m/s and 124 km. A match within tolerance means the claim is a reproduction.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "No uncertainty is attached to 108.3 m/s or 124 km. The 0.5 m/s and 10 km tolerances are not tied to any budget for integrator, interpolation, grid or ephemeris error.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Vary the integrator tolerance by 10x either way, compare results across DE440, DE441 and DE442, and recover an injected known optimum. Check that the resulting spread is well below 0.5 m/s and 10 km.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The ephemeris-difference argument covers only Earth and Moon. Other bodies (Sun barycentre, Jupiter, asteroid perturbers) may differ more between DE421 and DE442 and move the optimum beyond 0.5 m/s. The cross-ephemeris agreement also has no power to detect shared model errors, such as a missing force term.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Swap each body's ephemeris in isolation and perturb the top asteroid perturbers, then report the change in delta-v for each. Benchmark against an independent propagator such as GMAT. A shift above 0.5 m/s fails the claim.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The epoch, frame and time-scale convention (TDB vs TT) are unspecified. A mismatch could move the flyby altitude by several km.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Document the epoch and frame used. Rerun with the epoch shifted by \u00b11 hour and with an alternate time-scale path, and measure the shift in altitude.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "A single full-model optimisation on a standard ephemeris is routine mission-design output, not a discovery.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Check internal mission-design reports and operational tool outputs for the same 2035 window and value.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The number of configurations and models tried before 108.3 m/s was reported is not stated, so a best-of-many selection may inflate the saving.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Document every configuration run for C10. Compare the best-of-N result against a randomised-epoch baseline.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The flyby altitude constraint may be active at the optimum. If so, 124 km and 108.3 m/s are set by the constraint and are not independent outputs.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Check the constraint's Lagrange multiplier or bound-hit flag. Sweep the altitude bound and see whether the optimum sits at a corner of the trade-off curve.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20805,
+ "output_tokens": 17574,
+ "cost_usd": 0.09271679999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

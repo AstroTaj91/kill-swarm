@@ -1,0 +1,24 @@
+{
+ "row": {
+  "card_id": "C08",
+  "case_id": "m5-gaia4b-recovery",
+  "arm": "samples",
+  "repeat": 1,
+  "p_kill": 0.3,
+  "top_cause": "identifiability",
+  "n_objections": 12,
+  "cost_usd": 0.10017,
+  "runtime_min": 1.5363,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": null,
+  "grade_cost_usd": 0.0
+ },
+ "grade": null
+}

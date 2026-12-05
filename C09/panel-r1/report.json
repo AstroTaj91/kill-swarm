@@ -1,0 +1,126 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C09",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.47,
+ "cause_probs": {
+  "statistics": 0.07,
+  "identifiability": 0.17,
+  "error_calibration": 0.05,
+  "prior_art": 0.33,
+  "routine_unpublished": 0.07,
+  "our_error": 0.12,
+  "determinism": 0.15,
+  "other": 0.04
+ },
+ "objections": [
+  {
+   "text": "The headline conclusion restates Jah et al. (1999). Re-running the comparison for five cases on DE442 and GMAT is a replication. The card does not say what is new beyond the updated ephemeris and toolchain.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Tabulate the cases, inclinations, epochs and delta-v values from Jah et al. (1999) next to the five new cases. If the new cases fall inside the 1999 parameter range and agree within the modelling uncertainty, reframe the claim as a modern re-verification.",
+   "citations": [
+    "Jah, Potterveld, Rustick & Madler 1999"
+   ],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The direct-transfer baseline may be weaker than the flyby search: a single-burn rather than split or combined burn, fewer free variables, a narrower window or fewer starts. The flyby win could then come from unequal search effort rather than from the physics.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Optimise the direct transfer as a single burn, a split burn and a combined burn. Give it the same epoch grid, time-of-flight bounds, number of multi-starts and cost function as the flyby search. Confirm that the flyby still wins in all five cases against the strongest direct baseline, and check it against the analytic plane-change cost.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The winner in each case comes from local optimisers on non-convex problems. The result may flip with the seed or initial guess, the optimiser settings, the GMAT version, the integrator tolerance or the DE442 kernel, and none of these is pinned.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Run 50 to 100 multi-starts per case under two optimiser settings, two GMAT versions and two integrator tolerances, with the SPK hash recorded. The claim fails if any case changes sign.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The method was validated against a single published three-body solution, with the reference and tolerance unstated. This leaves frame, unit, epoch or model errors undetected, and it does not validate the direct-transfer model.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Name the reference and pre-state a tolerance. Benchmark the pipeline against at least two further independent solutions across the inclination range, including an analytic case. Cross-propagate all five cases in an independent propagator and require discrepancies below the flyby-direct margin.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Choi et al. (2021) is listed as prior work, but the card does not say whether it already covers flyby-versus-direct comparisons over 28.5 to 80 degrees, which would narrow the novelty further.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Extract the inclinations, baseline definitions and delta-v results from Choi et al. (2021). Report any overlap with the five cases and any disagreement larger than the stated uncertainty.",
+   "citations": [
+    "Choi et al. 2021"
+   ],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Each case uses a single epoch. The flyby's plane-change benefit depends on the Moon's phase and node, so a win at one epoch may not generalise across synodic or nodal cycles.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Sweep the departure epoch over a full synodic month, and over the lunar nodal cycle where feasible, for each inclination. Report the fraction of epochs in which the flyby wins.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "No delta-v margin or uncertainty budget is reported. Ephemeris, finite-burn and force-model differences could exceed the margin, so a 'win' may fall within modelling error.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Report the per-case margin. Propagate ephemeris and finite-burn variants plus dispersion Monte Carlo through each case. Count a case as a win only if its margin exceeds the propagated spread.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Five cases with an all-or-nothing criterion carry little evidential weight. The search history is not reported, so undisclosed configurations may have been tried before the cases were fixed.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Release the full configuration log. Run on at least 30 fresh inclination and epoch cases not used during development, and report the win fraction with a confidence interval.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Lunar-assisted versus direct plane-change trade studies are a routine, unpublished part of mission design.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Survey mission-design practice and trade-study literature for whether this comparison is a standard deliverable.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20619,
+ "output_tokens": 17264,
+ "cost_usd": 0.08888889999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Jah, Potterveld, Rustick & Madler 1999: no identifier",
+  "Choi et al. 2021: no identifier"
+ ]
+}

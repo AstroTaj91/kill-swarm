@@ -1,0 +1,37 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C10",
+ "arm": "base",
+ "models": {
+  "critic": null,
+  "judge": null
+ },
+ "p_kill": 0.25,
+ "cause_probs": {
+  "statistics": 0.2,
+  "identifiability": 0.1,
+  "error_calibration": 0.1,
+  "prior_art": 0.1,
+  "routine_unpublished": 0.2,
+  "our_error": 0.1,
+  "determinism": 0.1,
+  "other": 0.1
+ },
+ "objections": [],
+ "vague": [],
+ "critics_valid": 0,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "cost_usd": 0.0,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

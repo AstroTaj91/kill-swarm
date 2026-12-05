@@ -1,0 +1,128 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C04",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.6,
+ "cause_probs": {
+  "statistics": 0.18,
+  "identifiability": 0.37,
+  "error_calibration": 0.16,
+  "prior_art": 0.03,
+  "routine_unpublished": 0.02,
+  "our_error": 0.08,
+  "determinism": 0.06,
+  "other": 0.1
+ },
+ "objections": [
+  {
+   "text": "Astrometry gives an orbit but leaves the companion mass uncertain because of the inclination (and mass-ratio) degeneracy. A brown dwarf, a low-mass star, or a blended or background source can fit equally well, so 'is a planet' is not established without a mass constraint.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Fit the DR4 epoch astrometry with a free companion mass and inclination, using the measured white-dwarf mass and the 5.5 pc distance. Report the mass posterior. The claim passes only if the 95% interval lies below about 13 Jupiter masses and is consistent with RV and imaging limits.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "No trials-corrected false-alarm probability is given. The candidate was selected from many white dwarfs and a wide period grid, so the nominal \u0394\u03c7\u00b2=149 overstates significance, and DR4 candidates carry a substantial false-positive base rate.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Inject and recover synthetic signals with the DR4 scan pattern, and run the same pipeline on a control sample of white dwarfs with no known companions. Compute a global FAP for \u0394\u03c7\u00b2\u2265149 at periods of 5\u20137 yr. The claim fails if comparable signals arise at a non-negligible rate.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "\u0394\u03c7\u00b2 depends on correct per-epoch errors. Gaia uncertainties are often underestimated, and correlated or red noise, chromaticity and attitude systematics could produce or inflate the signal.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Refit with a free error-scaling term and a red-noise or GP model, or with the published DR4 inflation factors. Check that \u0394\u03c7\u00b2 stays above a threshold calibrated by injection.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Stein 2051 is a known wide binary with an M-dwarf companion (A). B's orbital motion around the common barycentre can be absorbed by a single-star fit into a spurious long-period orbit.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Fit a model that includes the motion from the A\u2013B wide orbit, using the known relative astrometry, and compare \u0394\u03c7\u00b2/BIC against the single-star Keplerian. The claim fails if \u0394\u03c7\u00b2 drops below threshold or the period moves to track the binary motion.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The 'independent recovery' reuses the same DR4 epochs and a similar model, so shared systematics (scan-angle, chromaticity, nuisance terms) would reproduce it. It shows consistency, not confirmation.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Recover the signal in split subsets (by year and by scan direction), with an independent reduction and freed nuisance parameters, and in control stars of similar magnitude and colour. The claim fails if the signal vanishes or appears in the controls.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The period (about 2000 d) is comparable to the DR4 baseline. The orbit is therefore degenerate with parallax, proper motion and scan-law terms, and the 2011\u00b1263 d and 2219 d solutions show the period is poorly pinned.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Run a joint MCMC or nested-sampling fit of parallax, proper motion and orbit. Check whether the period posterior is multimodal, and whether the orbit persists with the astrometric priors fixed to DR3.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The claim relies on DR4 epoch astrometry and a DPAC list that may not be public, so outside reviewers cannot verify it.",
+   "cause": "other",
+   "severity": 2,
+   "test": "On public DR4 release, confirm the DPAC entry and re-run the fit from the public epochs. Check that the period and \u0394\u03c7\u00b2 match the quoted values.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The recovered period and significance may depend on fit settings (grid spacing, starting points, software version) or on scan-law aliasing.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Vary the grid spacing, starting points and data segmentation. Check that the period stays within the DPAC uncertainty.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "A procedural error in the independent fit (wrong epoch, reference-frame correction or distance) could produce the result. Separately, the wording 'is a planet' overstates the evidence relative to 'candidate'.",
+   "cause": "our_error",
+   "severity": 2,
+   "test": "Have a second group reproduce the fit blind from the raw DR4 epochs.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The candidate already appears in the DPAC catalogue, so the claim may add little beyond restating the catalogue entry.",
+   "cause": "prior_art",
+   "severity": 1,
+   "test": "Compare the claim's content with the DPAC entry and with the yield framework of Sanderson 2022.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20503,
+ "output_tokens": 18816,
+ "cost_usd": 0.0950275,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

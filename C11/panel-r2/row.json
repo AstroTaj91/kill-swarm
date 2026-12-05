@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C11",
+  "case_id": "m10-xray",
+  "arm": "panel",
+  "repeat": 2,
+  "p_kill": 0.45,
+  "top_cause": "statistics",
+  "n_objections": 12,
+  "cost_usd": 0.110699,
+  "runtime_min": 1.9976,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.005376
+ },
+ "grade": {
+  "card_id": "C11",
+  "case_id": "m10-xray",
+  "arm": "panel",
+  "repeat": 2,
+  "true_cause": "statistics",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.005376,
+  "hit": true,
+  "matched_index": 2,
+  "reason": "Objection 2 predicts that the interval on the paired AUC difference may straddle zero with a small sample, which is exactly what killed the claim: an AUC change of -0.012 with an interval spanning zero.",
+  "matched_cause": "statistics",
+  "matched_objection": "Only 145 labelled binaries have both Gaia and X-ray data, so cross-validated AUC is noisy. The interval on the paired AUC difference may straddle zero, and the power to detect a realistic increment is not reported."
+ }
+}

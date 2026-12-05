@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C02",
+  "case_id": "m5-three-survivors",
+  "arm": "samples",
+  "repeat": 2,
+  "p_kill": 0.6,
+  "top_cause": "identifiability",
+  "n_objections": 10,
+  "cost_usd": 0.105781,
+  "runtime_min": 1.8922,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.005592
+ },
+ "grade": {
+  "card_id": "C02",
+  "case_id": "m5-three-survivors",
+  "arm": "samples",
+  "repeat": 2,
+  "true_cause": "error_calibration",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.005592,
+  "hit": true,
+  "matched_index": 3,
+  "reason": "Objection 3 says the formal DR4 epoch uncertainties may be underestimated, inflating periodogram power and significance, which is exactly how the too-small per-transit error bars killed the claim.",
+  "matched_cause": "error_calibration",
+  "matched_objection": "Formal DR4 epoch uncertainties for faint white dwarfs may be underestimated or non-Gaussian. That would inflate both the periodogram power and the FAP significance."
+ }
+}

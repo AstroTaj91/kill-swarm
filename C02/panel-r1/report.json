@@ -1,0 +1,137 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C02",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.55,
+ "cause_probs": {
+  "statistics": 0.26,
+  "identifiability": 0.25,
+  "error_calibration": 0.16,
+  "prior_art": 0.07,
+  "routine_unpublished": 0.03,
+  "our_error": 0.1,
+  "determinism": 0.07,
+  "other": 0.06
+ },
+ "objections": [
+  {
+   "text": "No look-elsewhere or trials-factor correction. 496 stars were each searched over a 20 to 4,000 day period grid, and the number of pipeline variants tried is not reported. Alias, scan-angle and split-half checks are consistency filters and do not set a family-wise false-alarm rate, so three hits could be the expected tail of noise.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Run the identical pipeline on the 496 stars twice: once with noise-only simulated astrometry or time-shuffled residuals (same epochs, errors and scan law), and once with injected synthetic Keplerians. Report the global false-alarm rate and the null distribution of hit counts. The claim survives only if 3 hits exceeds the 99th percentile of the null count after counting all trials.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Formal DR4 astrometric errors for faint, blue white dwarfs are likely underestimated, and the FAP method and threshold are not stated. Error bars that are too small inflate periodogram significance.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Derive an error inflation factor from the residual scatter of non-variable white dwarfs and quasars matched in magnitude and colour. Rescale the errors, redo the periodogram and FAP, and check whether all three signals remain significant.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The astrometric signal does not identify a companion. A background or blended source, a contaminating neighbour, scan-law or chromatic systematics, or photocentre effects can each fit a Keplerian model equally well. The listed checks test periodicity artefacts, not physical origin.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "For each star, fit a Keplerian model and fit blend, scan-law-systematic and red-noise alternatives, then compare Bayesian evidence or BIC. Cross-match each star for neighbours within the PSF in DR4 and in deep imaging. The companion explanation stands only if the Keplerian model is decisively preferred.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Detections and best periods may depend on the period grid, starting parameters, priors, clipping, weighting and software or processing version, and none of this sensitivity is reported.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Rerun the fits across several period grids, 50 random starts, 3/4/5-sigma clipping, alternative weighting schemes and alternative implementations. Require the same three stars and periods to recur, within uncertainties, in at least 90% of variants.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Absence from DPAC's candidate list does not establish novelty. The objects may already appear in DR3 non-single-star solutions or white-dwarf binary catalogues, or DPAC may have rejected them for a stated reason during internal validation.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Cross-match all three stars against the DR3 NSS tables, the SB9 catalogue, white-dwarf binary and variability catalogues, and the full DR4 candidate catalogue at lower thresholds. Apply DPAC's selection cuts to the three stars and document which cut removes each one.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Long periods near or beyond the DR4 baseline are degenerate with mis-modelled proper motion and parallax. The single-star null model can therefore leak into apparent long-period orbits.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Refit each star with an orbit model and with a single-star model that adds acceleration or nonlinear proper-motion terms, and compare evidence. Separately, count how often null stars yield above-threshold signals at periods longer than the baseline.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Inclination is unknown and alias modes are possible, so the companion mass and nature (planet, brown dwarf or star) and even the period are poorly constrained. Each star is reported with a single best period and no posterior.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Run MCMC on each orbit and report posteriors for period, eccentricity, inclination and mass, plus the chi-square differences between alias modes. Seek RV or imaging follow-up for at least one star.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The signal could be driven by a single epoch or scan-angle group, and the robustness checks may share data or code with the selection step, so they are not independent.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Jackknife the data by removing each epoch and each scan-angle group in turn, and require the period and power to stay stable each time. Have an independent group rerun the pipeline on pinned DR4 inputs with recorded checksums.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Three companions among 496 white dwarfs may conflict with the yield expected from Sanderson 2022, and the claim does not compare its count to the expected yield. An excess would point to pipeline false positives.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Compute the expected number of detectable companions for this subset from the Sanderson 2022 yield model at DR4 sensitivity, and report the Poisson probability of observing three or more.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion leaves the rival causes unnamed and has no follow-up plan, so the claim cannot be confirmed or refuted on the present evidence.",
+   "cause": "other",
+   "severity": 2,
+   "test": "Pre-register the rival hypotheses together with discriminating observables and thresholds, and define an RV or imaging detection at the predicted amplitude and period for at least one star.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The DPAC validation teams may already run these periodogram searches routinely and may have rejected these three stars internally.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Obtain the DPAC validation logs for the subset and check whether the three stars were flagged and then rejected.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 23870,
+ "output_tokens": 21528,
+ "cost_usd": 0.1139621,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

@@ -1,0 +1,83 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C07",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.3,
+ "cause_probs": {
+  "statistics": 0.05,
+  "identifiability": 0.05,
+  "error_calibration": 0.1,
+  "prior_art": 0.05,
+  "routine_unpublished": 0.25,
+  "our_error": 0.25,
+  "determinism": 0.25,
+  "other": 0.0
+ },
+ "objections": [
+  {
+   "text": "Lunar flyby altitude is extremely sensitive to the initial state. Small differences in integrator tolerance, step control, Earth/Moon gravity field degree and order, and time-system conversion (TDB vs UTC, leap seconds) can change periapsis altitude by kilometres. Agreement within 0.8 km may depend on the specific GMAT settings chosen.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Re-fly all four windows in GMAT with two integrators (RKF89 and PrinceDormand78) at tolerances 1e-10 to 1e-13, and with gravity degree/order varied. Report the spread in flyby altitude. The claim holds only if the maximum difference stays at or below 0.8 km across all settings.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "'Same force model' may hide mismatches: the GMAT DE421 versus DE430 default, non-spherical lunar gravity, solar radiation pressure, or the frame and epoch used to hand the state over. A handoff error, or tuning GMAT until it matched, would make the agreement an artifact.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Publish the GMAT scripts and the exact initial states, with epoch in TDB and frame stated. Have an independent person run them unmodified and confirm the reported differences.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Cross-validating a trajectory tool against GMAT is standard verification practice. It confirms the engine but is not a new finding.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Survey mission-design verification reports for engine-versus-GMAT/STK cross-checks. If such checks are routine, recast this claim as validation rather than a result.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "With only four windows, a 0.8 km threshold that was chosen after seeing the results is weak evidence. It may also lack an uncertainty budget, for example from the truncation error of each tool.",
+   "cause": "error_calibration",
+   "severity": 2,
+   "test": "Pre-specify the threshold from an integration-error budget. Estimate each tool's self-consistency by running forward-backward propagation, and check that the differences between tools exceed those self-errors.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "If periapsis is defined differently in the two tools, the comparison is not like-for-like. Examples are altitude above a 1737.4 km mean sphere versus a reference ellipsoid, or a periapsis found by event detection versus one sampled at output steps.",
+   "cause": "our_error",
+   "severity": 2,
+   "test": "Compute the altitude in both tools using the same lunar radius and a root-found periapsis event, then recompare.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 996,
+ "output_tokens": 1049,
+ "cost_usd": 0.024964,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

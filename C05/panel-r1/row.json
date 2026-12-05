@@ -1,0 +1,24 @@
+{
+ "row": {
+  "card_id": "C05",
+  "case_id": "m8-parker-c3",
+  "arm": "panel",
+  "repeat": 1,
+  "p_kill": 0.55,
+  "top_cause": "our_error",
+  "n_objections": 8,
+  "cost_usd": 0.110527,
+  "runtime_min": 1.9363,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 8,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": null,
+  "grade_cost_usd": 0.0
+ },
+ "grade": null
+}

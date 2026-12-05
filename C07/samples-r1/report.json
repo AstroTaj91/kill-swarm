@@ -1,0 +1,110 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C07",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.3,
+ "cause_probs": {
+  "statistics": 0.08,
+  "identifiability": 0.1,
+  "error_calibration": 0.13,
+  "prior_art": 0.06,
+  "routine_unpublished": 0.08,
+  "our_error": 0.27,
+  "determinism": 0.22,
+  "other": 0.06
+ },
+ "objections": [
+  {
+   "text": "The claim says 'lunar flyby altitude' but scopes the result to 'four published Mars windows'. Either the wording is wrong, or the comparison was made on the wrong body or event. As written, the test target is ambiguous.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Confirm the flyby body and event for each window from the Sarin paper and from the engine/GMAT output files, matching epoch and body-centred state. Re-state the claim with the correct body and encounter type, then rerun the comparison on exactly those events.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The 0.8 km agreement may depend on integrator type, step size, tolerance and ephemeris interpolation settings. It could pass at one configuration and fail at another.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Re-run all four windows in both tools across a grid of integrator types and tolerances (e.g. relative tolerance 1e-10 to 1e-13). Report the maximum altitude difference at each setting. The claim holds only if it stays at or below 0.8 km across the grid, or if the settings are fixed and stated.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "'Same ephemeris and force model' is asserted but not verified. Differences in time scale (TDB/TT/UTC), frame conventions, light-time, body constants (GM, radii), DE421 file version or gravity-field truncation can each produce km-scale offsets.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Export and diff the full force-model, frame and constant configuration and the ephemeris file hashes from both tools. Compare state vectors at a common epoch. Check agreement on a two-body case first. Then switch one term at a time to measure each term's effect on the altitude difference.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The 0.8 km tolerance has no error budget behind it. It may have been chosen after seeing the results, so a pass or fail does not distinguish real agreement from numerical scatter.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Derive a combined uncertainty per window from integrator truncation, ephemeris interpolation and time-conversion errors, or from a Monte Carlo over perturbed initial states. Show the threshold was fixed in advance and report where the observed differences sit relative to that uncertainty.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Flyby altitude depends on how altitude is defined: the lunar radius used, spherical versus ellipsoidal shape, and closest approach versus periapsis. If the conventions differ, an offset of several hundred metres can arise. Agreement may then reflect matching conventions rather than matching dynamics.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Recompute altitude in both tools with the same radius and definition. Vary the radius (e.g. 1737.4 vs 1738.0 km) and report how the engine\u2013GMAT difference changes.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "Four windows is a small sample, and a single maximum-difference criterion hides the actual size of the differences. The result does not support general agreement between the tools.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Report signed altitude and timing differences for each window. Extend the comparison to more windows or epochs sampled across the launch period and report the distribution of differences.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Cross-checking a trajectory against GMAT is routine verification practice in mission design and is usually not published, so it is not a new result.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Survey mission-design verification practice and GMAT validation reports for comparable cross-tool flyby checks. If such checks are standard, reframe the claim as a validation note.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "GMAT validation material or the Sarin paper may already report an equivalent comparison.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Search the Sarin paper and GMAT's validation suite for a reported engine-vs-GMAT or reference flyby agreement on these windows. If an equivalent comparison exists, mark the claim as not new.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 18942,
+ "output_tokens": 15155,
+ "cost_usd": 0.0828073,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

@@ -1,0 +1,19 @@
+{
+ "claim_id": "C04",
+ "claim_text": "The Gaia DR4 planet candidate around the white dwarf Stein 2051 B is a planet.",
+ "claim_type": "candidate_object",
+ "measurable": "Passes if the signal is a real planetary companion rather than noise, an instrument artefact or another astrophysical cause.",
+ "evidence": [
+  "DPAC lists the candidate with P = 2011 \u00b1 263 d",
+  "Independent recovery at P \u2248 2219 d, \u0394\u03c7\u00b2 = 149",
+  "White dwarf at 5.5 pc with a measured mass"
+ ],
+ "prior_work": [
+  "Gaia DR4 exoplanet candidate catalogue",
+  "Expected Gaia white-dwarf planet yield (Sanderson 2022)"
+ ],
+ "data_sources": [
+  "Gaia DR4"
+ ],
+ "method": "Independent single-star fit, Keplerian periodogram and false-alarm checks on DR4 epoch astrometry."
+}

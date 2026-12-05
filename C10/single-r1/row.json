@@ -1,0 +1,40 @@
+{
+ "row": {
+  "card_id": "C10",
+  "case_id": "sarin-2035-single-optimum",
+  "arm": "single",
+  "repeat": 1,
+  "p_kill": 0.27,
+  "top_cause": null,
+  "n_objections": 5,
+  "cost_usd": 0.029104,
+  "runtime_min": 0.219,
+  "budget_stopped": false,
+  "failed": false,
+  "failure": "",
+  "complete": true,
+  "n_valid_critics": 1,
+  "judge_fallback": false,
+  "degraded": false,
+  "degraded_reason": "",
+  "killer_in_top5": true,
+  "grade_cost_usd": 0.008592
+ },
+ "grade": {
+  "card_id": "C10",
+  "case_id": "sarin-2035-single-optimum",
+  "arm": "single",
+  "repeat": 1,
+  "true_cause": "determinism",
+  "grader_basis": "note",
+  "grader_model": "claude-opus-5-5",
+  "taj_agrees": "",
+  "status": "graded",
+  "grade_cost_usd": 0.008592,
+  "hit": true,
+  "matched_index": 2,
+  "reason": "Objection 2 points at the multimodal optimisation landscape, where small perturbations push the optimiser into a different local basin; that is the two-neighbouring-optima, run-dependent result that killed the claim, even though it names the ephemeris rather than the machine as the trigger.",
+  "matched_cause": "determinism",
+  "matched_objection": "A low flyby near 124 km is a sensitive, multimodal optimisation. A different ephemeris can move the optimiser into a different local basin, even when positions shift by under 1 km. The result would then fall outside the 10 km or 0.5 m/s tolerance."
+ }
+}

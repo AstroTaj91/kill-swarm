@@ -1,0 +1,37 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C04",
+ "arm": "base",
+ "models": {
+  "critic": null,
+  "judge": null
+ },
+ "p_kill": 0.5454545454545454,
+ "cause_probs": {
+  "statistics": 0.15384615384615385,
+  "identifiability": 0.07692307692307693,
+  "error_calibration": 0.07692307692307693,
+  "prior_art": 0.15384615384615385,
+  "routine_unpublished": 0.15384615384615385,
+  "our_error": 0.15384615384615385,
+  "determinism": 0.15384615384615385,
+  "other": 0.07692307692307693
+ },
+ "objections": [],
+ "vague": [],
+ "critics_valid": 0,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 0,
+ "input_tokens": 0,
+ "output_tokens": 0,
+ "cost_usd": 0.0,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

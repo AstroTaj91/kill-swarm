@@ -1,0 +1,119 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C05",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.5,
+ "cause_probs": {
+  "statistics": 0.13,
+  "identifiability": 0.22,
+  "error_calibration": 0.18,
+  "prior_art": 0.04,
+  "routine_unpublished": 0.02,
+  "our_error": 0.29,
+  "determinism": 0.07,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "Rounding in the printed tables may explain the offset. Printed precision of C3 and of the inputs (state, epoch, mu) could produce offsets of 0.02 to 0.03 km\u00b2/s\u00b2, and no uncertainty budget is given for either the printed values or the reproduction.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Find the printed precision of every column. Run a Monte Carlo over the rounding intervals of all printed inputs to get a C3 band for each row. The claim survives only if most matched rows fall outside that band.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The offset may come from a convention or model mismatch rather than an error in the monograph. Candidates are ephemeris version vs DE421, Earth/Moon GM and mass ratio, frame, time system or epoch, and the point at which C3 is defined. A single shared constant mismatch would produce exactly this kind of constant-sign offset.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Rebuild with the monograph's documented constants and ephemeris. Then toggle one convention at a time in Python and GMAT. If any single toggle removes the offset, the discrepancy is a convention difference, not a monograph error.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The sample accounting does not reconcile. 26 transfers were rebuilt, 18 were matched, and 9 show the offset. Neither the matching rule nor the reason for the exclusions is stated. With only half the matched rows showing the offset, the 'systematic' label and the sign consistency lack a statistical test, and selection could drive the pattern.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Publish the full 26-row table with matching status and the reason for each exclusion. Report residuals for all matched rows with a sign test against a binomial 0.5 null and a bootstrap CI on the mean offset. Pre-register the matching rule.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Transcription, unit, or column-misread errors in the rebuild could produce a consistent-sign offset. No independent check of the input transcription is documented.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Have a second person or script re-transcribe all 26 rows independently and diff the inputs. Hand-compute C3 from v_inf for several rows and compare with both the monograph and the rebuild.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion is not independent. Python and GMAT share the same reconstructed inputs and possibly the same DE421 setup, so agreement between them only shows the two codes are self-consistent. It does not show the monograph is wrong.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Run GMAT with the monograph's own stated initial conditions and model parameters, and with independently sourced states. Compare the result directly with the printed C3. State in advance the offset magnitude that counts as disagreement.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Integrator tolerance, step size, and force-model settings could shift C3 at the 0.01 to 0.03 level, so the offset may not hold across configurations. The GMAT result has not yet been reported.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Repeat the Python and GMAT runs at three or more tolerances, two step sizes, and two force-model variants. The offset must stay within a stated band in every run.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The same-sign pattern may be common-mode, driven by one shared input such as an epoch or transfer family, which reduces the effective sample size.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Regress the offset on shared variables (epoch, transfer family, lunar distance) and bootstrap over clusters. The claim needs a CI that excludes zero after clustering.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The monograph may already carry an erratum or a convention note that explains these values. The prior-work citations are vague.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Give the full citation and edition of the monograph. Search its errata and the lunar transfer literature for reported C3 corrections on these transfers.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The claim cannot be reproduced from the card. It gives no transfer IDs, no monograph edition or table numbers, and no GMAT script.",
+   "cause": "other",
+   "severity": 2,
+   "test": "Publish the transfer list, the table references, and the GMAT and Python configs, then have an independent party reproduce the offset.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 19865,
+ "output_tokens": 16389,
+ "cost_usd": 0.0881264,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

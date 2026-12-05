@@ -1,0 +1,107 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C01",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.55,
+ "cause_probs": {
+  "statistics": 0.02,
+  "identifiability": 0.1,
+  "error_calibration": 0.01,
+  "prior_art": 0.37,
+  "routine_unpublished": 0.06,
+  "our_error": 0.27,
+  "determinism": 0.06,
+  "other": 0.11
+ },
+ "objections": [
+  {
+   "text": "The prior-art search is too narrow and undocumented to support 'new and unreported'. It names only the documentation and issue history. It gives no query strings, no dates, and no coverage of closed issues, PRs, commits, changelogs, release notes, forums, mailing lists, Q&A sites or downstream code. Either behaviour may already be reported under different wording.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Run a logged, dated search of the python-jplephem and GMAT trackers (open and closed issues, PRs, commits, changelogs, release notes), the GMAT forum and mailing list, Stack Overflow and GitHub code search. Use terms such as 'excerpt', 'coverage', 'padding', 'segment boundary', 'SPICE error', 'error file', 'every run'. The claim survives only if no hit describes the same behaviour.",
+   "citations": [
+    "https://github.com/brandon-rhodes/python-jplephem",
+    "https://github.com/nasa/GMAT"
+   ],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The jplephem padding is shown to occur but not shown to be a defect. Rounding excerpt coverage out to fixed-interval Chebyshev record or segment boundaries is a plausible intended design, and it fits the observation equally well. No documented contract is cited.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Read the jplephem excerpt docstring and source. Request a span that falls inside a single record of a known DE kernel and compare the returned coverage with the record boundaries and with CSPICE coverage. If the overshoot equals the record alignment or is documented, the defect claim fails.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The GMAT SPICE error file may come from a default or configurable logging setting, or from the pipeline's own configuration or kernel paths, rather than from a GMAT defect. Its contents may be informational rather than errors.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "On a clean install of a pinned GMAT build with the default startup file and a minimal script, check whether the file appears. Inspect its contents, toggle the SPICE logging options one at a time, and consult the GMAT docs. The defect claim stands only if the file appears under defaults, contains real errors, and is not documented as intended.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Reproduction only inside the claimants' pipeline, with no pinned versions or environment, does not isolate the upstream tools from pipeline inputs, stale versions, kernels, or run order.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Reproduce both behaviours with standalone minimal scripts in a fresh container. Pin the jplephem version, GMAT build, SPICE toolkit, OS and kernel checksums. Test two adjacent versions, two kernels and shuffled run order, and report pass/fail per configuration.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The measurable criterion bundles 'is a defect' and 'has no prior report' without operationalising 'defect' or stating a matching rule for an 'equivalent report'. As a result, the claim is hard to falsify as written.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Define a defect as a violation of a cited documented contract. Pre-specify what counts as an equivalent prior report. Have two independent reviewers classify each behaviour, and evaluate the defect and novelty halves separately.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Even if the behaviours are absent from the trackers, maintainers or experienced users may already know them informally and work around them routinely, which would undercut the novelty claim.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Ask the jplephem and GMAT maintainers directly via issue or mailing list. Search downstream wrappers for workarounds. Any acknowledgment of prior awareness, or any routine workaround found, counts against novelty.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The evidence is thin: two one-line observations, with no indication of repetition across inputs, runs or platforms, and no expected-versus-observed comparison. An earlier claim of this type was killed.",
+   "cause": "other",
+   "severity": 2,
+   "test": "For each bug, provide a minimal reproducer with the exact input, the documented expected output, the observed output and a diff, repeated over several spans and runs. Report the fraction of runs that show the behaviour.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 19759,
+ "output_tokens": 16251,
+ "cost_usd": 0.0856249,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "https://github.com/brandon-rhodes/python-jplephem: no identifier",
+  "https://github.com/nasa/GMAT: no identifier"
+ ]
+}

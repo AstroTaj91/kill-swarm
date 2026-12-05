@@ -1,0 +1,83 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C01",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.75,
+ "cause_probs": {
+  "statistics": 0.0,
+  "identifiability": 0.1,
+  "error_calibration": 0.0,
+  "prior_art": 0.3,
+  "routine_unpublished": 0.15,
+  "our_error": 0.35,
+  "determinism": 0.05,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "jplephem excerpt padding is very likely intended behaviour. SPK type-2/3 segments store fixed-length Chebyshev records. A correct excerpt must keep whole records, so the stored coverage extends to record boundaries beyond the requested dates. Calling this a bug misreads the design.",
+   "cause": "our_error",
+   "severity": 5,
+   "test": "Run jplephem excerpt on de421.bsp for a short span. Check that the output start and end epochs fall on record boundaries (init + k*intlen) from the source segment. Check that positions match the original at the interior requested times. If both hold, this is by-design rounding, not a defect.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The GMAT SPICE error file may be produced by CSPICE's default error-output configuration (ERRDEV/ERRACT), set by how GMAT or the user installs it. If so it is a configuration artefact, not a GMAT defect. It may also already be tracked in the GMAT JIRA or forum.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Search the GMAT JIRA (gmat.atlassian.net), the SourceForge forum and the release notes for 'SPICE error file' or 'errdev'. Run a clean, default GMAT install with no SPICE kernels configured. Check whether the file still appears and whether any error text is written into it.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The padding, or the excerpt's coverage semantics, may already be discussed in the jplephem README, its changelog, or GitHub issues. Skyfield users have asked about excerpt coverage before.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Search github.com/brandon-rhodes/python-jplephem issues, PRs and the README for 'excerpt', 'coverage', 'interval', 'padding'. Also search the Skyfield issues. Any matching discussion kills the novelty claim.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The behaviour may depend on the GMAT version, the platform or the working directory. An empty file created as a side effect may be considered harmless logging, which professionals already know about and ignore.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Reproduce on the latest GMAT release (R2022a or newer) on two operating systems. Check whether the file is empty or contains real errors. Ask the maintainers whether this is intended.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "'Unreported' cannot be checked from absence of evidence. Private bug trackers, mailing lists and NASA-internal JIRA are not fully searchable.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "File issues with both projects. Count them as novel only if the maintainers confirm they are new defects rather than duplicates or intended behaviour.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 988,
+ "output_tokens": 1277,
+ "cost_usd": 0.029492,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

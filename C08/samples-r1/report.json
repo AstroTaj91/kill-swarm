@@ -1,0 +1,146 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C08",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.3,
+ "cause_probs": {
+  "statistics": 0.17,
+  "identifiability": 0.2,
+  "error_calibration": 0.12,
+  "prior_art": 0.12,
+  "routine_unpublished": 0.03,
+  "our_error": 0.19,
+  "determinism": 0.08,
+  "other": 0.09
+ },
+ "objections": [
+  {
+   "text": "A period near 571 d sits close to Gaia's annual and scanning-law aliases. With sparse epoch astrometry, the recovered peak could be a window-function alias, a harmonic or a systematics-driven peak that fits about as well as the true orbit. Matching the published period then would not uniquely identify the planet.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Compute the spectral window of the pre-release epoch sampling and list the alias peaks (1/yr offsets, P/2, 2P). Fit the competing periods jointly, with scan-angle and attitude systematics as nuisance terms. Recovery counts only if 571 d is the top peak after prewhitening and is preferred over every alias by a pre-stated delta-BIC or delta-chi-squared.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The pipeline may have been tuned, thresholded or primed with priors using the known Gaia-4b orbit. If so, the recovery is partly circular and not a blind test.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Freeze all pipeline parameters and thresholds using synthetic injections and other stars before unblinding. Run the frozen pipeline blind on the Gaia-4b data and report the top peak without any retuning. Also report recovery on held-out injected planets whose periods exclude 571 d.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Data provenance and inclusion are unverified. It is not shown that the pre-release sample actually contains Gaia-4b's epoch astrometry. It is also not shown that the data are independent of the data behind the published orbit, rather than DR3 relabelled. Selection or preprocessing may have used the published orbit.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Document the release version, file hashes, source ID and record counts for Gaia-4b. Confirm that the epochs differ from those used in the published orbit and that no published parameters were used in selection. Rerun with shuffled epochs and check that the recovery disappears.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion ('within uncertainties of about 571 d') is not operationalized. It does not say which uncertainty applies (formal fit error, bootstrap, or the published sigma) or what tolerance counts as a pass. A wide error bar could therefore pass an alias, or a correct recovery could be marked a miss.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Before running, pre-register the tolerance, e.g. |P_rec - P_pub| < 1 combined sigma, and the estimator used. Check calibration by injecting Gaia-4b-like signals into the real cadence. The nominal 1-sigma intervals should cover the true period about 68% of the time.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Validation uses synthetic Gaia cadence only. Real pre-release astrometry has its own scan law, per-epoch errors, systematics and outliers, so performance and error bars may not transfer.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Inject Gaia-4b-like signals into the real epoch astrometry of non-planet stars using the actual per-epoch uncertainties. Compare the spread of recovered periods with the formal or MCMC widths. A mismatch larger than a factor of 2 indicates miscalibration.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Recovering a single known target says nothing about the method's false-alarm rate or completeness. The false-alarm checks are not quantified.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Run the full pipeline over the whole pre-release sample (planets, quasars, test stars) and over at least 1000 null stars. Report the false-alarm probability at Gaia-4b's peak power. Also report injection-recovery fractions across period and amplitude grids at a fixed threshold.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Gaia-4b is already published, so this is a validation, not a discovery. The claim card does not frame it as a benchmark, so presenting it as new capability risks being judged not new.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Restate the claim explicitly as a benchmark recovery. Cite the published orbit and report the difference in sigma. Confirm that no new detection is claimed.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The 571 d target value is not sourced. If the published period or its uncertainty differs, the claim fails its own test.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Pull the period and sigma from the discovery paper and check that they match the 571 d stated in the card. Revise the pass criterion if they do not.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "No actual recovery result on the real pre-release data is reported. The evidence covers only pipeline and synthetic tests, so the claim is a prediction rather than a demonstrated outcome.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Run the locked pipeline on Gaia-4b's real epochs. Report the recovered period, its uncertainty and its false-alarm probability.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Recovery may depend on settings such as random seeds, optimizer starts, grid spacing, detrending, clipping, epoch subsets or software version.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Rerun across at least 50\u2013100 seeds and starting points, a grid of detrending and clipping settings, 10% random epoch drops, and two software versions. Require at least 90% of runs to land within tolerance.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Access to the DR4 pre-release data is restricted, so the recovery cannot easily be reproduced independently.",
+   "cause": "other",
+   "severity": 2,
+   "test": "Release the code, configuration hash and exact input table identifiers. Have an independent team with authorized access rerun the recovery and confirm the same period.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The result does not show that the Wobble Sieve adds anything beyond a standard Lomb-Scargle or Keplerian fit.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Run a standard Keplerian periodogram and least-squares fit on the same data. Compare its accuracy and robustness with the Wobble Sieve.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 19773,
+ "output_tokens": 16088,
+ "cost_usd": 0.1001698,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

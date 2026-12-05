@@ -1,0 +1,152 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C03",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.42,
+ "cause_probs": {
+  "statistics": 0.12,
+  "identifiability": 0.17,
+  "error_calibration": 0.12,
+  "prior_art": 0.14,
+  "routine_unpublished": 0.1,
+  "our_error": 0.12,
+  "determinism": 0.18,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "The 19-rank flyby reordering is a rank statistic among close-cost families. It may be driven by integrator tolerance, shooting convergence, tie-breaking, epoch or phase grid, class bin edges, or GMAT and ephemeris version, rather than by the flyby physics.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Re-run the ranking under at least 3 tolerances, 2 epoch grids or 10 epochs, 20 initial-guess seeds, shuffled catalogue order and 2 GMAT versions. Report Kendall tau and the per-family rank-shift distribution. The bias holds only if the flyby shift exceeds this spread and keeps its sign in every variant.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The 77 m/s spread of the cost floor (4,759 to 4,836 m/s) carries no uncertainty. It is comparable to optimizer and corrector noise and to the shift expected when moving from CR3BP to DE421 plus lunar gravity and GMAT. 'Flat' may therefore mean 'not resolved', and the floor may not survive the change of model.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Per perilune class, report the minimum delta-v in CR3BP, in DE421 plus lunar gravity and in GMAT, with fixed epoch and force model. Re-converge each minimum over several tolerances and initial guesses to estimate within-class noise. The floor passes only if it stays flat within a pre-set tolerance and the model-to-model shift is smaller than that tolerance.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The card states that the findings hold in DE421 and GMAT, but the evidence reports only three-body numbers. No ephemeris or GMAT results are shown, so the claim's own pass test cannot be checked.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Publish a side-by-side table of CR3BP, DE421 and GMAT minimum delta-v and family ranks for every perilune class, then apply the pass criterion to it.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The DE421 and GMAT checks may not be independent. If they reuse the same CR3BP initial conditions, unit conversion, mu constants or delta-v definition, a shared error or targeting artefact would reproduce the same floor and ranks in both, so agreement would validate nothing.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Re-solve the targeting independently in DE421 and in GMAT from the same endpoints, without importing CR3BP states. Verify the Jacobi constant and other invariants through two separate conversion pipelines, then compare the floor and the rank ordering.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The pass criterion 'persist' has no numeric threshold for floor width or rank shift. The claim can therefore be read as passed after seeing almost any result.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Pre-register tolerances, for example a floor shift under 50 m/s and a flyby rank shift that keeps its sign with a CI excluding zero. Apply them unchanged to the DE421 and GMAT runs and report pass or fail.",
+   "citations": [],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "Novelty is not checked against the cited prior work. Whitley and Martinez 2016 and Qiao, Zheng and Qi 2024 may already report a flat cost plateau across perilune classes or flyby-driven reordering of orbit families.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Extract the delta-v versus perilune tables and any family rankings from both papers. Compare them with the claimed floor and rank shifts under matched assumptions. If either paper reports the same floor or reordering, the finding is not new.",
+   "citations": [
+    "Whitley, R. and Martinez, R. (2016), Options for Staging Orbits in Cislunar Space, IEEE Aerospace Conference",
+    "Qiao, Zheng and Qi 2024"
+   ],
+   "raised_by": 7,
+   "vague": false
+  },
+  {
+   "text": "The flyby bias is confounded with perilune altitude, the lunar gravity model, epoch, the ranking metric and the catalogue parameterisation. The data cannot separate a flyby effect from these rivals.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Vary flyby epoch, gravity model, cost metric and an independent family generator separately. Regress rank shift on flyby presence with perilune class as a covariate. The attribution fails if the flyby coefficient vanishes.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "'Full catalogue' coverage is not shown. Non-converged or filtered entries, and families missed by continuation, may make the screen a selected subset.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Report entries attempted, converged, excluded and binned, against the catalogue total. Regenerate families from independent seeds. Re-rank with failed entries counted as worst-rank and check whether the conclusions change.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Re-checking CR3BP catalogue screens in ephemeris models and GMAT is routine validation in mission-design groups. The result may be an expected validation step rather than a discovery.",
+   "cause": "routine_unpublished",
+   "severity": 3,
+   "test": "Survey mission-design workflows and NRHO/DRO validation studies, and ask practitioners whether this cross-check is standard and whether they would predict the floor and the reordering.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The flat floor may be an artefact of catalogue sampling density or of taking a minimum over many similar orbits. The per-class minimum then reflects which orbits happen to be sampled rather than a true cost plateau.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Resample the catalogue to uniform density in perilune and Jacobi constant, or bootstrap random subsets of equal per-class size. Build a null distribution of per-class minima and check whether the observed floor differs from it.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "The headline maximum rank shift of 19 is taken over many families and classes with no correction for multiple comparisons, so it is inflated by selection.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Run a permutation test that shuffles flyby labels within classes. Compare the observed maximum shift with the permuted maxima and apply a Holm correction.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Results depend on pinning the DE421 file and the GMAT build. DE421 is superseded, and sensitivity to the ephemeris version is not reported.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Rerun with a later ephemeris version, record file checksums, and report the changes in the floor and in family ranks.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 10,
+ "input_tokens": 25127,
+ "output_tokens": 21257,
+ "cost_usd": 0.11206859999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": [
+  "Whitley, R. and Martinez, R. (2016), Options for Staging Orbits in Cislunar Space, IEEE Aerospace Conference: no identifier",
+  "Qiao, Zheng and Qi 2024: no identifier"
+ ]
+}

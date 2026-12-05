@@ -1,0 +1,112 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C10",
+ "arm": "panel",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.3,
+ "cause_probs": {
+  "statistics": 0.07,
+  "identifiability": 0.1,
+  "error_calibration": 0.07,
+  "prior_art": 0.15,
+  "routine_unpublished": 0.08,
+  "our_error": 0.25,
+  "determinism": 0.23,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "Only a single optimiser run is reported. There is no multi-start, seed, grid-resolution or tolerance study. 108.3 m/s may be a local optimum or a grid artifact. Because the DE421 run used the same grid and settings, that artifact would reproduce on both ephemerides.",
+   "cause": "determinism",
+   "severity": 4,
+   "test": "Run at least 50 random starts on DE442, with the survey grid halved, doubled and offset, plus a second optimiser or propagator. Report the distribution of delta-v and altitude. The claim holds only if the best basin stays within 108.3\u00b10.5 m/s and 124\u00b110 km, and the optimum does not sit on a search boundary.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "Identical 108.3 m/s on DE421 and DE442 is suspicious. The DE442 kernel may never have been loaded, for example through a stale meta-kernel, a hard-coded path, a cached result or a copied log. In that case the DE442 result is not an independent run. Kernel identity and versions are not recorded.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "In fresh processes, log the loaded kernel names and checksums (furnsh/kdata) for each run. Difference the body states (Earth, Moon, Sun, others) at the flyby epoch between the two kernels and confirm sub-km but nonzero differences. Rerun the full optimisation on each ephemeris with the cache cleared and report delta-v and altitude to full precision.",
+   "citations": [
+    "10.3847/1538-3881/abd414"
+   ],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "The Sarin window paper may already report this 2035 optimum, saving and flyby geometry. If so, the result is a restatement and the only novelty is the ephemeris swap. The prior-art search, including other DE442-based studies, is incomplete.",
+   "cause": "prior_art",
+   "severity": 3,
+   "test": "Tabulate the Sarin paper's 2035 delta-v and flyby altitude under matched assumptions and compare them with 108.3 m/s and 124 km. Search ADS and arXiv for DE442 combined with this window. A match within tolerance means the result should be reframed as a reproduction.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "No error budget is given. The \u00b10.5 m/s and \u00b110 km figures are tolerances, not propagated uncertainties from solver convergence, integrator tolerance, ephemeris or force-model parameters. A loose solver stop could move the result by more than the tolerance.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Report the KKT or gradient residual. Tighten the solver and integrator tolerances by 100x and vary the force-model parameters, then reoptimise. Check whether delta-v or altitude moves by more than 0.5 m/s or 10 km.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "Delta-v may be flat in flyby altitude, or degenerate with launch or arrival date. If so, 124 km is not uniquely identified and the altitude part of the pass test is ill-posed.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Map delta-v against altitude, re-optimising the other variables at each altitude. If the region within 0.5 m/s of the minimum spans more than about 10 km, report altitude as a range.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Agreement between DE421 and DE442 is a near-null test. The result is insensitive to the ephemeris, so the agreement does not confirm the number or distinguish the full model from reduced models, for example ones without minor-body perturbations.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Perturb the Earth and Moon states by 1 km and 10 km, and separately ablate the asteroid perturbations. Reoptimise and check the sensitivity of delta-v and altitude against the tolerances.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Full-model optimisation on a current JPL ephemeris via SPICE is routine mission-design practice. A single optimum number is a work product, not a discovery.",
+   "cause": "routine_unpublished",
+   "severity": 2,
+   "test": "Survey mission-design practitioners or the literature on whether this workflow and output are routine and unpublished. If they are, reframe the claim as a validation or example.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The result rests on a single configuration. Stability across the 2035 window, and the global minimality of the optimum over neighbouring dates, are not shown.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Optimise over departure dates \u00b15 days in 1-day steps. Confirm smooth variation and that the claimed point is the window minimum.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 20764,
+ "output_tokens": 17759,
+ "cost_usd": 0.0919043,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

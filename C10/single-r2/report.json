@@ -1,0 +1,83 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C10",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.27,
+ "cause_probs": {
+  "statistics": 0.02,
+  "identifiability": 0.05,
+  "error_calibration": 0.04,
+  "prior_art": 0.05,
+  "routine_unpublished": 0.03,
+  "our_error": 0.38,
+  "determinism": 0.35,
+  "other": 0.08
+ },
+ "objections": [
+  {
+   "text": "The evidence shows a DE421 run, not a DE442 run. The DE442 figure looks inferred from the small ephemeris difference rather than computed. If the 'DE442' run happened, it may have quietly loaded the DE421 kernel or a cached result, since the outputs are identical to 0.1 m/s.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Rerun with only de442.bsp furnished (no de421.bsp in the meta-kernel). Log the kernel via ktotal/kdata. Confirm that Earth\u2013Moon state vectors at the flyby epoch differ from DE421 by a non-zero amount. Then report the optimum.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Low lunar flybys near 124 km are highly sensitive. Ephemeris shifts of hundreds of metres, amplified through the flyby B-plane, can move the optimiser to a different local minimum. The grid survey may then seed a different basin, so the saving and altitude can move by more than the tolerance.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Run the full-model optimiser on DE442 from the top N survey seeds and from perturbed initial guesses. Check that the best solution stays within 0.5 m/s and 10 km of 108.3 m/s and 124 km, and that the result is stable across solver versions and tolerances.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "'Under 1 km for Earth and Moon' does not show that the optimum is invariant. Planetary perturber positions and the lunar orientation/gravity frame kernels tied to DE442 versus DE421 may differ, and non-spherical lunar gravity at 124 km depends on the frame.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Swap ephemeris, PCK and frame kernels one at a time and attribute the \u0394v change to each. Every swap should shift \u0394v by less than 0.5 m/s.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The quoted precision of 0.1 m/s may be within the optimiser's convergence tolerance or integrator error, so agreement to 0.5 m/s may not be meaningful.",
+   "cause": "error_calibration",
+   "severity": 2,
+   "test": "Tighten the integrator and optimiser tolerances by 10x and 100x on DE442. The \u0394v should change by much less than 0.5 m/s.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The 2035 window optimum may already be reported in the cited Sarin window paper, which would limit novelty.",
+   "cause": "prior_art",
+   "severity": 1,
+   "test": "Compare against the published window \u0394v and flyby altitude in the Sarin paper.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1036,
+ "output_tokens": 1241,
+ "cost_usd": 0.028964,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

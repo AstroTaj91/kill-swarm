@@ -1,0 +1,128 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C11",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.42,
+ "cause_probs": {
+  "statistics": 0.36,
+  "identifiability": 0.25,
+  "error_calibration": 0.07,
+  "prior_art": 0.08,
+  "routine_unpublished": 0.02,
+  "our_error": 0.12,
+  "determinism": 0.04,
+  "other": 0.06
+ },
+ "objections": [
+  {
+   "text": "Only 145 labelled binaries have both Gaia and X-ray data. A cross-validated AUC gain estimated on so few positives will have a wide interval, and the 95% interval on the paired difference may include zero.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Run repeated stratified k-fold CV with many seeds and nested tuning on the 145-star subset, and bootstrap the paired delta-AUC (with X-ray minus without). Report the positives per fold and the interval. The claim passes only if the lower 95% bound exceeds zero.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "X-ray luminosity and detection track age, mass, rotation, activity and distance. These also drive APOGEE spectroscopic-binary detection and tidal spin-up. The X-ray features may therefore proxy for these confounders rather than adding independent close-binary information.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Add age, mass, rotation, colour, absolute magnitude, distance and cluster as baseline covariates. Then test the X-ray increment within narrow age and mass bins and in matched binary/single samples, plus a placebo activity proxy. If the gain vanishes, the claim fails.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The stated pass criterion is ill-posed. Chance AUC is 0.5, so 'AUC with a 95% interval above zero' is essentially always met. The criterion must be the paired AUC increment over the Gaia-only baseline. As written, the claim needs correction.",
+   "cause": "other",
+   "severity": 4,
+   "test": "Re-run with the corrected criterion on the paired delta-AUC. Use a feature-shuffle permutation null (1,000 shuffles of the X-ray columns) and check that the observed delta-AUC exceeds the null's 95th percentile.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "The baseline and X-ray models may be evaluated on different populations (full sample vs the 145-star subset), and non-detections may be handled inconsistently. Treating upper limits from heterogeneous catalogues as zero or missing could create a spurious gain driven by sample change or catalogue sensitivity patterns.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Evaluate both models on the identical subset, and on the full sample with non-detections coded explicitly. Add catalogue-of-origin indicators and run each catalogue separately to see whether one catalogue's depth drives the gain.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Spectroscopic binary labels are incomplete and selection-biased by RV cadence, epochs, precision, period and brightness. Undetected binaries are labelled single, and this label noise may correlate with X-ray detectability. The classifier may then learn the survey selection function instead of binarity.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Restrict to stars with uniform RV epoch coverage or known completeness, vary the RV-scatter threshold, and inject synthetic binaries through the real selection function. Check whether the X-ray gain persists across period bins and epoch-count strata.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "With 10 X-ray catalogues, plus choices of match radius, flux thresholds and feature sets, there are many analyst degrees of freedom. Picking the best configuration inflates the apparent gain unless multiplicity is controlled.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Use nested CV with catalogue and feature selection inside the training folds, or pre-register one configuration. Alternatively, apply a Bonferroni or Benjamini-Hochberg correction across catalogues. Report the held-out gain.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Cross-matching 10 X-ray catalogues to Gaia in crowded star-forming regions produces spurious, ambiguous or duplicate counterparts. These could inject false signal into the X-ray features.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Repeat the analysis with stricter radii, probabilistic matching and dropped ambiguous matches. Run a random-offset control match; the delta-AUC should vanish for shifted positions.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The baseline may omit RUWE and astrometric excess noise. X-ray/activity binarity indicators in young clusters may also already appear in the literature, which limits novelty and overstates the marginal value.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Include RUWE, astrometric excess noise and related Gaia quality fields in the baseline and report the X-ray increment. Search ADS and arXiv for combined X-ray and RUWE binarity studies of young clusters.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The AUC gain may depend on random seeds, fold assignment, hyperparameters, model family and class-imbalance handling, given the small positive count.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Rerun the pipeline over 20 to 100 seeds and 3 model families. Report the distribution of delta-AUC; the claim fails if the sign flips.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "Heavy class imbalance (288 of 5,007 stars are binaries) is not addressed. AUC alone may misrepresent the gain without PR-AUC or calibration checks.",
+   "cause": "error_calibration",
+   "severity": 2,
+   "test": "Report PR-AUC, Brier score and reliability curves with and without X-ray features across class-weighting choices.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 21063,
+ "output_tokens": 17710,
+ "cost_usd": 0.10029079999999999,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

@@ -1,0 +1,119 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C04",
+ "arm": "samples",
+ "models": {
+  "critic": "claude-haiku-5-5",
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.6,
+ "cause_probs": {
+  "statistics": 0.14,
+  "identifiability": 0.36,
+  "error_calibration": 0.17,
+  "prior_art": 0.03,
+  "routine_unpublished": 0.02,
+  "our_error": 0.08,
+  "determinism": 0.07,
+  "other": 0.13
+ },
+ "objections": [
+  {
+   "text": "The claim says the candidate 'is a planet', but astrometry alone constrains only a period and an astrometric signature. Mass depends on inclination, so a brown-dwarf or low-mass stellar companion fits the same data. The planethood wording goes beyond the evidence.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Fit the DR4 epoch astrometry marginalising over inclination and companion mass, using the measured white-dwarf mass. Add RV or imaging limits where they exist. The claim passes only if most of the companion-mass posterior lies below about 13 Jupiter masses and the planetary solution is preferred over brown-dwarf and stellar alternatives by a stated evidence margin.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The quoted \u0394\u03c7\u00b2 = 149 assumes Gaussian, uncorrelated, correctly scaled per-epoch errors. Gaia along-scan errors are correlated, affected by scan-law and chromatic systematics, and often underestimated. The nominal significance and the \u00b1263 d period error may therefore be inflated.",
+   "cause": "error_calibration",
+   "severity": 4,
+   "test": "Run the same single-star plus Keplerian pipeline on a control sample of several hundred white dwarfs and field stars or quasars matched in magnitude, colour and scan coverage. Rescale the errors so the control reduced \u03c7\u00b2 distribution matches the null, then refit the candidate. The candidate survives only if its \u0394\u03c7\u00b2 stays well above the empirical null distribution.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The period of roughly 2000\u20132200 d is comparable to the DR4 baseline, so it covers about one orbit. The orbit can therefore be degenerate with proper motion, parallax or a linear/quadratic trend. The peak may be one of several aliases, and no false-alarm probability or trial count is reported.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Compute a dense-grid periodogram, including periods beyond the baseline, with the full parallax and proper-motion covariance. Estimate the false-alarm probability from injection-recovery on simulated single-star datasets with the same sampling. Compare the Keplerian against a quadratic-trend model. The claim fails if the trend model fits comparably or if null datasets reach \u0394\u03c7\u00b2 \u2265 149 near 2000 d at a non-negligible rate.",
+   "citations": [],
+   "raised_by": 6,
+   "vague": false
+  },
+  {
+   "text": "Stein 2051 B is in a wide binary with the M dwarf Stein 2051 A. Orbital motion of the pair, contamination from a bright neighbour or the reference frame, or a background source or unresolved companion could mimic a long-period residual in a single-star fit.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Refit including a wide-companion acceleration term or relative-orbit term, plus a background-source model. Check that \u0394\u03c7\u00b2 and the period persist. If the signal drops substantially, it is explained by the binary motion or by blending.",
+   "citations": [],
+   "raised_by": 5,
+   "vague": false
+  },
+  {
+   "text": "The DR4 epoch astrometry and the DPAC candidate list may not be publicly available. If so, outside reviewers cannot verify or reproduce the evidence.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Confirm the public release of the DR4 epoch astrometry and the candidate entry for Stein 2051 B. Reproduce P, \u03c3(P) and \u0394\u03c7\u00b2 from the public data using the stated method.",
+   "citations": [],
+   "raised_by": 8,
+   "vague": false
+  },
+  {
+   "text": "The 'independent recovery' uses the same DR4 epoch astrometry, error model and scan corrections as DPAC. Agreement between the two therefore shows consistency of method, not confirmation of the signal.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Write a separate pipeline that fits the raw along-scan data with errors re-estimated from residual scatter. Also fit held-out epoch or scan-angle subsets. Check that the period and \u0394\u03c7\u00b2 reproduce within uncertainties.",
+   "citations": [],
+   "raised_by": 4,
+   "vague": false
+  },
+  {
+   "text": "The period moves from 2011 d to 2219 d depending on the fit. This points to sensitivity to priors, starting grids or outlier clipping rather than a stable solution.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Vary the period grid, starting points, priors and clipping thresholds across a documented set of settings. Report the fraction that recover a period within DPAC's 1\u03c3 range with \u0394\u03c7\u00b2 above threshold. The claim fails if recovery is unstable.",
+   "citations": [],
+   "raised_by": 2,
+   "vague": false
+  },
+  {
+   "text": "Being a pipeline candidate does not make an object a confirmed planet. Earlier astrometric candidate lists have had substantial false-positive rates, and the yield prediction does not support this particular object.",
+   "cause": "other",
+   "severity": 2,
+   "test": "Estimate the follow-up confirmation rate of Gaia astrometric candidates at comparable significance. Compare the expected DR4 white-dwarf planet yield against the number of candidates, and check whether the candidate count is consistent with false positives.",
+   "citations": [],
+   "raised_by": 3,
+   "vague": false
+  },
+  {
+   "text": "No object-specific prior astrometric analysis of Stein 2051 B is cited, so novelty is not established.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Search the literature and DR3 notes for earlier astrometric or dynamical analyses of Stein 2051 B, including its relativistic-deflection mass measurement, and state how this result differs from them.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 8,
+ "critics_dropped": [],
+ "critics_planned": 8,
+ "judge_status": "ok",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 9,
+ "input_tokens": 21794,
+ "output_tokens": 19474,
+ "cost_usd": 0.1024705,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

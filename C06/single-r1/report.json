@@ -1,0 +1,83 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "C06",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.8,
+ "cause_probs": {
+  "statistics": 0.0,
+  "identifiability": 0.03,
+  "error_calibration": 0.0,
+  "prior_art": 0.55,
+  "routine_unpublished": 0.2,
+  "our_error": 0.15,
+  "determinism": 0.04,
+  "other": 0.03
+ },
+ "objections": [
+  {
+   "text": "Lunar gravity assist before interplanetary departure, including to Mars, has been studied for decades and flown in related forms (Hiten, ISEE-3/ICE lunar swingbys). Applying it to one particular launch window (2035) is not a new result. The claim's own evidence that 'similar savings' appear in other windows suggests this is a generic, already known technique.",
+   "cause": "prior_art",
+   "severity": 5,
+   "test": "Run a targeted search for 'lunar gravity assist' or 'lunar swingby' combined with 'Mars' or 'interplanetary departure' in ADS, AIAA ARC, the AAS/AIAA Astrodynamics Specialist Conference proceedings and IAC papers, plus a search of NASA NTRS. Any paper reporting lunar-assisted Mars departure with quoted delta-v or C3 savings would kill the novelty claim.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The numbers look internally inconsistent. A typical Mars departure has C3 of about 8 to 16 km\u00b2/s\u00b2, so v_inf is about 3 to 4 km/s. Reducing v_inf by 108 m/s cuts C3 by only about 5 to 7%, not 24%. Either the baseline, the definition of 'launch energy' or the arithmetic is wrong.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Recompute the baseline and flyby C3 and v_inf for the same 2035 epoch in GMAT, then report both. Confirm that \u0394C3/C3 is about 24% and is consistent with a 108.3 m/s reduction. A mismatch confirms an error.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Mission designers routinely check lunar-flyby departure options during launch-window surveys. Window-specific numbers are often generated without being published, so a window-specific result is not a discovery.",
+   "cause": "routine_unpublished",
+   "severity": 3,
+   "test": "Check mission design reports, such as NASA DRA 5.0 supporting documents and JPL trade studies, for lunar-assist departure trades. Alternatively, ask practitioners whether lunar-flyby options are a standard trade.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The 'Passes if no equivalent prior result exists' criterion rests on an ADS/arXiv search alone. That search misses most engineering literature (AIAA, AAS, IAC), so the novelty test is not adequately checkable as stated.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Extend the search to AIAA ARC, the AAS proceedings index and Google Scholar, and document the queries and hits.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The savings may depend on the optimiser's starting guess, the exact Moon phase and the constraints used, such as allowing a free launch date. They may also depend on comparing against a non-optimal baseline rather than an optimised direct departure.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Re-optimise both the direct and lunar-flyby cases from several initial guesses with the same constraints, and use DE440 as well as DE421. Check whether the 108 m/s saving persists within a few m/s.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 985,
+ "output_tokens": 1514,
+ "cost_usd": 0.03422,
+ "budget_usd": 1.0,
+ "budget_stopped": false,
+ "complete": true,
+ "unverified_citations": []
+}

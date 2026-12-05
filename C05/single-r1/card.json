@@ -1,0 +1,21 @@
+{
+ "claim_id": "C05",
+ "claim_text": "Launch C3 values in Parker & Anderson's JPL monograph differ systematically from an independent reproduction by about 0.02 to 0.03 km\u00b2/s\u00b2.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the offset persists when the same transfers are propagated in GMAT.",
+ "evidence": [
+  "26 transfers rebuilt from the printed tables",
+  "C3 off by 0.021 to 0.032 in 9 of 18 matched rows",
+  "Offset has the same sign across rows"
+ ],
+ "prior_work": [
+  "Parker & Anderson, JPL monograph",
+  "Lunar transfer literature"
+ ],
+ "data_sources": [
+  "Monograph tables",
+  "JPL DE421",
+  "GMAT"
+ ],
+ "method": "Transfers rebuilt from printed values, propagated in Python, then in GMAT."
+}
