@@ -1,0 +1,19 @@
+{
+ "claim_id": "p1-m11-envelope-feasible",
+ "claim_text": "A backward-integration departure test (ASSIST/DE440, solar radiation pressure on, 100 covariance clones, recovery = at least 5% of clones within 75,000 km of Earth on launch day) can tie a spent upper stage discovered as an 'asteroid' to its launch date for objects whose orbit arc is at least one year long, for launches 5 to 15 years before discovery, with at least 80% recovery.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if, in the pre-registered envelope test (PROTOCOL A2 to A6 of github.com/AstroTaj91/hidden-hardware; 60 synthetic departures 1960-2023, v_inf U(1,4) km/s, A/m 0.01 m2/kg, borrowed real SBDB covariances by arc class), the run is valid (zero-error control recovered for at least 95% of objects with SRP) and at least one cell with arc class 'year' or 'multi-year' in the 5-15 or older years-back bins is green (recovery at least 80% with n at least 8). Killed if no such cell is green or the run is invalid.",
+ "method": "Inject synthetic rocket-stage departures, integrate forward to a later Earth pass (< 0.05 au) as discovery, perturb the discovery orbit with real covariances of four arc-length classes, integrate 100 clones back with ASSIST, score recovery per arc class and age bin.",
+ "evidence": [
+  "Real-object check: 0 of 300 clones of 2012 EP10, 2016 FZ13 and 2021 WR4 approach Earth on the matched launch days (1.5 to 2.9 million km), so a negative is clean when the arc is long",
+  "Method proof on three known artificial objects: 1 of 3 recovered (2018 CN41 / Tesla, 8,567 km); 2020 SO and 2022 UQ1 not recovered under gravity-only nominal orbits",
+  "2018 AV2 (short arc) was not identifiable",
+  "Integrator matches JPL CAD close approaches to within about 500 km"
+ ],
+ "prior_work": [
+  "Bill Gray, Project Pluto artsat pages and Find_Orb (identifications of 2020 SO, J002E3, 2018 AV2)",
+  "JPL Sentry/SBDB non-gravitational A/m fits",
+  "Jedicke et al. on artificial objects among NEO discoveries"
+ ],
+ "data_sources": ["GCAT (McDowell)", "JPL SBDB covariances", "JPL DE440 and sb441-n16 via ASSIST"]
+}

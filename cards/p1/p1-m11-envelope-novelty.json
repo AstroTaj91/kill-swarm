@@ -1,0 +1,13 @@
+{
+ "claim_id": "p1-m11-envelope-novelty",
+ "claim_text": "No published work (paper, thesis, conference abstract or agency report) gives a systematic injection-recovery map of how well a backward orbit integration can tie an artificial object found in the asteroid catalogue to its launch date, as a function of observed arc length and years between launch and discovery.",
+ "claim_type": "novelty",
+ "measurable": "Passes if an adversarial prior-art search (NASA ADS incl. full text and theses, arXiv, Google Scholar, Semantic Scholar/OpenAlex via Firecrawl, NASA NTRS, AMOS/IAC/ESA NEO conference proceedings, Project Pluto pages) finds no source scoring 4 or 5 on the novelty-sentinel overlap scale for this map. Killed if one scores 4 or 5, or if the 'why unpublished' test returns 'too ordinary' (routine at JPL/MPC/ESA NEOCC).",
+ "method": "novelty-sentinel skill: rewordings, logged searches, citation chasing from the closest 3 to 5 papers, check of Gray, JPL CNEOS, ESA NEOCC and Jedicke/Fedorets groups.",
+ "evidence": [
+  "Mission 11 earlier novelty check returned PARTIAL OVERLAP for the catalogue-wide sweep, with an ADS blind spot and a risk that MPC/JPL already filter artificial objects routinely",
+  "Identifications so far are case-by-case (2020 SO, J002E3, 2018 AV2, Tesla) rather than a measured envelope"
+ ],
+ "prior_work": ["Bill Gray, Project Pluto", "Jedicke et al. 2018 (artificial objects in NEO surveys)", "Fedorets et al. on minimoons and 2020 CD3"],
+ "data_sources": ["NASA ADS", "arXiv", "Google Scholar", "NASA NTRS"]
+}
