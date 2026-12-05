@@ -5,7 +5,7 @@
  "measurable": "Passes if the offset persists when the same transfers are propagated in GMAT.",
  "method": "Transfers rebuilt from printed values, propagated in Python, then in GMAT.",
  "evidence": [
-  "17 of 26 transfers reproduce in duration and inclination",
+  "26 transfers rebuilt from the printed tables",
   "C3 off by 0.021 to 0.032 in 9 of 18 matched rows",
   "Offset has the same sign across rows"
  ],

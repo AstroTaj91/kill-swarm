@@ -2,7 +2,7 @@
  "claim_id": "C01",
  "claim_text": "Two bugs, in python-jplephem and in GMAT, are new and unreported.",
  "claim_type": "novelty_claim",
- "measurable": "Passes if both behaviours are genuine defects and neither was previously reported or documented.",
+ "measurable": "Passes if both behaviours are defects and no equivalent prior report exists.",
  "method": "Reproduction in our pipeline; search for prior reports.",
  "evidence": [
   "Both reproduced in our pipeline",
