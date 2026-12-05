@@ -13,6 +13,9 @@ Rules are committed here before the data they govern. Amendments are appended, n
   (bootstrap 95% interval), drop forecasting and keep the tool. Results before 20 are exploratory.
 
 
+### P1-A1 (5 Dec 2026): late entries
+Written before the runs it governs. Seven claim cards were written on 5 Dec (cards/p1). The due-diligence and novelty checks for five of them started before any forecast was logged: p1-m5-pairvetting-novelty (check finished, result known to the operator), and p1-m3-491p-activity, p1-m3-comet-astrometry, p1-m3-unlabelled-comets and p1-m3-99p-activity (checks running). These five are **late entries**: they are run with `killswarm check` and never `--register`, their outputs go to `runs/p1-late/<card>/` with a LATE.txt marker, and they are excluded from P1's 20 prospective claims and from every skill score. They may be read as objection lists only. The two clean cards (p1-m5-dpac-pairorbit, p1-m8-audit-novelty) were registered as prospective forecasts at 07:20 and 07:21 UTC, before their tests began.
+
 ## P2. Calibration of the AI panel (written 5 Dec 2026, before any panel run)
 
 **Question.** On 11 resolved claims from the OPERATION ZEUS program (7 killed, 4 held; `data/kill_log.csv`), how well does each arm forecast the kill and its cause? All results are exploratory (n = 11).

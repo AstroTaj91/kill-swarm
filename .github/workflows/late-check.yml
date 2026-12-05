@@ -1,0 +1,41 @@
+name: late-check
+# Runs `killswarm check` (lean, never --register) on cards whose test started before a forecast was logged
+# (PROTOCOL P1-A1). Outputs are committed to runs/p1-late/<card>/ and are excluded from P1 scoring.
+on:
+  workflow_dispatch:
+    inputs:
+      cards: {description: "Space-separated card paths", required: true}
+permissions:
+  contents: write
+concurrency:
+  group: swarm-run-ledger
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CARDS: ${{ inputs.cards }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . "anthropic>=0.40,<1"
+      - name: Check each card (no registration)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          for c in $CARDS; do
+            case "$c" in cards/*.json) ;; *) echo "bad card path: $c"; exit 1;; esac
+            stem=$(basename "$c" .json)
+            killswarm check "$c" --budget 0.50 --out "runs/p1-late/$stem" || echo "check failed for $c"
+            printf 'LATE ENTRY (PROTOCOL P1-A1): this claim was already being tested when the check ran.\nNot a prospective forecast; excluded from P1 scoring.\n' > "runs/p1-late/$stem/LATE.txt"
+          done
+      - name: Commit outputs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add runs/p1-late
+          git commit -m "Late entries (P1-A1): $CARDS" || exit 0
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
