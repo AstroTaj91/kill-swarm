@@ -1,8 +1,11 @@
 # Kill Swarm
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24876696.svg)](https://doi.org/10.5281/zenodo.24876696)
+
 Simulated objections to research claims, each with the test that would settle it; plus a timestamped
 forecast ledger scored against base rates.
 Author: Taj Sarin, Tempus Innovation Corp. Built with Claude (Anthropic). MIT licence.
+Software: v0.1.1 [doi:10.5281/zenodo.24876697](https://doi.org/10.5281/zenodo.24876697) (all versions: [10.5281/zenodo.24876696](https://doi.org/10.5281/zenodo.24876696)).
 Preprint: Sarin T. (2026), *Kill Swarm: an open, pre-registered forecasting engine for research claims*, Zenodo, [doi:10.5281/zenodo.24859197](https://doi.org/10.5281/zenodo.24859197).
 
 **Status: v0.1.1.** Calibration 1 (protocol P2, 11 resolved claims) found that no arm's kill forecasts could be
