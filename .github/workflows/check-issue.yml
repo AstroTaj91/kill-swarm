@@ -66,7 +66,8 @@ jobs:
           echo "rc=$?" >> "$GITHUB_OUTPUT"
       - name: Commit the ledger line
         id: commit
-        if: steps.run.outputs.rc == '0' && steps.card.outputs.register == 'true'
+        # A skipped step's output is null, and null == '0' is true in Actions expressions, so require the run to have happened.
+        if: steps.run.outcome == 'success' && steps.seen.outputs.skip == 'false' && steps.run.outputs.rc == '0' && steps.card.outputs.register == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
