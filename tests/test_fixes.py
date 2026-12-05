@@ -122,11 +122,13 @@ def test_run_charges_failed_attempts():
 # extras for 3, 4, 5, 6
 def test_budget_refuses_when_worst_case_would_exceed():
     class P(ReplayProvider):
-        def complete(self, model, system, user, max_tokens):
-            r = super().complete(model, system, user, max_tokens); r["output_tokens"] = 3000; return r
+        def complete(self, model, system, user, max_tokens, **kw):  # critics are called with cache=True
+            # every reply uses its whole output room (a reply can never be longer than max_tokens)
+            r = super().complete(model, system, user, max_tokens, **kw); r["output_tokens"] = max_tokens; return r
     prov = P(lambda m, s, u: crit([obj()]))
-    r = panel.run_kill(card(), prov, budget_usd=0.004)
-    assert len(prov.calls) == 2 and r["budget_stopped"] and r["cost_usd"] <= 0.004
+    r = panel.run_kill(card(), prov, budget_usd=0.0025)
+    # v0.1.0: critics have 1500 tokens of output room (was 4000), so more calls fit under the same cap
+    assert 2 <= len(prov.calls) < 8 and r["budget_stopped"] and r["cost_usd"] <= 0.0025
 
 @pytest.mark.parametrize("bad", [float("nan"), float("inf"), 0, -1, "1", True])
 def test_run_kill_rejects_bad_budget(bad):
@@ -459,7 +461,7 @@ def test_fatal_error_aborts_the_whole_calibration_with_one_line(monkeypatch):
     d = tmp(); cards = os.path.join(d, "cards"); out = os.path.join(d, "o")
     _cal_card(cards, "case-a"); _cal_card(cards, "case-b")
     class Bad(ReplayProvider):
-        def complete(self, model, system, user, max_tokens):
+        def complete(self, model, system, user, max_tokens, **kw):
             self.calls.append(1)
             raise providers.FatalProviderError("NotFoundError: model: claude-nope\nmore", 1, 404)
     bad = Bad([])

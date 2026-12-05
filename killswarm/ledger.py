@@ -108,8 +108,19 @@ def _check_when(entries, when, ordered):
         if last is not None and t < last:
             raise ValueError(f"time {when} is earlier than the previous entry ({entries[-1]['time']})")
 
+def canonical_json(obj):
+    """The canonical JSON text of a card: sorted keys, no spaces, UTF-8 (non-ASCII kept as is)."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+def card_sha256(card):
+    """sha256 of the canonical JSON of a card dict (see canonical_json)."""
+    return hashlib.sha256(canonical_json(card).encode("utf-8")).hexdigest()
+
 def register(path, claim_id, claim_text, claim_type, p_kill, cause_probs,
-             source="human", mode="prospective", when=None):
+             source="human", mode="prospective", when=None, card=None):
+    """Append a forecast. card: the whole claim card as a dict (e.g. ClaimCard.to_dict()); when given, its
+    sha256 (card_sha256) is committed beside claim_sha256, so the stated test ("Passes if"), evidence and
+    method cannot be changed after the forecast without the change showing."""
     if not 0.0 <= p_kill <= 1.0:
         raise ValueError("p_kill must be between 0 and 1")
     bad = set(cause_probs) - set(CAUSES)
@@ -123,12 +134,17 @@ def register(path, claim_id, claim_text, claim_type, p_kill, cause_probs,
     entries = read(path)
     if any(e["kind"] == "resolution" and e["claim_id"] == claim_id for e in entries):
         raise ValueError("claim already resolved; a forecast must come before the outcome")
+    if card is not None and not isinstance(card, dict):
+        raise ValueError("card must be a dict (the claim card as JSON)")
     when = when or _now()
     _check_when(entries, when, ordered=True)
-    return _append(path, {"kind": "forecast", "claim_id": claim_id, "claim_type": claim_type,
-                          "claim_sha256": hashlib.sha256(claim_text.encode()).hexdigest(),
-                          "p_kill": p_kill, "cause_probs": cause_probs, "source": source,
-                          "mode": mode, "time": when})
+    entry = {"kind": "forecast", "claim_id": claim_id, "claim_type": claim_type,
+             "claim_sha256": hashlib.sha256(claim_text.encode()).hexdigest(),
+             "p_kill": p_kill, "cause_probs": cause_probs, "source": source,
+             "mode": mode, "time": when}
+    if card is not None:
+        entry["card_sha256"] = card_sha256(card)
+    return _append(path, entry)
 
 def resolve(path, claim_id, killed, cause=None, evidence="", when=None):
     if killed and cause not in CAUSES:

@@ -190,17 +190,23 @@ def test_panel_register_refused_before_any_call(monkeypatch):
 
 # ------------------------------------------------------------------ 7. prompt honesty
 
+# P3 (v0.1.0): the sentence needs at least 5 earlier cases (type pool first, else overall); otherwise none.
 @pytest.mark.parametrize("pool,want", [
-    ([("t", True), ("t", False), ("u", True)], "Of 2 earlier claims of this type, 1 was killed."),
-    ([("t", True)], "Of 1 earlier claim of this type, 1 was killed."),
-    ([("u", True), ("u", False), ("u", True)], "No earlier claims of this type; of 3 earlier claims overall, 2 were killed."),
-    ([], "No earlier claims of this type; no earlier claims overall."),
+    ([("t", True)] * 3 + [("t", False)] * 2 + [("u", True)], "Of 5 earlier claims of this type, 3 were killed."),
+    ([("t", True), ("t", False)] + [("u", True)] * 3 + [("u", False)], "Fewer than 5 earlier claims of this type; of 6 earlier claims overall, 4 were killed."),
+    ([("u", True), ("u", False), ("u", True), ("u", True), ("u", False)], "No earlier claims of this type; of 5 earlier claims overall, 3 were killed."),
+    ([("t", True), ("t", False), ("u", True)], None),
+    ([("t", True)] * 4, None),
+    ([], None),
 ])
 def test_base_rate_sentence_raw_counts(pool, want):
     rows = [{"claim_type": t, "killed": k} for t, k in pool]
     card = load_card(CARD); card.claim_type = "t"
     u = panel.user_prompt(card, score.pool_counts(rows, "t"))
-    assert want in u and "%" not in u.split("CLAIM CARD")[1].split("}")[-1]
+    if want is None:  # fewer than 5 earlier cases of the type and overall: nothing at all is said
+        assert "Track record" not in u and "earlier claim" not in u and u == panel.user_prompt(card)
+    else:
+        assert want in u and "%" not in u.split("CLAIM CARD")[1].split("}")[-1]
 
 def test_real_prompt_for_first_novelty_claim():
     d = tmp(); out = os.path.join(d, "r"); cards = os.path.join(d, "cards")
@@ -208,7 +214,8 @@ def test_real_prompt_for_first_novelty_claim():
     main(["--ledger", os.path.join(d, "f.jsonl"), "panel", os.path.join(cards, "tool-bugs-new.json"), "--arm",
           "single", "--dry-run", "--base-rates", KILL_LOG, "--out", out])
     user = json.loads(open(os.path.join(out, "calls.jsonl")).readline())["user"]
-    assert "Of 1 earlier claim of this type, 1 was killed." in user
+    # one earlier claim of the type is too few (P3); the 5 earlier claims overall are just enough
+    assert "Fewer than 5 earlier claims of this type; of 5 earlier claims overall, 2 were killed." in user
 
 def test_no_kill_log_no_sentence():
     d = tmp(); out = os.path.join(d, "r")
@@ -265,7 +272,7 @@ def test_id_map_outcomes_and_leave_one_out_by_case():
         for line in open(os.path.join(out, cid, "single-r1", "calls.jsonl")):
             assert "case-" not in json.loads(line)["user"] and cid in json.loads(line)["user"]
     user = json.loads(open(os.path.join(out, "C03", "single-r1", "calls.jsonl")).readline())["user"]
-    assert "Of 2 earlier claims of this type, 2 were killed." in user
+    assert "Track record" not in user  # P3: 2 earlier cases (type and overall) are fewer than 5: no sentence
 
 @pytest.mark.parametrize("map_rows,msg", [
     ([("C01", "case-a"), ("C02", "case-b"), ("C03", "case-c")], "C04 has no mapping"),
@@ -379,7 +386,7 @@ def test_grade_refused_when_run_used_its_budget():
             if "ROLE: GRADER" not in system:
                 r["output_tokens"] = max_tokens - 10
             return r
-    one = providers.worst_case_cost("claude-opus-5-5", panel.NEUTRAL_SYSTEM, "x" * 400, 4000)
+    one = providers.worst_case_cost("claude-opus-5-5", panel.NEUTRAL_SYSTEM, "x" * 400, panel.MAX_TOKENS["single"])
     prov = Long(lambda m, s, u: grade_json() if "ROLE: GRADER" in s else crit())
     s = calibrate.calibrate(cards, ["single"], 1, 1.02 * one, 50, os.path.join(d, "o"), dry_run=False,
                             base_rates_csv=write_csv(ROWS), provider_factory=lambda: prov)
@@ -421,7 +428,7 @@ def test_calibrate_workflow():
     inputs = wf[True]["workflow_dispatch"]["inputs"]  # YAML 1.1 reads the key `on` as True
     assert {k: v["default"] for k, v in inputs.items()} == {
         "cards_dir": "cards/calib", "id_map": "cards/calib/id_map.csv", "outcome_notes": "cards/calib/outcome_notes.csv",
-        "arms": "base,single,samples,panel,panel_sonnet", "repeats": "3", "budget": "1.0", "total_budget": "50"}
+        "arms": "half,base,single,samples,panel,panel_sonnet", "repeats": "3", "budget": "1.0", "total_budget": "50"}
     assert wf["permissions"] == {"contents": "read"} and "group" in wf["concurrency"]
     steps = wf["jobs"]["calibrate"]["steps"]
     assert text.count("secrets.ANTHROPIC_API_KEY") == 1

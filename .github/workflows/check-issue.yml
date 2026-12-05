@@ -1,0 +1,95 @@
+name: check-issue
+# Runs `killswarm check` on an issue made with the Claim template (.github/ISSUE_TEMPLATE/claim.yml) and
+# posts report.md as a comment. It runs only when BOTH the person who opened or labeled the issue AND the
+# issue's author are the repository owner; for anyone else the job is skipped without a comment. So a
+# stranger's issue is never run, even if the owner labels it: to check a stranger's claim, the owner copies
+# it into a new issue of their own. The budget is fixed (0.50 USD lean, 0.50 USD deep; v0.1.1).
+# Model output and error text are posted inside a code block with mentions, links and references broken.
+# The same form is never checked twice: the comment carries a hash of the issue body, and a run that finds
+# it already posted does nothing (opening an issue with the label sends both `opened` and `labeled`).
+# To run again, edit the issue and remove and re-add the `kill-swarm` label.
+on:
+  issues:
+    types: [opened, labeled]
+permissions:
+  issues: write
+  contents: write
+concurrency:
+  group: swarm-run-ledger   # shared with swarm-run.yml: one ledger writer at a time
+  cancel-in-progress: false
+jobs:
+  check:
+    if: >-
+      github.event.sender.login == github.repository_owner &&
+      github.event.issue.user.login == github.repository_owner &&
+      ((github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'kill-swarm')) ||
+       (github.event.action == 'labeled' && github.event.label.name == 'kill-swarm'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NUMBER: ${{ github.event.issue.number }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . "anthropic>=0.40,<1"
+      - name: Read the claim form
+        id: card
+        run: python3 -m killswarm.issue_card parse "$GITHUB_EVENT_PATH" --card runs/issue/card.json --github-output "$GITHUB_OUTPUT"
+      - name: Skip a form that was already checked
+        id: seen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.card.outputs.body_sha }}
+        run: |
+          if gh api "repos/$REPO/issues/$NUMBER/comments" --paginate \
+               --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | grep -qF "kill-swarm body-sha256=$SHA"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run killswarm check
+        id: run
+        if: steps.card.outputs.ok == 'true' && steps.seen.outputs.skip == 'false'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEP: ${{ steps.card.outputs.deep }}
+          REGISTER: ${{ steps.card.outputs.register }}
+        run: |
+          opts=()
+          budget=0.50
+          if [ "$DEEP" = "true" ]; then opts+=(--deep); budget=0.50; fi
+          if [ "$REGISTER" = "true" ]; then opts+=(--register); fi
+          set +e
+          killswarm check runs/issue/card.json "${opts[@]}" --budget "$budget" --out runs/issue/out 2> runs/issue/stderr.txt
+          echo "rc=$?" >> "$GITHUB_OUTPUT"
+      - name: Commit the ledger line
+        id: commit
+        if: steps.run.outputs.rc == '0' && steps.card.outputs.register == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger/forecasts.jsonl ledger/forecasts.jsonl.head
+          git commit -m "Ledger: check forecast for issue #$NUMBER"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "sha=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Post the report
+        if: always() && steps.seen.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.card.outputs.body_sha }}
+          PARSE_ERROR: ${{ steps.card.outputs.error }}
+          RC: ${{ steps.run.outputs.rc }}
+          REGISTER: ${{ steps.card.outputs.register }}
+          COMMIT_OUTCOME: ${{ steps.commit.outcome }}
+          COMMIT_SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          python3 -m killswarm.issue_card comment --out runs/issue/comment.md --sha "$SHA" \
+            --report runs/issue/out/report.md --parse-error "$PARSE_ERROR" --stderr runs/issue/stderr.txt \
+            --rc "$RC" --register "$REGISTER" --commit-outcome "$COMMIT_OUTCOME" --commit-sha "$COMMIT_SHA"
+          gh issue comment "$NUMBER" --repo "$REPO" --body-file runs/issue/comment.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: check-issue, path: runs/issue, if-no-files-found: warn}

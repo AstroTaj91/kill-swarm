@@ -7,7 +7,7 @@ ever see the card.
 
 Rows are appended to summary.csv and grades.csv (and saved as row.json in the run folder) as each
 run finishes, so an interrupted calibration keeps what it paid for; --resume continues it."""
-import csv, hashlib, json, math, os, statistics, time
+import csv, hashlib, json, math, os, re, statistics, time
 from . import __version__, ledger, panel, providers, score as sc
 from .personas import PERSONAS
 from .schema import SAFE_ID, load_card
@@ -24,6 +24,25 @@ GRADE_COLUMNS = ["card_id", "case_id", "arm", "repeat", "true_cause", "grader_ba
                  "taj_agrees"]
 CALL_SECONDS = 20       # --estimate: rough wall time per model call
 MAX_NOTE_CHARS = 400    # outcome notes are one line
+HALF_BRIER = 0.25       # Brier score of the constant 0.5 forecast (arm half) on every case, killed or held
+PROTOCOL_MD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "PROTOCOL.md")
+_AMENDMENT = re.compile(r"^#{2,6}\s+Amendment\s+(P\d+-A\d+)\b", re.M)
+
+def protocol_amendments(path=PROTOCOL_MD):
+    """Amendment ids (e.g. P2-A1) in the order their headings appear in PROTOCOL.md; None if it is missing."""
+    if not path or not os.path.isfile(path):
+        return None
+    with open(path) as f:
+        return list(dict.fromkeys(_AMENDMENT.findall(f.read())))
+
+def protocol_label(path=PROTOCOL_MD):
+    """The protocol line in summary.json, listing every amendment heading appended to PROTOCOL.md."""
+    ids = protocol_amendments(path)
+    if ids is None:
+        which = "amendments unknown: PROTOCOL.md not found"
+    else:
+        which = ("amendments " + ", ".join(ids)) if ids else "no amendments"
+    return f"P2 with {which} (exploratory, n = number of cases; nothing here is a significance claim)"
 
 # ---------------------------------------------------------------- killer in top 5 (P2 measure 3)
 
@@ -75,7 +94,8 @@ def validate_grade(obj, n):
         return None, errors
     return {"hit": hit, "matched_index": idx, "reason": reason.strip()}, []
 
-def grade_killer_in_top5(report, true_cause, provider, model="claude-opus-5-5", budget=1.0, claim=None, note=None):
+def grade_killer_in_top5(report, true_cause, provider, model="claude-opus-5-5", budget=1.0, claim=None, note=None,
+                         max_tokens=None, tag="grader"):
     """P2 measure 3. One grader call (plus at most one repair) on the report's top 5 ranked objections.
 
     budget: a USD cap for this grading alone, or a panel._Run to charge (the same hard cap rules: worst
@@ -83,7 +103,8 @@ def grade_killer_in_top5(report, true_cause, provider, model="claude-opus-5-5", 
     be its provider. claim: the claim as logged in the kill log; note: the case's one-line outcome note
     (amendment P2-A3); both optional. Returns {"hit": bool, "matched_index": int | None (1-based),
     "reason": str}, or None when the call was refused by the budget or the output was still invalid after
-    one repair (see the _Run's log). No objections: a miss, with no call."""
+    one repair (see the _Run's log). No objections: a miss, with no call. max_tokens: the grader's output
+    room (default panel.MAX_TOKENS["grader"]); tag: the label of its calls in the _Run's log."""
     if true_cause not in ledger.CAUSES:
         raise ValueError(f"true_cause must be one of {ledger.CAUSES}")
     if isinstance(budget, panel._Run):
@@ -97,8 +118,9 @@ def grade_killer_in_top5(report, true_cause, provider, model="claude-opus-5-5", 
     objs = report["objections"][:5]
     if not objs:
         return {"hit": False, "matched_index": None, "reason": "no ranked objections"}
-    grade, _ = run.validated("grader", model, GRADER_SYSTEM, grader_prompt(true_cause, objs, claim, note), "grader",
-                             lambda o: validate_grade(o, len(objs)), max_tokens=1000)
+    grade, _ = run.validated("grader", model, GRADER_SYSTEM, grader_prompt(true_cause, objs, claim, note), tag,
+                             lambda o: validate_grade(o, len(objs)),
+                             max_tokens=max_tokens or panel.MAX_TOKENS["grader"])
     return grade
 
 # ---------------------------------------------------------------- inputs
@@ -242,11 +264,12 @@ def _call_cost(model, in_tok, out_tok, repair):
     rep_out = min(2 * out_tok, panel.MAX_REPAIR_TOKENS)
     return first, first + (providers.cost(model, in_tok + out_tok + 200, rep_out) if repair else 0.0)
 
-def estimate_plan(P, arms, repeats, budget, total_budget, critic_model, judge_model, grade, grader_model):
+def estimate_plan(P, arms, repeats, budget, total_budget, critic_model, judge_model, grade, grader_model, max_tokens=None):
     """Planned calls, worst-case cost and rough minutes, without any call. Upper bounds: every reply at
     max_tokens, the judge reading 8 full-length critiques, one repair per call; each run capped at the
     per-run budget and everything at the total budget, as the runner enforces."""
     tok = providers.estimate_tokens
+    mt = panel.check_max_tokens(max_tokens)
     n = len(PERSONAS)
     by_arm, calls, calls_max, nominal_usd, worst_capped, worst_uncapped = {}, 0, 0, 0.0, 0.0, 0.0
     for arm in arms:
@@ -255,22 +278,22 @@ def estimate_plan(P, arms, repeats, budget, total_budget, critic_model, judge_mo
             user = panel.user_prompt(card, sc.pool_counts(P["pools"][case], card.claim_type))
             c_n = c_max = 0; usd = worst = 0.0
             if arm == "single":
-                usd, worst = _call_cost(judge_model, tok(panel.NEUTRAL_SYSTEM) + tok(user), 4000, True)
+                usd, worst = _call_cost(judge_model, tok(panel.NEUTRAL_SYSTEM) + tok(user), mt["single"], True)
                 c_n, c_max = 1, 2
-            elif arm != "base":
+            elif arm not in panel.NO_CALL_ARMS:
                 cm = panel.ARM_CRITIC_MODEL.get(arm, critic_model)
                 systems = ([panel.persona_system(p) for p in PERSONAS] if arm in panel.PERSONA_ARMS
                            else [panel.NEUTRAL_SYSTEM] * n)
                 for system in systems:
-                    u, w = _call_cost(cm, tok(system) + tok(user), 4000, True)
+                    u, w = _call_cost(cm, tok(system) + tok(user), mt["critic"], True)
                     usd += u; worst += w
-                u, w = _call_cost(judge_model, tok(panel.JUDGE_SYSTEM) + tok(user) + n * 4000, 4000, True)
+                u, w = _call_cost(judge_model, tok(panel.JUDGE_SYSTEM) + tok(user) + n * mt["critic"], mt["judge"], True)
                 usd += u; worst += w
                 c_n, c_max = n + 1, 2 * (n + 1)
-            if grade and arm != "base" and P["outcomes"][case]["killed"]:
+            if grade and arm not in panel.NO_CALL_ARMS and P["outcomes"][case]["killed"]:
                 note = (P["notes"] or {}).get(case, "")
                 g_in = tok(GRADER_SYSTEM) + tok(P["claims"].get(case, "")) + tok(note) + 5 * 1000 + 100
-                u, w = _call_cost(grader_model, g_in, 1000, True)
+                u, w = _call_cost(grader_model, g_in, mt["grader"], True)
                 usd += u; worst += w; c_n += 1; c_max += 2
             a["runs"] += repeats; a["calls"] += c_n * repeats; a["calls_max"] += c_max * repeats
             a["worst_case_usd_uncapped"] += worst * repeats
@@ -291,15 +314,17 @@ def estimate_plan(P, arms, repeats, budget, total_budget, critic_model, judge_mo
             "rough_minutes": round(calls * CALL_SECONDS / 60, 1),
             "rough_minutes_max": round(calls_max * CALL_SECONDS / 60, 1),
             "grading": bool(grade), "by_arm": by_arm,
-            "assumptions": (f"{CALL_SECONDS} s per call, sequential; every reply at max_tokens (4000 critic and judge, "
-                            "1000 grader); the judge reads 8 full critiques; at most one repair per call; worst_case_usd "
+            "max_tokens": mt,
+            "assumptions": (f"{CALL_SECONDS} s per call, sequential; every reply at max_tokens (critic {mt['critic']}, "
+                            f"single {mt['single']}, judge {mt['judge']}, grader {mt['grader']}), uncached prices; the "
+                            "judge reads 8 full critiques; at most one repair per call; worst_case_usd "
                             "caps each run at the per-run budget and the sum at the total budget (the runner's hard caps); "
                             "retries of failed attempts are inside those caps")}
 
 # ---------------------------------------------------------------- runner
 
 def _config(P, arms, repeats, budget, total_budget, dry_run, critic_model, judge_model, grade, grader_model,
-            base_rates_csv, id_map, outcome_notes):
+            base_rates_csv, id_map, outcome_notes, max_tokens=None):
     """What must match for --resume to continue a calibration."""
     return {"killswarm": __version__, "cards": [[c.claim_id, case] for c, case in P["cards"]], "arms": list(arms),
             "repeats": repeats, "budget": budget, "total_budget": total_budget, "dry_run": bool(dry_run),
@@ -308,7 +333,7 @@ def _config(P, arms, repeats, budget, total_budget, dry_run, critic_model, judge
             "card_sha256": {c.claim_id: hashlib.sha256(json.dumps(c.to_dict(), sort_keys=True).encode()).hexdigest()
                             for c, _ in P["cards"]},
             "base_rates_sha256": _sha256(base_rates_csv), "id_map_sha256": _sha256(id_map),
-            "outcome_notes_sha256": _sha256(outcome_notes)}
+            "outcome_notes_sha256": _sha256(outcome_notes), "max_tokens": panel.check_max_tokens(max_tokens)}
 
 def _start_out(out, config, resume):
     path = os.path.join(out, "run_config.json")
@@ -351,7 +376,7 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
               base_rates_csv="data/kill_log.csv", critic_model="claude-haiku-5-5",
               judge_model="claude-opus-5-5", provider_factory=None, id_map=None, grade=None,
               grader_model="claude-opus-5-5", grader_factory=None, outcome_notes=None, resume=False,
-              allow_partial=False, estimate=False):
+              allow_partial=False, estimate=False, max_tokens=None):
     """grade: killer-in-top-5 grading of killed cases (None = on for live runs, off for dry runs).
     In a dry run grading needs a replay grader (grader_factory returning a ReplayProvider; the CLI
     uses the built-in canned one); a live grader uses the run provider unless grader_factory is given.
@@ -360,16 +385,18 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
     report.json exists in <out> and carry its saved cost forward (settings must match run_config.json).
     allow_partial: run even when the id map has rows for cards that are not in the folder.
     estimate: return planned calls, worst-case cost and rough minutes; nothing is run or written.
+    max_tokens: per-role overrides of panel.MAX_TOKENS (critic, single, judge, grader).
 
     An authentication, permission or not-found API error (wrong key or model id) stops the whole
     calibration at once: RuntimeError, with every finished run already saved."""
     P = _prepare(cards_dir, arms, repeats, budget, total_budget, base_rates_csv, id_map, outcome_notes, allow_partial)
     outcomes, cards, notes, case_of, pools = P["outcomes"], P["cards"], P["notes"], P["case_of"], P["pools"]
-    model_arms = [a for a in arms if a != "base"]
+    mt = panel.check_max_tokens(max_tokens)
+    model_arms = [a for a in arms if a not in panel.NO_CALL_ARMS]
     grade = (not dry_run) if grade is None else bool(grade)
     grade = grade and bool(model_arms)
     if estimate:
-        return estimate_plan(P, arms, repeats, budget, total_budget, critic_model, judge_model, grade, grader_model)
+        return estimate_plan(P, arms, repeats, budget, total_budget, critic_model, judge_model, grade, grader_model, mt)
     basis = ("note" if notes is not None else "category") if grade else None
 
     prov = None
@@ -392,7 +419,7 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
         grader()  # same for a separate grader
 
     _start_out(out, _config(P, arms, repeats, budget, total_budget, dry_run, critic_model, judge_model, grade,
-                            grader_model, base_rates_csv, id_map, outcome_notes), resume)
+                            grader_model, base_rates_csv, id_map, outcome_notes, mt), resume)
     sum_csv, grades_csv = os.path.join(out, "summary.csv"), os.path.join(out, "grades.csv")
     plan = [(c, case, a, k) for c, case in cards for a in arms for k in range(1, repeats + 1)]
     run_dir = lambda c, a, k: os.path.join(out, c.claim_id, f"{a}-r{k}")
@@ -413,7 +440,7 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
             else:  # interrupted after the panel run, before its row was saved: rebuild it, grade it below
                 with open(os.path.join(d, "report.json")) as f:
                     r = json.load(f)
-                pending_grades.append((card, case, arm, k, r, _row(card, case, arm, k, r, None, arm != "base")))
+                pending_grades.append((card, case, arm, k, r, _row(card, case, arm, k, r, None, arm not in panel.NO_CALL_ARMS)))
         spent = sum(r["cost_usd"] + r["grade_cost_usd"] for r in rows) + sum(p[5]["cost_usd"] for p in pending_grades)
         total_stop = spent >= total_budget
     _write_header(sum_csv, COLUMNS, rows)
@@ -425,7 +452,7 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
         """Killer-in-top-5 for one finished run, charged to the same per-run and total caps."""
         nonlocal spent, total_stop
         o = outcomes[case]
-        if not (grade and arm != "base" and o["killed"] and r["complete"] and r["p_kill"] is not None):
+        if not (grade and arm not in panel.NO_CALL_ARMS and o["killed"] and r["complete"] and r["p_kill"] is not None):
             return None
         g_row = {"card_id": card.claim_id, "case_id": case, "arm": arm, "repeat": k, "true_cause": o["cause"],
                  "grader_basis": basis, "grader_model": grader_model, "taj_agrees": ""}
@@ -442,7 +469,8 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
             gp = grader()
             grun = panel._Run(gp, min(run_left, total_left))
             try:
-                g = grade_killer_in_top5(r, o["cause"], gp, grader_model, grun, claim=claim, note=note)
+                g = grade_killer_in_top5(r, o["cause"], gp, grader_model, grun, claim=claim, note=note,
+                                         max_tokens=mt["grader"])
             finally:  # prompts and raw replies, for checking every match by hand
                 spent += grun.spent
                 with open(os.path.join(run_dir(card, arm, k), "grader_calls.jsonl"), "w") as f:
@@ -478,7 +506,7 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
         for card, case, arm, k in plan:
             if (card.claim_id, arm, k) in done:
                 continue
-            model_arm = arm != "base"
+            model_arm = arm not in panel.NO_CALL_ARMS
             remaining = total_budget - spent
             if model_arm and (total_stop or remaining <= 0):
                 total_stop = True
@@ -487,7 +515,7 @@ def calibrate(cards_dir, arms, repeats, budget, total_budget, out, dry_run=False
             cap = min(budget, remaining) if model_arm else budget
             t0 = time.monotonic()
             r = panel.run_kill(card, provider() if model_arm else None, critic_model, judge_model, budget_usd=cap,
-                               out_dir=run_dir(card, arm, k), arm=arm, base_pool=pools[case])
+                               out_dir=run_dir(card, arm, k), arm=arm, base_pool=pools[case], max_tokens=mt)
             spent += r["cost_usd"]
             if r["budget_stopped"] and remaining < budget:  # the total cap was the binding one
                 total_stop = True
@@ -589,6 +617,9 @@ def _summarise(rows, outcomes, case_of, arms, plan, total_budget, budget, spent,
             out["brier_same_cases_as_base"] = _mean(b[c] for c in common)
             out["brier_base_same_cases"] = bb
             out["skill_vs_base"] = (1 - out["brier_same_cases_as_base"] / bb) if common and bb else None
+        # the coin flip: half's Brier is 0.25 on every case, so this needs no half run and uses all scored cases
+        out["brier_half"] = HALF_BRIER if b else None
+        out["skill_vs_half"] = (1 - out["brier"] / HALF_BRIER) if b else None
         killed = {cid: rs for cid, rs in per.items() if outcome(cid)["killed"]}
         out["cause_hit_rate_killed"] = _mean(
             _mean(float(r["top_cause"] is not None and r["top_cause"] == outcome(cid)["cause"]) for r in rs)
@@ -596,7 +627,7 @@ def _summarise(rows, outcomes, case_of, arms, plan, total_budget, budget, spent,
         out["killed_cases_scored"] = len(killed)
         graded = {cid: [r for r in rs if r["killer_in_top5"] is not None] for cid, rs in killed.items()}
         graded = {cid: rs for cid, rs in graded.items() if rs}
-        out["killer_in_top5"] = (None if arm == "base" else
+        out["killer_in_top5"] = (None if arm in panel.NO_CALL_ARMS else
                                  _mean(_mean(float(r["killer_in_top5"]) for r in rs) for rs in graded.values()))
         out["killed_cases_graded"] = len(graded)
         out["killed_runs_not_graded"] = sum(1 for rs in killed.values() for r in rs if r["killer_in_top5"] is None)
@@ -612,8 +643,7 @@ def _summarise(rows, outcomes, case_of, arms, plan, total_budget, budget, spent,
         out["mean_range_across_repeats"] = _mean(max(r["p_kill"] for r in rs) - min(r["p_kill"] for r in rs)
                                                  for rs in multi)
         arms_out[arm] = out
-    return {"protocol": ("P2 with amendments P2-A1 to P2-A3 (exploratory, n = number of cases; nothing here is a "
-                         "significance claim)"),
+    return {"protocol": protocol_label(),
             "dry_run": dry_run, "arms": arms_out, "runs_done": len(rows), "runs_not_run": not_run,
             "per_run_budget_usd": budget, "total_budget_usd": total_budget,
             "total_cost_usd": round(spent, 6), "total_budget_stopped": total_stop,

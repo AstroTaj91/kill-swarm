@@ -1,0 +1,34 @@
+name: grader-control
+on:
+  push:
+    branches: [run-grader-control]
+permissions:
+  contents: write
+concurrency:
+  group: grader-control
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: calib-results
+          path: runs/calib
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . "anthropic>=0.40,<1"
+      - name: Grader control (1.00 USD cap)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: killswarm grader-control --runs runs/calib --id-map cards/calib/id_map.csv --outcome-notes cards/calib/outcome_notes.csv --budget 1.00 --out gc
+      - name: Commit results to grader-control-results branch
+        if: always()
+        run: |
+          [ -d gc ] || exit 0
+          cd gc && git init -q -b grader-control-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Grader control results"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" grader-control-results
