@@ -1,0 +1,86 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "p1-m3-491p-activity",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.72,
+ "cause_probs": {
+  "statistics": 0.05,
+  "identifiability": 0.2,
+  "error_calibration": 0.05,
+  "prior_art": 0.3,
+  "routine_unpublished": 0.12,
+  "our_error": 0.23,
+  "determinism": 0.02,
+  "other": 0.03
+ },
+ "objections": [
+  {
+   "text": "The control sample is mismatched. The 80 asteroid controls are low signal-to-noise, while the comet detections are at S/N about 75\u201380. A ring-to-core statistic usually grows with S/N, because wings rise above the noise and bright difference-image residuals and slight PSF mismatch add flux. So the apparent excess may be an S/N artifact rather than coma.",
+   "cause": "our_error",
+   "severity": 5,
+   "test": "Recompute the ring statistic for stars and asteroids at S/N 60\u2013100 in the same visits and CCDs, in z band and at matching seeing. If the comet values of 1.81\u20131.82 fall within the distribution of these matched point sources, the activity claim fails.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Alert stamps are difference images. Extended residuals can come from template subtraction, from the comet or a background source sitting in the template, from trailing during the exposure, or from PSF-matching errors. These can mimic a coma-like profile.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Measure the profile on calibrated science images (calexp) rather than difference stamps. Compare it with a trailed PSF model built from the comet's motion rate. If no significant excess remains after the trail-convolved PSF is fit, the claim fails.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Activity near 4.75 au may already be recorded. Numbered periodic comets are often discovered or recovered while active at large distances. MPC observation records include total-magnitude (T) and nuclear-magnitude (N) flags and coma notes, and discovery or recovery MPECs/CBETs may already describe 491P as diffuse at similar distances.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Search MPECs, CBETs, MPC observation remarks, the COBS database, Seiichi Yoshida's comet pages, and ADS for 491P. Check its activity history versus heliocentric distance. Any report of coma at r \u2273 4.5 au would refute the novelty claim.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Activity of known comets at 4\u20135 au is routinely flagged by surveys and amateur or citizen projects such as Rubin Comet Catchers. That kind of activity is generally not considered newsworthy, especially for Jupiter-family comets near aphelion or on inbound legs.",
+   "cause": "routine_unpublished",
+   "severity": 3,
+   "test": "Check Rubin Community Forum and Comet Catchers threads, and ZTF/ATLAS reports, for 491P in the same apparition. If 491P was already flagged as active there, novelty is negated.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "There are only two detections, possibly from the same night. The 1.0\u20131.1 arcsec offset from prediction leaves room for misassociation or for blending with a background source.",
+   "cause": "statistics",
+   "severity": 2,
+   "test": "Confirm that the motion rate between the detections matches the 491P ephemeris. Check pre- and post-epoch templates for a static source at those positions.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1222,
+ "output_tokens": 1465,
+ "cache_write_tokens": 0,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.034188,
+ "budget_usd": 0.5,
+ "budget_stopped": false,
+ "complete": true,
+ "registered": false,
+ "unverified_citations": []
+}

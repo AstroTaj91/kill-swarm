@@ -1,0 +1,23 @@
+{
+ "claim_id": "p1-m5-pairvetting-novelty",
+ "claim_text": "No published paper or DPAC document has systematically vetted Gaia astrometric planet candidates by testing whether a resolved wide companion's own acceleration explains the candidate signal.",
+ "claim_type": "novelty_claim",
+ "measurable": "Passes if a search of ADS, arXiv, Google Scholar, the Gaia DR4 documentation and DPAC validation papers finds no systematic application of this companion-acceleration test to Gaia planet candidates.",
+ "evidence": [
+  "One-object version published by this program on 5 Dec 2026",
+  "Gaia DR4 is three days old",
+  "Wide-binary catalogues from Gaia DR3 exist"
+ ],
+ "prior_work": [
+  "Gaia DR3 and DR4 astrometric exoplanet validation papers",
+  "Wide binary catalogues (El-Badry et al. 2021)",
+  "Proper-motion anomaly and acceleration methods (Brandt; Kervella)"
+ ],
+ "data_sources": [
+  "NASA ADS",
+  "arXiv",
+  "Google Scholar",
+  "Gaia DR4 documentation"
+ ],
+ "method": "Adversarial prior-art search (novelty-sentinel), backward and forward citation chase from the closest papers, and a check of the groups most likely to have done it."
+}

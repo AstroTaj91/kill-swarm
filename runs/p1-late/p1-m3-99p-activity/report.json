@@ -1,0 +1,86 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "p1-m3-99p-activity",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.62,
+ "cause_probs": {
+  "statistics": 0.3,
+  "identifiability": 0.15,
+  "error_calibration": 0.12,
+  "prior_art": 0.25,
+  "routine_unpublished": 0.05,
+  "our_error": 0.08,
+  "determinism": 0.03,
+  "other": 0.02
+ },
+ "objections": [
+  {
+   "text": "The evidence does not meet the claim's own threshold. The joint chance probability is about 0.6%, against a stated pass criterion of below 0.1%. That 0.6% also assumes the two detections are independent. If both detections share the same night, field, seeing or processing, the effective chance is closer to 7.5%. The empirical tail rests on only about 6 of 80 controls, so the 7.5% figure carries large Poisson uncertainty (roughly 3\u201315%).",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Stack all further Rubin epochs of 99P through late 2026. Compute ring excess against at least 500 control asteroids matched in SNR, seeing, airmass and night. Pass only if the stacked chance probability is below 0.1%.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Distant activity of 99P/Kowal 1 is already documented. The comet was discovered active near 5 au and has a low-eccentricity orbit at roughly 4.7\u20137 au, with repeatedly reported activity far from the Sun. Activity at 6.64 au may therefore not be a new result, only a routine status update.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Search the literature (MPECs, ATels, CBETs, archival Pan-STARRS/ZTF/DECam papers) for 99P activity reports at heliocentric distances of 6 au or more. If any exist, the claim is not novel.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The controls are not matched in apparent motion. A comet at about 6.6 au moves much more slowly than typical main-belt asteroids, which trail more during the exposure. Trailing, PSF variation across the focal plane, background stars or difference-image residuals could all produce or mask a ring excess without any coma being present.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Recompute ring excess for slow-moving controls only (Jupiter Trojans and distant Hildas/Centaurs at similar rates and SNR). Use the PSF measured from nearby stars in the same CCD and visit, and check whether 99P still lies above the 99th percentile of that control set.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The ring-excess statistic may be miscalibrated. It may depend on alert-cutout normalisation, template subtraction and SNR estimation in the Fink stamps, which are small and may truncate an extended profile. In that case, apparent excesses of 0.49\u20130.80 could reflect noise mis-estimation rather than coma.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Inject point sources and synthetic comae of known brightness into the same Rubin difference images. Measure the ring-excess distribution and its false-positive rate at SNR about 9.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Two detections may be contaminated by blending or misidentification. The ephemeris offset from Miriade, a nearby star or galaxy, or an artefact could inflate the outer annulus flux.",
+   "cause": "our_error",
+   "severity": 2,
+   "test": "Inspect the science, template and difference stamps for both epochs. Verify the ephemeris match to within 1 arcsec and check catalogs (Gaia, Legacy Survey) for sources within 5 arcsec.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1103,
+ "output_tokens": 1575,
+ "cache_write_tokens": 0,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.035912,
+ "budget_usd": 0.5,
+ "budget_stopped": false,
+ "complete": true,
+ "registered": false,
+ "unverified_citations": []
+}
