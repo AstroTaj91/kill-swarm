@@ -2,7 +2,7 @@
  "claim_id": "C01",
  "claim_text": "Two bugs, in python-jplephem and in GMAT, are new and unreported.",
  "claim_type": "novelty_claim",
- "measurable": "Passes if no prior report of either bug exists.",
+ "measurable": "Passes if both behaviours are genuine defects and neither was previously reported or documented.",
  "method": "Reproduction in our pipeline; search for prior reports.",
  "evidence": [
   "Both reproduced in our pipeline",
@@ -10,8 +10,8 @@
   "GMAT: SPICE error file written on every run"
  ],
  "prior_work": [
-  "python-jplephem project",
-  "GMAT project"
+  "python-jplephem documentation and issue history",
+  "GMAT documentation and issue history"
  ],
  "data_sources": [
   "python-jplephem",

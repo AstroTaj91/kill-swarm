@@ -6,7 +6,7 @@
  "method": "Lunar-flyby and direct-transfer optimisation on JPL DE442, then GMAT.",
  "evidence": [
   "Five cases from 28.5 to 80 degrees inclination",
-  "Protocol committed before the runs",
+  "Cases fixed before the runs",
   "Three-body method check against a published solution"
  ],
  "prior_work": [

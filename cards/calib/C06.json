@@ -3,10 +3,10 @@
  "claim_text": "A lunar flyby before Mars departure in the 2035 window is a new result.",
  "claim_type": "novelty_claim",
  "measurable": "Passes if no equivalent prior result exists.",
- "method": "Trajectory optimisation with a lunar flyby, checked in NASA's open source GMAT; literature search.",
+ "method": "Trajectory optimisation with a lunar flyby; literature search.",
  "evidence": [
   "Flyby saves 108.3 m/s, about 24% less launch energy",
-  "Reproduced in GMAT",
+  "Full ephemeris model used",
   "Similar savings found for other windows"
  ],
  "prior_work": [

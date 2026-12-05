@@ -2,12 +2,12 @@
  "claim_id": "C10",
  "claim_text": "The 2035 full-model optimum on the DE442 ephemeris is a 108.3 m/s saving with a flyby near 124 km.",
  "claim_type": "numerical_result",
- "measurable": "Passes if the full model returns 108.3 m/s at a flyby near 124 km.",
+ "measurable": "Passes if the full model returns 108.3 m/s (within 0.5 m/s) at a flyby near 124 km.",
  "method": "Full-model trajectory optimisation on JPL DE442 through SPICE.",
  "evidence": [
   "Same command gave 108.3 m/s on DE421",
   "DE442 differs from DE421 by under 1 km for Earth and Moon",
-  "Survey stage unchanged on DE442"
+  "Survey stage uses the same grid and settings on both ephemerides"
  ],
  "prior_work": [
   "Sarin window paper",

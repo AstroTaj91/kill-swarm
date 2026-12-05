@@ -24,7 +24,7 @@ def _cause_lines():
     return "\n".join(f"- {c}: {ledger.CAUSE_DESCRIPTIONS[c]}" for c in ledger.CAUSES)
 
 SCHEMA_TEXT = f"""Return ONLY one JSON object, no prose, no code fences, with exactly this shape:
-{{"p_kill": <number 0 to 1: probability this claim, as written, will be withdrawn, corrected or shown not new>,
+{{"p_kill": <number 0 to 1: probability this claim, as written, will be withdrawn (including failing its own stated test), corrected or shown not new>,
  "cause_probs": {{<one key per cause, values sum to 1>}},
  "objections": [{{"text": "<the objection>", "cause": "<one cause>", "severity": <integer 1 to 5>,
                  "test": "<concrete test that would settle it>", "citations": ["<arXiv id, DOI or full reference>"]}}]}}
