@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the preprint below."
+title: "Kill Swarm: an open, pre-registered forecasting engine for research claims"
+type: software
+version: 0.1.1
+authors:
+  - family-names: Sarin
+    given-names: Taj
+    affiliation: "Tempus Innovation Corp."
+    email: consult@tempusinnovation.com
+repository-code: "https://github.com/AstroTaj91/kill-swarm"
+license: MIT
+keywords: [forecasting, research integrity, pre-registration, Brier score, LLM critics, falsification]
+abstract: >-
+  Simulated objections to research claims, each with the test that would settle it, plus a hash-chained,
+  timestamped forecast ledger scored against base rates. Built with Claude (Anthropic).
+preferred-citation:
+  type: article
+  title: "Kill Swarm: an open, pre-registered forecasting engine for research claims"
+  authors:
+    - family-names: Sarin
+      given-names: Taj
+      affiliation: "Tempus Innovation Corp."
+  year: 2026
+  publisher: {name: Zenodo}
+  doi: 10.5281/zenodo.24859197
