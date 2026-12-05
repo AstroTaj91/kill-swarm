@@ -1,0 +1,14 @@
+{
+ "claim_id": "p1-m11-envelope-realistic",
+ "claim_text": "Under a realistic sunlight-pressure fit (A/m known to 10% for year and multi-year arcs), the backward departure test still ties a spent upper stage to its launch day for at least 80% of objects with 1-year or longer arcs discovered 15 to 67 years after launch, and on random non-launch dates the same clone clouds give a false hit at most 5% of the time.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if, in PROTOCOL A8 of github.com/AstroTaj91/hidden-hardware (srp_fitted mode: A/m relative error 10% for year/multi-year arcs, 30% month, unknown uniform 0-0.02 m2/kg for days; 10 decoy dates per object), the year and multi-year cells at 15-30 and 30-67 years are all green (>=80% recovery, n>=8) in srp_fitted AND each of those cells has a decoy false-alarm rate <= 5%. Killed if any of those four cells is not green in srp_fitted or any has a false-alarm rate above 5%.",
+ "method": "Same 60 synthetic departures as the A2 envelope run (seed 20261205), ASSIST/DE440, 100 covariance clones; a third mode draws A/m per clone from a fitted estimate; each clone cloud is also scored on 10 random decoy dates while the stage was in space.",
+ "evidence": [
+  "A2 run 47564761592 with TRUE A/m: year and multi-year cells green at 15-30 yr (10/10) and 30-67 yr (14/15); gravity only red there",
+  "Leaving SRP out entirely (A/m = 0 vs truth 0.01) moves the launch-day pass by more than 75,000 km for most objects older than 15 yr, so a 10% A/m error is a tenth of that perturbation",
+  "Bill Gray's fit for 2018 AV2 has A/m 0.0145 +/- 0.0009 (6%)"
+ ],
+ "prior_work": ["Spada 2025 RNAAS (2005 VL1 refit with non-grav term)", "Battle et al. 2024 PSJ (2020 SO)", "ESA ASIPS 2025"],
+ "data_sources": ["GCAT (McDowell)", "JPL SBDB covariances", "JPL DE440 via ASSIST"]
+}
