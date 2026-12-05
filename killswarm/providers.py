@@ -5,18 +5,42 @@ import json, math, os, time
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0),
           "claude-opus-5-5": (4.0, 20.0), "claude-fable-5-2": (8.0, 40.0)}
 
-def cost(model, in_tok, out_tok):
-    """USD for one call. Unknown model uses the Fable price (conservative)."""
-    pin, pout = PRICES.get(model, PRICES["claude-fable-5-2"])
-    return (in_tok * pin + out_tok * pout) / 1e6
+# Prompt caching (cache_control "ephemeral"), as multipliers of the model's input price: writing a prefix
+# to the cache costs 1.25x, reading it back costs 0.1x. The API reports these tokens apart from input_tokens.
+PRICES["cache_write_multiplier"] = CACHE_WRITE_MULTIPLIER = 1.25
+PRICES["cache_read_multiplier"] = CACHE_READ_MULTIPLIER = 0.1
+FALLBACK_MODEL = "claude-fable-5-2"
+
+def _price(model):
+    v = PRICES.get(model)
+    return v if isinstance(v, tuple) else PRICES[FALLBACK_MODEL]
+
+def cost(model, in_tok, out_tok, cache_write_tokens=0, cache_read_tokens=0):
+    """USD for one call. Unknown model uses the Fable price (conservative). in_tok are uncached input
+    tokens; cache writes and reads are priced at their multipliers of the input price."""
+    pin, pout = _price(model)
+    return (in_tok * pin + cache_write_tokens * pin * CACHE_WRITE_MULTIPLIER
+            + cache_read_tokens * pin * CACHE_READ_MULTIPLIER + out_tok * pout) / 1e6
+
+def as_text(user):
+    """A user prompt given as one string or as a list of segments (a cached prefix, then the rest)."""
+    return user if isinstance(user, str) else "".join(user)
+
+# Characters per token assumed when reserving budget. English prose runs near 4 characters per token, but
+# digits, symbols and non-Latin scripts can run far denser; 2 keeps the reservation conservative (v0.1.1,
+# was 3). Only the reservation uses this: the cost actually charged always comes from the API's usage.
+CHARS_PER_TOKEN_RESERVE = 2
 
 def estimate_tokens(text):
-    """Prompt tokens, conservatively: one token per 3 characters, rounded up."""
-    return -(-len(text) // 3)
+    """Prompt tokens for the budget reservation, conservatively: one token per 2 characters, rounded up."""
+    return -(-len(as_text(text)) // CHARS_PER_TOKEN_RESERVE)
 
-def worst_case_cost(model, system, user, max_tokens):
-    """Upper bound for one call: estimated prompt tokens plus the full max_tokens of output."""
-    return cost(model, estimate_tokens(system) + estimate_tokens(user), max_tokens)
+def worst_case_cost(model, system, user, max_tokens, cache=False):
+    """Upper bound for one call: estimated prompt tokens plus the full max_tokens of output.
+    Never discounted for cache reads (a read is not guaranteed). With cache=True the whole prompt is
+    priced as a cache write (1.25x input), the most a cached call can cost, so the cap stays hard."""
+    tok = estimate_tokens(system) + estimate_tokens(user)
+    return cost(model, 0, max_tokens, cache_write_tokens=tok) if cache else cost(model, tok, max_tokens)
 
 class ProviderError(Exception):
     """A call failed after retries. failed_attempts says how many attempts were made and may be billed.
@@ -63,12 +87,15 @@ def retryable(e):
     return True  # 408, 409, 429, 5xx, 529
 
 class Provider:
-    """Protocol: complete(model, system, user, max_tokens) -> {"text", "input_tokens", "output_tokens"},
-    optionally "failed_attempts", "stop_reason" and "truncated" (True when the reply hit max_tokens).
+    """Protocol: complete(model, system, user, max_tokens[, cache=True]) -> {"text", "input_tokens",
+    "output_tokens"}, optionally "failed_attempts", "stop_reason", "truncated" (True when the reply hit
+    max_tokens), "cache_write_tokens" and "cache_read_tokens".
+    user is a string, or (only when cache=True) a list of segments whose first segment is the shared
+    prefix to cache. cache is passed only when True, so providers that never cache need not accept it.
     max_attempts: the most attempts (each possibly billed) one complete() call can make."""
     max_attempts = 1
 
-    def complete(self, model, system, user, max_tokens):
+    def complete(self, model, system, user, max_tokens, cache=False):
         raise NotImplementedError
 
 class AnthropicProvider(Provider):
@@ -102,12 +129,26 @@ class AnthropicProvider(Provider):
                 return ra
         return self.backoff * 2 ** attempt
 
-    def complete(self, model, system, user, max_tokens):
+    @staticmethod
+    def request(system, user, cache):
+        """(system, content) for messages.create. With cache, cache_control "ephemeral" marks the end of the
+        system prompt and the end of the first user segment (two breakpoints of the four allowed): calls that
+        repeat the same system and card (sampled critics, repairs) read that prefix back at 0.1x. A prefix
+        shorter than the model's minimum cacheable length is simply not cached by the API (no error)."""
+        if not cache:
+            return system, as_text(user)
+        segs = [user] if isinstance(user, str) else [s for s in user if s]
+        mark = {"type": "ephemeral"}
+        content = [{"type": "text", "text": segs[0], "cache_control": mark}] + [{"type": "text", "text": s} for s in segs[1:]]
+        return [{"type": "text", "text": system, "cache_control": mark}], content
+
+    def complete(self, model, system, user, max_tokens, cache=False):
         failed = 0
+        sys_arg, content = self.request(system, user, cache)
         for attempt in range(self.max_attempts):
             try:
-                r = self.client.messages.create(model=model, max_tokens=max_tokens, system=system,
-                                                messages=[{"role": "user", "content": user}])
+                r = self.client.messages.create(model=model, max_tokens=max_tokens, system=sys_arg,
+                                                messages=[{"role": "user", "content": content}])
             except Exception as e:
                 failed += 1  # a timed-out request may still have been billed
                 status, msg = _status(e), f"{type(e).__name__}: {e}"
@@ -119,7 +160,10 @@ class AnthropicProvider(Provider):
                 continue
             text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
             stop = getattr(r, "stop_reason", None)
-            return {"text": text, "input_tokens": r.usage.input_tokens, "output_tokens": r.usage.output_tokens,
+            u = r.usage
+            return {"text": text, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
+                    "cache_write_tokens": getattr(u, "cache_creation_input_tokens", 0) or 0,
+                    "cache_read_tokens": getattr(u, "cache_read_input_tokens", 0) or 0,
                     "failed_attempts": failed, "stop_reason": stop, "truncated": stop == "max_tokens"}
 
 class ReplayProvider(Provider):
@@ -128,7 +172,8 @@ class ReplayProvider(Provider):
     def __init__(self, responses):
         self.responses, self.i, self.calls = responses, 0, []
 
-    def complete(self, model, system, user, max_tokens):
+    def complete(self, model, system, user, max_tokens, cache=False):
+        user = as_text(user)
         if callable(self.responses):
             text = self.responses(model, system, user)
         else:
@@ -136,7 +181,7 @@ class ReplayProvider(Provider):
                 raise RuntimeError("ReplayProvider ran out of responses")
             text = self.responses[self.i]
         self.i += 1
-        self.calls.append({"model": model, "system": system, "user": user})
+        self.calls.append({"model": model, "system": system, "user": user, "max_tokens": max_tokens, "cache": cache})
         return {"text": text, "input_tokens": (len(system) + len(user)) // 4 + 1,
                 "output_tokens": len(text) // 4 + 1}
 

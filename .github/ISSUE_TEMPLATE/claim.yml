@@ -1,0 +1,68 @@
+name: Claim
+description: Get the strongest objections to a research claim, each with the test that would settle it (Kill Swarm check).
+title: "Claim: "
+labels: ["kill-swarm"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Kill Swarm lists the objections a critic would raise, each with its cause and a concrete test.
+        Simulated critique, not expert opinion. Only issues opened or labeled by the repository owner are run.
+        Lean (default): one call, about $0.03. Deep: a panel of 8 critics and a judge, about $0.10 (use it for claims going public).
+  - type: textarea
+    id: claim
+    attributes:
+      label: Claim
+      description: The claim exactly as you would state it, in one or two sentences.
+    validations:
+      required: true
+  - type: dropdown
+    id: claim_type
+    attributes:
+      label: Claim type
+      options:
+        - candidate_object
+        - detection_method
+        - novelty_claim
+        - numerical_result
+    validations:
+      required: true
+  - type: textarea
+    id: passes_if
+    attributes:
+      label: Passes if
+      description: What result would show the claim holds (the measurable).
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Method
+      description: How the claim was, or will be, checked.
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence (one per line)
+    validations:
+      required: false
+  - type: textarea
+    id: prior_work
+    attributes:
+      label: Prior work (one per line)
+    validations:
+      required: false
+  - type: textarea
+    id: data_sources
+    attributes:
+      label: Data sources (one per line)
+    validations:
+      required: false
+  - type: checkboxes
+    id: options
+    attributes:
+      label: Options
+      options:
+        - label: "deep: panel of 8 critics and a judge (about $0.10) instead of one call (about $0.03)"
+        - label: "register forecast: log p_kill in the ledger for the prospective test (not a verdict)"

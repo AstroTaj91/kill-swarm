@@ -1,12 +1,12 @@
 name: calibrate
-# Protocol P2 calibration (with amendments P2-A1 to P2-A3). Run by hand. Never writes to the ledger or the repo.
+# Protocol P2 calibration (with the amendments in PROTOCOL.md). Run by hand. Never writes to the ledger or the repo.
 on:
   workflow_dispatch:
     inputs:
       cards_dir: {description: "Folder of claim cards", required: true, default: "cards/calib"}
       id_map: {description: "CSV card_id,case_id (neutral card ids to kill-log case ids); empty for none", required: false, default: "cards/calib/id_map.csv"}
       outcome_notes: {description: "CSV case_id,note shown to the grader only (P2-A3); empty for none", required: false, default: "cards/calib/outcome_notes.csv"}
-      arms: {description: "Comma list of arms", required: true, default: "base,single,samples,panel,panel_sonnet"}
+      arms: {description: "Comma list of arms", required: true, default: "half,base,single,samples,panel,panel_sonnet"}
       repeats: {description: "Runs per card and arm", required: true, default: "3"}
       budget: {description: "Hard cost cap per run, USD", required: true, default: "1.0"}
       total_budget: {description: "Hard cost cap for all runs together, USD", required: true, default: "50"}

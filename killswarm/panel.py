@@ -8,7 +8,21 @@ from .personas import PERSONAS
 from .schema import validate_critique
 
 HEADER = "Simulated critique, not expert opinion."
-ARMS = ("panel", "single", "samples", "base", "panel_sonnet")
+ARMS = ("panel", "single", "samples", "base", "panel_sonnet", "half")
+# Arms that make no model calls: base (leave-one-out base rate, P2) and half (a constant 0.5, the coin flip
+# that calibration 1 could not beat).
+NO_CALL_ARMS = ("base", "half")
+# Output room per role (max_tokens), lowered to what calibration 1 measured; a reply cut off at the limit
+# is still repaired once with twice the room. Override per run with run_kill(max_tokens={...}) or
+# --max-tokens role=N,...
+MAX_TOKENS = {"critic": 1500, "judge": 2500, "single": 2500, "grader": 600}
+MAX_TOKENS_CEILING = 32000
+# Roles whose calls carry cache_control: critics repeat the same system and card (sampled critics share
+# one prefix; every critic's repair re-reads its own). Single, judge and grader calls are one-off Opus
+# calls whose prefix is rarely read back, so caching them would mostly pay the 1.25x write price.
+CACHE_ROLES = ("critic",)
+# P3: the track-record sentence is shown only when it rests on at least this many earlier cases.
+MIN_PRIOR_POOL = 5
 # Arms whose critic model is part of the arm's definition (overrides critic_model / --critic-model).
 ARM_CRITIC_MODEL = {"panel_sonnet": "claude-sonnet-5-5"}
 PERSONA_ARMS = ("panel", "panel_sonnet")
@@ -51,22 +65,56 @@ def _claims(n):
 def _killed(k):
     return f"{k} {'was' if k == 1 else 'were'} killed"
 
-def base_rate_sentence(counts):
+def base_rate_sentence(counts, min_pool=MIN_PRIOR_POOL):
     """The exact pool behind the base rate, as raw counts; never a smoothed rate.
-    counts: score.pool_counts(...) -> type_n, type_k, all_n, all_k."""
-    if counts["type_n"]:
+    counts: score.pool_counts(...) -> type_n, type_k, all_n, all_k.
+
+    P3: a pool of fewer than min_pool earlier cases says nothing useful (calibration 1: a leave-one-out
+    rate from tiny pools did worse than a coin flip). The claim type's own counts are used when they reach
+    min_pool, else the overall counts when they do; if neither does, None: no sentence at all."""
+    if counts["type_n"] >= min_pool:
         return f"Of {_claims(counts['type_n'])} of this type, {_killed(counts['type_k'])}."
-    if counts["all_n"]:
-        return f"No earlier claims of this type; of {_claims(counts['all_n'])} overall, {_killed(counts['all_k'])}."
-    return "No earlier claims of this type; no earlier claims overall."
+    if counts["all_n"] >= min_pool:
+        lead = ("No earlier claims of this type" if not counts["type_n"]
+                else f"Fewer than {min_pool} earlier claims of this type")
+        return f"{lead}; of {_claims(counts['all_n'])} overall, {_killed(counts['all_k'])}."
+    return None
 
 def user_prompt(card, base_counts=None):
-    """The card, plus (when base_counts is given) one honest sentence on the earlier claims behind the prior."""
+    """The card, plus (when base_counts is given and the pool is big enough, see base_rate_sentence) one
+    honest sentence on the earlier claims behind the prior. Otherwise the track record is not mentioned."""
     s = "CLAIM CARD\n" + json.dumps(card.to_dict(), indent=1)
-    if base_counts is not None:
-        s += (f"\n\nTrack record in this program: {base_rate_sentence(base_counts)} "
-              "Treat this as a prior, not a verdict.")
+    sentence = base_rate_sentence(base_counts) if base_counts is not None else None
+    if sentence:
+        s += f"\n\nTrack record in this program: {sentence} Treat this as a prior, not a verdict."
     return s
+
+def parse_max_tokens(spec):
+    """'critic=1500,judge=2500' -> {"critic": 1500, "judge": 2500}; roles from MAX_TOKENS only."""
+    out = {}
+    for part in (spec or "").split(","):
+        if not part.strip():
+            continue
+        role, _, n = part.partition("=")
+        role = role.strip()
+        if role not in MAX_TOKENS:
+            raise ValueError(f"--max-tokens: unknown role {role!r}; roles are {', '.join(MAX_TOKENS)}")
+        try:
+            v = int(n.strip())
+        except ValueError:
+            raise ValueError(f"--max-tokens: {role} needs a whole number, got {n.strip()!r}") from None
+        out[role] = v
+    return check_max_tokens(out)
+
+def check_max_tokens(mt):
+    """Validate overrides (role -> whole number 1..MAX_TOKENS_CEILING); return the full table."""
+    mt = dict(mt or {})
+    for role, v in mt.items():
+        if role not in MAX_TOKENS:
+            raise ValueError(f"max_tokens: unknown role {role!r}; roles are {', '.join(MAX_TOKENS)}")
+        if isinstance(v, bool) or not isinstance(v, int) or not 1 <= v <= MAX_TOKENS_CEILING:
+            raise ValueError(f"max_tokens: {role} must be a whole number from 1 to {MAX_TOKENS_CEILING}")
+    return {**MAX_TOKENS, **mt}
 
 def parse_json(text):
     """First JSON object in text, tolerant of code fences and chatter; None if none."""
@@ -90,21 +138,26 @@ class _Run:
         self.log, self.spent, self.stopped = [], 0.0, False
         self.last_truncated = False  # the last call's reply was cut off at max_tokens
         self.tin = self.tout = 0
+        self.cache_write = self.cache_read = 0
 
     def attempts(self):
         """Most attempts one call can make (each may be billed): the provider's max_attempts."""
         return max(1, int(getattr(self.provider, "max_attempts", 1)))
 
-    def call(self, role, model, system, user, max_tokens=4000, tag=""):
-        worst = providers.worst_case_cost(model, system, user, max_tokens)
+    def call(self, role, model, system, user, max_tokens=4000, tag="", cache=False):
+        """user: a string, or with cache=True a list of segments (the cached prefix first)."""
+        worst = providers.worst_case_cost(model, system, user, max_tokens, cache=cache)
         # hard cap: refuse unless every attempt this call may make fits, each at the worst case
         if self.spent + worst * self.attempts() > self.budget:
             self.stopped = True
             return None
-        rec = {"role": role, "tag": tag, "model": model, "system": system, "user": user}
+        rec = {"role": role, "tag": tag, "model": model, "system": system, "user": providers.as_text(user)}
+        if cache:
+            rec["cache"] = True
         self.last_truncated = False
-        try:
-            r = self.provider.complete(model, system, user, max_tokens)
+        try:  # cache is passed only when used, so providers that never cache need not accept it
+            r = (self.provider.complete(model, system, user, max_tokens, cache=True) if cache
+                 else self.provider.complete(model, system, providers.as_text(user), max_tokens))
         except Exception as e:
             rec["error"] = f"{type(e).__name__}: {e}"
             # failed attempts may still have been billed: charge the worst case for each
@@ -114,22 +167,27 @@ class _Run:
             if isinstance(e, providers.FatalProviderError):
                 raise  # wrong key or model id: every later call fails too, so the caller must stop
             return None
-        c = providers.cost(model, r["input_tokens"], r["output_tokens"])
+        cw, cr = r.get("cache_write_tokens", 0) or 0, r.get("cache_read_tokens", 0) or 0
+        c = providers.cost(model, r["input_tokens"], r["output_tokens"], cw, cr)
         c += worst * r.get("failed_attempts", 0)
         rec["failed_attempts"] = r.get("failed_attempts", 0)
-        self.spent += c;
+        self.spent += c
         self.stopped = self.stopped or self.spent > self.budget
         self.tin += r["input_tokens"]; self.tout += r["output_tokens"]
+        self.cache_write += cw; self.cache_read += cr
         rec.update(text=r["text"], input_tokens=r["input_tokens"], output_tokens=r["output_tokens"], cost_usd=c)
+        if cw or cr:
+            rec.update(cache_write_tokens=cw, cache_read_tokens=cr)
         if r.get("truncated") or r.get("stop_reason") == "max_tokens":
             rec["truncated"] = self.last_truncated = True
         self.log.append(rec)
         return r["text"]
 
-    def validated(self, role, model, system, user, tag, validator, max_tokens=4000):
+    def validated(self, role, model, system, user, tag, validator, max_tokens=4000, cache=False):
         """One call, validate, ONE repair call on failure. validator(obj) -> (clean or None, errors).
-        Returns (clean or None, errors)."""
-        text = self.call(role, model, system, user, max_tokens=max_tokens, tag=tag)
+        Returns (clean or None, errors). With cache, the repair sends the original prompt as its cached
+        prefix, so the prefix written by the first call is read back."""
+        text = self.call(role, model, system, user, max_tokens=max_tokens, tag=tag, cache=cache)
         if text is None:
             return None, ["no response (budget stop or call error)"]
         truncated = self.last_truncated
@@ -140,17 +198,18 @@ class _Run:
         if truncated:  # cut off at max_tokens: the repair gets twice the room, once (the cap check still applies)
             errs = ["the reply was cut off at the length limit; give a complete, shorter JSON object"] + errs
             max_tokens = max(max_tokens, min(2 * max_tokens, MAX_REPAIR_TOKENS))
-        fix = (user + "\n\nYour previous reply was:\n" + text + "\n\nIt failed validation:\n"
-               + "\n".join(f"- {e}" for e in errs) + "\nReturn ONLY the corrected JSON object.")
-        text2 = self.call(role + "_repair", model, system, fix, max_tokens=max_tokens, tag=tag)
+        tail = ("\n\nYour previous reply was:\n" + text + "\n\nIt failed validation:\n"
+                + "\n".join(f"- {e}" for e in errs) + "\nReturn ONLY the corrected JSON object.")
+        fix = [user, tail] if cache else user + tail
+        text2 = self.call(role + "_repair", model, system, fix, max_tokens=max_tokens, tag=tag, cache=cache)
         if text2 is None:
             return None, errs + ["repair not attempted (budget stop or call error)"]
         obj = parse_json(text2)
         clean, errs2 = (None, ["no JSON object found after repair"]) if obj is None else validator(obj)
         return (clean, []) if clean else (None, errs2)
 
-    def critique(self, role, model, system, user, tag):
-        return self.validated(role, model, system, user, tag, validate_critique)
+    def critique(self, role, model, system, user, tag, max_tokens=4000, cache=False):
+        return self.validated(role, model, system, user, tag, validate_critique, max_tokens=max_tokens, cache=cache)
 
 def base_arm_forecast(card, pool):
     """P2 base arm. pool: leave-one-out rows (score.loo_pool), so only cases resolved before the
@@ -163,6 +222,10 @@ def base_arm_forecast(card, pool):
     k = len(ledger.CAUSES)
     cp = {c: (causes.count(c) + 1) / (len(causes) + k) for c in ledger.CAUSES}
     return {"p_kill": p, "cause_probs": cp, "objections": []}
+
+def half_arm_forecast():
+    """Arm half: a constant 0.5 with uniform causes (a tie, so never a cause hit); no calls."""
+    return {"p_kill": 0.5, "cause_probs": {c: 1 / len(ledger.CAUSES) for c in ledger.CAUSES}, "objections": []}
 
 def mechanical_merge(critiques):
     ps = [c["p_kill"] for c in critiques]
@@ -211,10 +274,12 @@ def _judge_prompt(card, critiques, base_counts):
 
 def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claude-opus-5-5",
              personas=None, budget_usd=1.0, out_dir=None, arm="panel",
-             verify_citations=False, fetch=None, base_pool=None):
+             verify_citations=False, fetch=None, base_pool=None, max_tokens=None, markdown=None):
     """One run of one arm on one card. base_pool: leave-one-out rows (score.loo_pool) behind the
-    prior; the critics are told their raw counts, and the base arm forecasts from them. None means
-    no track record is available (no sentence in the prompt; base arm falls back to 0.5)."""
+    prior; the critics are told their raw counts (only for a pool of at least MIN_PRIOR_POOL cases),
+    and the base arm forecasts from them. None means no track record is available (no sentence in the
+    prompt; base arm falls back to 0.5). max_tokens: per-role overrides of MAX_TOKENS.
+    markdown: renderer for report.md (default to_markdown)."""
     from . import score
     if arm not in ARMS:
         raise ValueError(f"arm must be one of {ARMS}")
@@ -222,6 +287,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
             or not math.isfinite(budget_usd) or budget_usd <= 0):
         raise ValueError("budget_usd must be a finite number greater than 0")
     personas = personas or PERSONAS
+    mt = check_max_tokens(max_tokens)
     critic_model = ARM_CRITIC_MODEL.get(arm, critic_model)
     run = _Run(provider, budget_usd)
     counts = score.pool_counts(base_pool, card.claim_type) if base_pool is not None else None
@@ -231,8 +297,11 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
 
     if arm == "base":  # no model calls: leave-one-out base rate and cause history (P2)
         final = base_arm_forecast(card, base_pool or [])
+    elif arm == "half":  # no model calls: the coin flip
+        final = half_arm_forecast()
     elif arm == "single":
-        final, errs = run.critique("single", judge_model, NEUTRAL_SYSTEM, user, "single")
+        final, errs = run.critique("single", judge_model, NEUTRAL_SYSTEM, user, "single",
+                                   max_tokens=mt["single"], cache="single" in CACHE_ROLES)
         if final is None:
             dropped.append({"critic": "single", "errors": errs})
         else:
@@ -244,7 +313,8 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
             jobs = [(f"sample_{i + 1}", NEUTRAL_SYSTEM) for i in range(len(personas))]
         planned, judge_status = len(jobs), "skipped"
         for tag, system in jobs:  # sequential; each job is independent, so this could run in parallel
-            c, errs = run.critique("critic", critic_model, system, user, tag)
+            c, errs = run.critique("critic", critic_model, system, user, tag,
+                                   max_tokens=mt["critic"], cache="critic" in CACHE_ROLES)
             if c:
                 critiques.append(c)
             else:
@@ -256,8 +326,8 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         elif critiques:
             jc = None
             if not run.stopped:
-                jc, _ = run.critique("judge", judge_model, JUDGE_SYSTEM,
-                                     _judge_prompt(card, critiques, counts), "judge")
+                jc, _ = run.critique("judge", judge_model, JUDGE_SYSTEM, _judge_prompt(card, critiques, counts),
+                                     "judge", max_tokens=mt["judge"], cache="judge" in CACHE_ROLES)
             judge_called = any(r["role"].startswith("judge") for r in run.log)
             if jc:
                 final, judge_status = constrain_judge(jc, critiques), "ok"
@@ -287,7 +357,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
             unverified.append(f"{c}: no identifier")
     report = {
         "header": HEADER, "claim_id": card.claim_id, "arm": arm,
-        "models": ({"critic": None, "judge": None} if arm == "base" else
+        "models": ({"critic": None, "judge": None} if arm in NO_CALL_ARMS else
                    {"critic": None if arm == "single" else critic_model, "judge": judge_model}),
         "p_kill": final["p_kill"] if final else None,
         "cause_probs": final["cause_probs"] if final else None,
@@ -296,9 +366,11 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         "critics_planned": planned, "judge_status": judge_status, "judge_fallback": fell_back,
         "degraded": degraded, "degraded_reason": "; ".join(degraded_why) or None,
         "calls": len([r for r in run.log if "error" not in r]),
-        "input_tokens": run.tin, "output_tokens": run.tout, "cost_usd": run.spent,
+        "input_tokens": run.tin, "output_tokens": run.tout,
+        "cache_write_tokens": run.cache_write, "cache_read_tokens": run.cache_read, "cost_usd": run.spent,
         "budget_usd": budget_usd, "budget_stopped": run.stopped,
         "complete": not run.stopped,
+        "registered": False,  # set True by the CLI only after the forecast is written to the ledger
         "unverified_citations": unverified,
     }
     if verify_citations:
@@ -306,10 +378,17 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         report["citation_check"] = res
         report["unverified_citations"] += [f"{i}: not found" for i in res["unverified"]]
     if out_dir:
-        _save(out_dir, card, run, report)
+        _save(out_dir, card, run, report, markdown or to_markdown)
     return report
 
-def _save(out_dir, card, run, report):
+def rewrite_report(out_dir, report, markdown=None):
+    """Write report.json and report.md again (e.g. after the forecast was registered)."""
+    with open(os.path.join(out_dir, "report.json"), "w") as f:
+        json.dump(report, f, indent=1)
+    with open(os.path.join(out_dir, "report.md"), "w") as f:
+        f.write((markdown or to_markdown)(report))
+
+def _save(out_dir, card, run, report, markdown=None):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "card.json"), "w") as f:
         json.dump(card.to_dict(), f, indent=1)
@@ -319,7 +398,7 @@ def _save(out_dir, card, run, report):
     with open(os.path.join(out_dir, "report.json"), "w") as f:
         json.dump(report, f, indent=1)
     with open(os.path.join(out_dir, "report.md"), "w") as f:
-        f.write(to_markdown(report))
+        f.write((markdown or to_markdown)(report))
 
 def to_markdown(r):
     L = [r["header"], "", f"# {r['claim_id']} ({r['arm']})", "", "## Forecast"]
@@ -352,7 +431,12 @@ def to_markdown(r):
         L += ["", "## Unverified citations"] + [f"- {c}" for c in r["unverified_citations"]]
     if r["critics_dropped"]:
         L += ["", "## Dropped critics"] + [f"- {d['critic']}: {'; '.join(d['errors'])}" for d in r["critics_dropped"]]
-    L += ["", "## Cost",
-          f"- calls {r['calls']}, tokens in {r['input_tokens']} out {r['output_tokens']}, "
-          f"cost ${r['cost_usd']:.4f} of ${r['budget_usd']:.2f} cap"]
+    L += ["", "## Cost", cost_line(r)]
     return "\n".join(L) + "\n"
+
+def cost_line(r):
+    cache = ""
+    if r.get("cache_write_tokens") or r.get("cache_read_tokens"):
+        cache = f", cache written {r['cache_write_tokens']} read {r['cache_read_tokens']}"
+    return (f"- calls {r['calls']}, tokens in {r['input_tokens']} out {r['output_tokens']}{cache}, "
+            f"cost ${r['cost_usd']:.4f} of ${r['budget_usd']:.2f} cap")

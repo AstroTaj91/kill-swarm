@@ -1,9 +1,57 @@
 # Kill Swarm
 
-Timestamped kill forecasts for research claims, scored against base rates.
+Simulated objections to research claims, each with the test that would settle it; plus a timestamped
+forecast ledger scored against base rates.
 Author: Taj Sarin, Tempus Innovation Corp. Built with Claude (Anthropic). MIT licence.
 
-**Status: v0.0.6.** Ledger and scoring work. The AI critic panel is built and tested on canned responses only; no live run has been made yet, so no results are claimed.
+**Status: v0.1.1.** Calibration 1 (protocol P2, 11 resolved claims) found that no arm's kill forecasts could be
+told apart from a constant 0.5. So Kill Swarm is now used as an objection generator first (protocol P3); how good
+the objections are is not claimed until the grader control below has been run. p_kill is still logged,
+unvalidated, for the prospective test in P1. Every report is simulated critique, not expert opinion.
+
+## Use it in 2 minutes
+**(a) From a GitHub issue.** Open a new issue with the **Claim** template, fill in the claim, its type, what it
+must pass, the method, evidence, prior work and data sources (one per line), and tick **deep** or **register
+forecast** if you want them. The `check-issue` workflow runs `killswarm check` and posts the report as a comment
+on the issue. It only runs when the repository owner both wrote the issue and opened or labeled it; anyone
+else's issue is ignored without a comment, even if the owner labels it (to check a stranger's claim, copy it into
+a new issue of your own). The budget is fixed (0.50 USD lean, 0.50 USD deep). The report is posted inside a code
+block, with mentions, links, images, HTML and issue references broken, so model text cannot ping or link anyone.
+One-time setup: create the label `kill-swarm` and the repository
+secret `ANTHROPIC_API_KEY`. To run an issue again, edit it, then remove and re-add the `kill-swarm` label.
+
+**(b) From the command line.**
+
+    pip install -e ".[llm]"                  # needs ANTHROPIC_API_KEY
+    killswarm check my-claim.json            # lean: one claude-opus-5-5 call
+    killswarm check my-claim.json --deep     # 8 claude-haiku-5-5 critics + a claude-opus-5-5 judge
+    killswarm check cards/example-toy.json --dry-run   # canned replies, no key, no network
+
+A claim card is a small JSON file; `cards/example-toy.json` shows every field (`claim_id`, `claim_text`,
+`claim_type`, `measurable`, `method`, `evidence`, `prior_work`, `data_sources`).
+
+Cost measured in calibration 1: lean about $0.03 per check, deep about $0.10. The report (`report.md`) lists,
+top to bottom: the header "Simulated critique, not expert opinion."; the objections, most serious first, each
+with its cause and the concrete test that would settle it; then one line "Forecast (unvalidated, not
+registered): p_kill = X — calibration 1 found these forecasts no better than 50/50" (it reads "Registered
+forecast (unvalidated)" only when `--register` actually wrote it to the ledger); then the cost. `report.json` holds
+everything. Use lean by default and `--deep` for claims that are going public.
+
+`check` options: `--budget X` (hard cap in USD, default 0.50 lean, 0.50 deep), `--out DIR`, `--dry-run`,
+`--max-tokens role=N,...`, `--id-map CSV`, and `--register`, which logs the forecast in the ledger as
+prospective with source `check:lean:<model>` or `check:deep:<critic>+<judge>`. The ledger entry commits
+`claim_sha256` and `card_sha256` (sha256 of the whole card as canonical JSON, sorted keys), so the stated test
+cannot be changed after the forecast. Before any paid call `--register` refuses: a claim id that is a case in
+`data/kill_log.csv`; a calibration card (listed in `cards/calib/id_map.csv`, in an `id_map.csv` next to the
+card or in `--id-map`, or sitting in a folder that holds an `id_map.csv`); a ledger that fails `verify`; a
+claim already resolved; a dry run. After the run it refuses a run stopped by the budget, a degraded or
+judge-fallback deep run, and a run with no forecast.
+
+The lean cap was 0.25 until v0.1.1. It reserves the worst case of all 3 attempts the live provider may make,
+and the one repair of a reply cut off at the length limit reserves about 0.37 on its own, so under 0.25 that
+repair was always refused after the first call was paid for. A typical lean check still costs about $0.03 to
+$0.05. Reservations assume 2 characters per token (was 3); the cost charged always comes from the API's
+reported usage.
 
 ## What it does
 Before a result is known, register a forecast: the chance the claim dies and the likely cause.
@@ -12,7 +60,8 @@ timestamp is the git commit that adds the line. Scoring compares forecasts with 
 Times must be ISO 8601 with a UTC offset; a new forecast may not be dated before the previous entry;
 every cause probability must be between 0 and 1. The ledger refuses any write while `verify` fails,
 so a removed tail cannot be hidden by the next ordinary append. A claim id that is a case in
-`data/kill_log.csv` cannot be registered as a prospective forecast (`register` or `panel --register`).
+`data/kill_log.csv`, or a card id listed in `cards/calib/id_map.csv`, cannot be registered as a prospective
+forecast (`register`, `panel --register` or `check --register`).
 
 What `verify` can and cannot detect: it catches edited or reordered entries (hash chain) and removed
 last entries (the `<ledger>.head` file, rewritten on every append, holds the entry count and last
@@ -57,7 +106,9 @@ finite number above 0. The judge cannot add citations no critic gave (a citation
 identifier in it is new), cannot raise `raised_by` above
 the number of valid critics, and cannot turn an all-vague objection into a ranked one.
 The critics are told the raw counts behind the prior, never a smoothed rate: "Of N earlier claims of this
-type, K were killed." or "No earlier claims of this type; of N earlier claims overall, K were killed."
+type, K were killed." when the type has at least 5 earlier cases; otherwise, when there are at least 5 overall,
+"No earlier claims of this type; ..." or "Fewer than 5 earlier claims of this type; of N earlier claims overall,
+K were killed."; and with fewer than 5 earlier cases both for the type and overall, nothing at all (P3).
 The pool leaves out the claim's own row in `data/kill_log.csv` and every case not resolved before it; if
 that row's resolved date is missing or unreadable the pool is empty. `killed` in the kill log must read
 yes/no/true/false (any case). `--dry-run` never touches the ledger and
@@ -65,16 +116,26 @@ cannot be combined with `--register`. `claim_id` may only use letters, digits, d
 arXiv ids and DOIs resolve (network). `--register` appends the forecast to the ledger with
 source `panel:<arm>:<critic>+<judge>`. A GitHub Action (`swarm-run.yml`) runs it by hand.
 
+Output room per role (`max_tokens`) defaults to what calibration 1 needed: critic 1500, judge 2500, single
+2500, grader 600; change it with `--max-tokens critic=2000,judge=3000` (panel, check, calibrate, grader-control).
+Critic calls use Anthropic prompt caching (`cache_control` ephemeral on the system prompt and on the card):
+sampled critics share one prefix, and every critic's repair re-reads its own. Single, judge and grader calls are
+not cached (one-off Opus calls whose prefix is rarely read back would mostly pay the write price). Cost counts
+cache writes at 1.25x and cache reads at 0.1x the input price (`providers.PRICES`); the budget check never
+assumes a cache read, and prices a cached call's whole prompt as a cache write. A prompt prefix shorter than
+the model's minimum cacheable length is not cached by the API, so savings are small for short cards.
+
 A fourth arm, `base` (`--arm base`), makes no model calls: p_kill is the leave-one-out base rate for the
 claim type from cases resolved before the claim's own resolution, causes are the Laplace-smoothed causes
 of earlier killed cases (uniform if none), no objections, cost 0. It works with `--dry-run` and needs no key.
 A tie at the top of the cause probabilities names no single cause and never scores a cause hit.
+Arm `half` makes no calls either: p_kill 0.5 and uniform causes, the coin flip.
 
 Every report starts with: "Simulated critique, not expert opinion."
 
-## Calibration (protocol P2, amendments P2-A1 to P2-A3)
+## Calibration (protocol P2 and its amendments in PROTOCOL.md)
     killswarm calibrate --cards cards/calib --id-map cards/calib/id_map.csv \
-        --arms base,single,samples,panel,panel_sonnet --repeats 3 --budget 1.0 --total-budget 50 \
+        --arms half,base,single,samples,panel,panel_sonnet --repeats 3 --budget 1.0 --total-budget 50 \
         --outcome-notes cards/calib/outcome_notes.csv --out runs/calib [--dry-run] [--no-grade] [--resume]
     killswarm calibrate ... --estimate   # planned calls, worst-case cost, rough minutes (20 s a call); runs nothing
 Runs every card x arm x repeat, saves each under `runs/calib/<card_id>/<arm>-r<k>/`, and never writes to the
@@ -90,7 +151,8 @@ cost forward toward the total cap. `summary.json` is written at the end. Per run
 minutes (`runtime_min`), budget stop, non-budget failure, `n_valid_critics`, `judge_fallback`, `degraded` (fewer
 than 6 of 8 valid critics, or no judge call); per arm Brier, skill vs base on the cases scored by both, cause hit rate, killer in top 5,
 false kills, spread across repeats (only cases with at least 2 scored repeats, `n_cases_for_stability`), cost and
-mean minutes, `n_cases`. Runs stopped by the budget or ending with no forecast for any other reason are reported
+mean minutes, `n_cases`, and `skill_vs_half` (1 minus the arm's Brier over 0.25, the Brier of a constant 0.5 on
+every case). The `protocol` line lists every amendment heading in PROTOCOL.md. Runs stopped by the budget or ending with no forecast for any other reason are reported
 and left out of scores. Judge-fallback and degraded runs are scored but reported. An arm with more than 2 runs
 that were stopped, failed, fell back or were degraded, a run the total budget prevented, or a case with no
 scored run is marked incomplete.
@@ -108,10 +170,22 @@ first, since about 1,000 calls at 20 s each is close to that limit); it has a re
 touches the ledger.
 A resolution may not be dated before the previous ledger entry or before the claim's latest forecast.
 
+### Grader control (run before any claim about objection quality, P3)
+    killswarm grader-control --runs runs/calib --id-map cards/calib/id_map.csv \
+        --outcome-notes cards/calib/outcome_notes.csv [--budget 1.00] [--dry-run] [--out DIR]
+For every killed-case run already graded, the grader sees the run's own claim and top 5 objections again, but
+with a different killed case's cause and outcome note (a fixed derangement that never pairs two cases with the
+same cause when any such pairing exists); for every held-case run, one killed case's cause and note chosen by a fixed hash of the
+run. Any match is a false match. Per arm it reports the false-match rate and a corrected killer-in-top-5 (hit
+rate minus false-match rate, both over the same killed-case runs; reported beside
+`false_match_rate_killed_runs`, and null with a reason in `corrected_note` if the budget stopped the control
+or any killed-case run lacks a graded control), in `<runs>/grader_control/` (json, csv, and every prompt and reply). One hard cap
+(`--budget`, default 1.00 USD) covers all calls; it never touches the ledger.
+
 ## Roadmap
-1. Write and commit protocol P2 (panel calibration) before any live run.
-2. Objections compiled into runnable tests, building on POPPER rather than re-inventing it.
-3. Calibration on the 11 retrospective cases, then live forecasts on Missions 3, 4 and 5.
+1. Grader control on calibration 1, before any claim about objection quality.
+2. Prospective checks (lean by default) with registered forecasts, toward P1's 20 resolved claims.
+3. Objections compiled into runnable tests, building on POPPER rather than re-inventing it.
 
 ## Prior work
 See PRIOR_ART.md. Every report from this tool is simulated critique, not expert opinion.
