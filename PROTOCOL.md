@@ -47,3 +47,11 @@ Each model arm runs 3 times per case (33 runs per arm, 99 in all). Base rates sh
 - With n = 11 nothing here is claimed as significant. The confirmatory test is P1's 20 prospective claims.
 
 **Changes after this point** are appended as amendments, dated, before the data they govern.
+
+
+## Amendment P2-A1 (5 Dec 2026, before any live run)
+
+Adds arm panel_sonnet (critics claude-sonnet-5-5, judge claude-opus-5-5) with the same rules; cards use neutral ids C01–C11 mapped by cards/calib/id_map.csv; non-budget run failures are reported and count toward the >2 incomplete rule; skill is computed on cases scored by both the arm and base.
+
+### Amendment P2-A2 (5 Dec 2026, before any live run)
+An arm is also marked incomplete if any planned case ends with no scored run. With 3 repeats this only happens after 3 failures on one case, so it agrees with the more-than-2 rule; it is stated here because the code enforces it.

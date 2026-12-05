@@ -10,6 +10,19 @@ from datetime import datetime, timezone
 CAUSES = ["statistics", "identifiability", "error_calibration", "prior_art",
           "routine_unpublished", "our_error", "determinism", "other"]
 
+# One plain line per cause, shown to the killer-in-top-5 grader (calibrate.grade_killer_in_top5).
+CAUSE_DESCRIPTIONS = {
+    "statistics": "The evidence does not survive a proper statistical test: too few data, too many tries, or no effect beyond chance.",
+    "identifiability": "The data cannot tell the claimed explanation apart from rival explanations that fit equally well.",
+    "error_calibration": "The uncertainties or error bars were wrong, so the apparent signal came from mis-estimated errors.",
+    "prior_art": "The result was already published or already known to people in the field.",
+    "routine_unpublished": "Professionals already do this as routine practice without publishing it, so it is not a new discovery.",
+    "our_error": "A mistake by the claimants themselves, such as a bug, a wrong input or a misread result.",
+    "determinism": "The result changes with random seeds, starting points, software versions, settings or run order, so it does not hold as stated.",
+    "other": "Any other reason the claim was withdrawn, corrected or shown not to be new.",
+}
+assert set(CAUSE_DESCRIPTIONS) == set(CAUSES)
+
 def _now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -68,6 +81,11 @@ def verify(path):
         return False
 
 def _append(path, entry):
+    # Refuse to write to a ledger that fails verify(): otherwise the head file rewritten below would
+    # make a removed or edited tail look intact again (truncation laundered by the next append).
+    if not verify(path):
+        raise ValueError(f"ledger {path} fails verify() (edited, truncated or missing its .head file); "
+                         "refusing to append. Restore it from git before writing.")
     entries = read(path)
     entry["prev"] = entries[-1]["hash"] if entries else "0" * 64
     entry["hash"] = _hash(entry)

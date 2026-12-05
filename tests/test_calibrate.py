@@ -98,6 +98,8 @@ def test_calibrate_rejects_bad_args_and_unknown_cards():
     s = calibrate.calibrate(cards, ["base"], 1, 1.0, 1.0, os.path.join(d, "o2"), dry_run=True, base_rates_csv=csvp)
     assert s["cards_without_outcome"] == ["zz"]
 
-def test_killer_in_top5_is_a_todo():
-    with pytest.raises(NotImplementedError):
-        calibrate.grade_killer_in_top5([], "prior_art", "")
+def test_killer_in_top5_no_objections_is_a_miss_without_a_call():
+    # was a TODO up to v0.0.4; built in v0.0.5 (see tests/test_v005.py for the grader itself)
+    prov = ReplayProvider([])
+    g = calibrate.grade_killer_in_top5({"objections": []}, "prior_art", prov, budget=1.0)
+    assert g == {"hit": False, "matched_index": None, "reason": "no ranked objections"} and prov.calls == []

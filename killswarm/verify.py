@@ -2,9 +2,13 @@
 import re, urllib.request, urllib.error
 
 DOI_RE = re.compile(r"10\.\d{4,9}/\S+")
-# new style YYMM.NNNN(N) with a real month; old style archive/YYMMNNN (e.g. astro-ph/0601001)
-ARXIV_RE = re.compile(r"(?<![\w.])(?:\d{2}(?:0[1-9]|1[0-2])\.\d{4,5}"
-                      r"|[A-Za-z]+(?:-[A-Za-z]+)*(?:\.[A-Za-z]{2})?/\d{2}(?:0[1-9]|1[0-2])\d{3})(?!\d)")
+# new style, by date: YYMM 0704-1412 has 4 digits after the dot, YYMM 1501 on has 5 (arXiv scheme);
+# old style archive/YYMMNNN (e.g. astro-ph/0601001)
+_MM = r"(?:0[1-9]|1[0-2])"
+_NEW4 = rf"(?:07(?:0[4-9]|1[0-2])|(?:0[89]|1[0-3]){_MM}|14{_MM})\.\d{{4}}"
+_NEW5 = rf"(?:1[5-9]|[2-9]\d){_MM}\.\d{{5}}"
+ARXIV_RE = re.compile(rf"(?<![\w.])(?:{_NEW4}|{_NEW5}"
+                      rf"|[A-Za-z]+(?:-[A-Za-z]+)*(?:\.[A-Za-z]{{2}})?/\d{{2}}{_MM}\d{{3}})(?!\d)")
 
 def extract_ids(citations):
     """Return a de-duplicated list like 'arxiv:2502.09858' and 'doi:10.1000/xyz'."""

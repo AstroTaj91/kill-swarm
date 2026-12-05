@@ -25,22 +25,35 @@ class ProviderError(Exception):
         self.failed_attempts = failed_attempts
 
 class Provider:
-    """Protocol: complete(model, system, user, max_tokens) -> {"text", "input_tokens", "output_tokens"}."""
+    """Protocol: complete(model, system, user, max_tokens) -> {"text", "input_tokens", "output_tokens"}.
+    max_attempts: the most attempts (each possibly billed) one complete() call can make."""
+    max_attempts = 1
+
     def complete(self, model, system, user, max_tokens):
         raise NotImplementedError
 
 class AnthropicProvider(Provider):
+    """Real calls. Our own loop below is the only retry loop (the SDK client is built with
+    max_retries=0), and `max_attempts` is the single source of truth for how many attempts one
+    call may make: the budget reserves worst case x max_attempts before every call."""
     def __init__(self, retries=3, backoff=1.0):
-        import anthropic  # lazy: the package imports without it
+        try:
+            import anthropic  # lazy: the package imports without it
+        except ImportError:
+            raise RuntimeError("the anthropic package is not installed; run: pip install -e \".[llm]\"") from None
         key = os.environ.get("ANTHROPIC_API_KEY")
         if not key:
             raise RuntimeError("ANTHROPIC_API_KEY is not set")
-        self.client = anthropic.Anthropic(api_key=key)
-        self.retries, self.backoff = retries, backoff
+        self.client = anthropic.Anthropic(api_key=key, max_retries=0)
+        self.retries, self.backoff = retries, backoff  # retries = total attempts per call
+
+    @property
+    def max_attempts(self):
+        return self.retries
 
     def complete(self, model, system, user, max_tokens):
         failed = 0
-        for attempt in range(self.retries):
+        for attempt in range(self.max_attempts):
             try:
                 r = self.client.messages.create(model=model, max_tokens=max_tokens, system=system,
                                                 messages=[{"role": "user", "content": user}])
@@ -49,7 +62,7 @@ class AnthropicProvider(Provider):
                         "output_tokens": r.usage.output_tokens, "failed_attempts": failed}
             except Exception as e:
                 failed += 1  # a timed-out request may still have been billed
-                if attempt == self.retries - 1:
+                if attempt == self.max_attempts - 1:
                     raise ProviderError(f"{type(e).__name__}: {e}", failed) from e
                 time.sleep(self.backoff * 2 ** attempt)
 
@@ -86,6 +99,9 @@ def dry_run_provider():
                    "cause": "identifiability", "severity": 2, "test": "", "citations": []}]}
     judge = {"p_kill": 0.8, "cause_probs": critic["cause_probs"],
              "objections": [dict(critic["objections"][0], raised_by=3)]}
+    grade = {"hit": False, "matched_index": None, "reason": "[dry-run canned] not a real grade."}
     def respond(model, system, user):
+        if "ROLE: GRADER" in system:
+            return json.dumps(grade)
         return json.dumps(judge if "ROLE: JUDGE" in system else critic)
     return ReplayProvider(respond)

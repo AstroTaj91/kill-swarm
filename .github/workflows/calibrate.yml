@@ -1,0 +1,62 @@
+name: calibrate
+# Protocol P2 calibration (with amendment P2-A1). Run by hand. Never writes to the ledger or the repo.
+on:
+  workflow_dispatch:
+    inputs:
+      cards_dir: {description: "Folder of claim cards", required: true, default: "cards/calib"}
+      id_map: {description: "CSV card_id,case_id (neutral card ids to kill-log case ids); empty for none", required: false, default: "cards/calib/id_map.csv"}
+      arms: {description: "Comma list of arms", required: true, default: "base,single,samples,panel,panel_sonnet"}
+      repeats: {description: "Runs per card and arm", required: true, default: "3"}
+      budget: {description: "Hard cost cap per run, USD", required: true, default: "1.0"}
+      total_budget: {description: "Hard cost cap for all runs together, USD", required: true, default: "50"}
+permissions:
+  contents: read   # read-only token: this workflow cannot push, so it cannot touch the ledger
+concurrency:
+  group: calibrate   # one calibration at a time
+  cancel-in-progress: false
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    env:
+      CARDS_DIR: ${{ inputs.cards_dir }}
+      ID_MAP: ${{ inputs.id_map }}
+      ARMS: ${{ inputs.arms }}
+      REPEATS: ${{ inputs.repeats }}
+      BUDGET: ${{ inputs.budget }}
+      TOTAL_BUDGET: ${{ inputs.total_budget }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . "anthropic>=0.40,<1"
+      - name: Check inputs
+        run: |
+          for pair in "budget=$BUDGET" "total_budget=$TOTAL_BUDGET"; do
+            name="${pair%%=*}"; val="${pair#*=}"
+            case "$val" in
+              ''|*[!0-9.]*|.*|*.|*.*.*) echo "$name must be a plain positive number"; exit 1;;
+            esac
+            python3 -c "import sys; v=float(sys.argv[1]); sys.exit(0 if 0 < v < float('inf') else 1)" "$val" \
+              || { echo "$name must be greater than 0"; exit 1; }
+          done
+          case "$REPEATS" in
+            ''|*[!0-9]*) echo "repeats must be a whole number"; exit 1;;
+          esac
+          [ "$REPEATS" -ge 1 ] || { echo "repeats must be at least 1"; exit 1; }
+          case "$ARMS" in
+            ''|*[!a-z_,]*) echo "arms must be a comma list of arm names"; exit 1;;
+          esac
+      - name: Run calibration
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          map=()
+          if [ -n "$ID_MAP" ]; then map=(--id-map "$ID_MAP"); fi
+          killswarm calibrate --cards "$CARDS_DIR" "${map[@]}" --arms "$ARMS" --repeats "$REPEATS" \
+            --budget "$BUDGET" --total-budget "$TOTAL_BUDGET" --out runs/calib
+      - name: Check the ledger is untouched
+        if: always()
+        run: test -z "$(git status --porcelain -- ledger/)" || { echo "ledger/ changed during calibration"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: calibrate, path: runs/calib, if-no-files-found: warn}

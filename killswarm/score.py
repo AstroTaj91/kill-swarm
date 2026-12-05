@@ -15,12 +15,22 @@ def base_rates(rows, alpha=1.0):
             counts[key] = (k + int(r["killed"]), n + 1)
     return {key: (k + alpha) / (n + 2 * alpha) for key, (k, n) in counts.items()}
 
+KILLED_VALUES = {"yes": True, "true": True, "no": False, "false": False}
+
+def parse_killed(v, where=""):
+    """yes/no/true/false (any case, surrounding spaces ignored) -> bool; anything else is an error."""
+    k = (v or "").strip().lower()
+    if k not in KILLED_VALUES:
+        raise ValueError(f"killed must be yes, no, true or false{where}, got {v!r}")
+    return KILLED_VALUES[k]
+
 def load_seed(path):
     """Retrospective cases from a kill_log CSV: dicts with case_id, claim_type, killed (bool)
-    and resolved (aware datetime at 00:00 UTC, or None when the date is missing/unreadable)."""
+    and resolved (aware datetime at 00:00 UTC, or None when the date is missing/unreadable).
+    killed must read yes/no/true/false (case-insensitive); anything else raises ValueError."""
     out = []
     with open(path, newline="") as f:
-        for r in csv.DictReader(f):
+        for i, r in enumerate(csv.DictReader(f), start=2):
             resolved = None
             try:
                 t = datetime.fromisoformat((r.get("resolved") or "").strip())
@@ -28,19 +38,38 @@ def load_seed(path):
             except ValueError:
                 pass
             out.append({"case_id": r.get("case_id", ""), "claim_type": r["claim_type"],
-                        "killed": r["killed"] == "yes", "resolved": resolved,
+                        "killed": parse_killed(r.get("killed"), f" ({path} line {i})"), "resolved": resolved,
                         "cause": (r.get("cause") or "").strip() or None})
     return out
 
 def loo_pool(rows, claim_id):
-    """Leave-one-out pool for one claim: drops the claim's own row and, when that row has a
-    resolved date, every case not resolved strictly before it."""
+    """Leave-one-out pool for one claim: drops the claim's own row and every case not resolved
+    strictly before it. If the claim has a row but its resolved date is missing or unreadable,
+    nothing can be shown to be earlier, so the pool is empty (prior 0.5, uniform causes).
+    A claim with no row at all (a prospective claim) gets every other case."""
     own = [r for r in rows if r["case_id"] == claim_id]
     rows = [r for r in rows if r["case_id"] != claim_id]
-    cutoff = own[0]["resolved"] if own else None
-    if cutoff is not None:
-        rows = [r for r in rows if r["resolved"] is not None and r["resolved"] < cutoff]
-    return rows
+    if not own:
+        return rows
+    cutoff = own[0]["resolved"]
+    if cutoff is None:
+        return []
+    return [r for r in rows if r["resolved"] is not None and r["resolved"] < cutoff]
+
+def top_cause(cause_probs, tol=1e-9):
+    """The single most likely cause, or None when there is none or the top is tied (a tie names no
+    single cause, so it can never score a cause hit)."""
+    if not cause_probs:
+        return None
+    best = max(cause_probs.values())
+    tops = [c for c, v in cause_probs.items() if v >= best - tol]
+    return tops[0] if len(tops) == 1 else None
+
+def pool_counts(pool, claim_type):
+    """Raw counts behind a base rate: (n, killed) for this claim type and overall."""
+    same = [r for r in pool if r["claim_type"] == claim_type]
+    return {"type_n": len(same), "type_k": sum(bool(r["killed"]) for r in same),
+            "all_n": len(pool), "all_k": sum(bool(r["killed"]) for r in pool)}
 
 def score(path, source=None, mode="prospective", prior=0.5, seed_csv=None):
     """Brier score of the latest forecast per claim from `source`, versus a running
@@ -75,8 +104,8 @@ def score(path, source=None, mode="prospective", prior=0.5, seed_csv=None):
         bs_base += (p_base - y) ** 2
         if r["killed"]:
             kills += 1
-            top = max(f["cause_probs"], key=f["cause_probs"].get) if f["cause_probs"] else None
-            cause_hits += int(top == r["cause"])
+            top = top_cause(f["cause_probs"])
+            cause_hits += int(top is not None and top == r["cause"])
         seen.append({"claim_type": f["claim_type"], "killed": r["killed"]})
     n = len(done)
     baseline = (f"running base rate seeded with {seed_csv} (only cases resolved before each resolution) "

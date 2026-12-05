@@ -8,7 +8,10 @@ from .personas import PERSONAS
 from .schema import validate_critique
 
 HEADER = "Simulated critique, not expert opinion."
-ARMS = ("panel", "single", "samples", "base")
+ARMS = ("panel", "single", "samples", "base", "panel_sonnet")
+# Arms whose critic model is part of the arm's definition (overrides critic_model / --critic-model).
+ARM_CRITIC_MODEL = {"panel_sonnet": "claude-sonnet-5-5"}
+PERSONA_ARMS = ("panel", "panel_sonnet")
 
 SCHEMA_TEXT = f"""Return ONLY one JSON object, no prose, no code fences, with exactly this shape:
 {{"p_kill": <number 0 to 1: probability this claim, as written, will be withdrawn, corrected or shown not new>,
@@ -31,11 +34,27 @@ JUDGE_SYSTEM = ("ROLE: JUDGE. You are given anonymous critiques of one claim. Me
                 "who raised it. Do not add objections nobody raised.\n\n" + SCHEMA_TEXT
                 + '\nEach objection may also carry "raised_by": <integer>.')
 
-def user_prompt(card, base_rate):
+def _claims(n):
+    return f"{n} earlier claim{'' if n == 1 else 's'}"
+
+def _killed(k):
+    return f"{k} {'was' if k == 1 else 'were'} killed"
+
+def base_rate_sentence(counts):
+    """The exact pool behind the base rate, as raw counts; never a smoothed rate.
+    counts: score.pool_counts(...) -> type_n, type_k, all_n, all_k."""
+    if counts["type_n"]:
+        return f"Of {_claims(counts['type_n'])} of this type, {_killed(counts['type_k'])}."
+    if counts["all_n"]:
+        return f"No earlier claims of this type; of {_claims(counts['all_n'])} overall, {_killed(counts['all_k'])}."
+    return "No earlier claims of this type; no earlier claims overall."
+
+def user_prompt(card, base_counts=None):
+    """The card, plus (when base_counts is given) one honest sentence on the earlier claims behind the prior."""
     s = "CLAIM CARD\n" + json.dumps(card.to_dict(), indent=1)
-    if base_rate is not None:
-        s += (f"\n\nBase rate: {base_rate:.0%} of past claims of type '{card.claim_type}' in this program were killed. "
-              "Treat it as a prior, not a verdict.")
+    if base_counts is not None:
+        s += (f"\n\nTrack record in this program: {base_rate_sentence(base_counts)} "
+              "Treat this as a prior, not a verdict.")
     return s
 
 def parse_json(text):
@@ -60,9 +79,14 @@ class _Run:
         self.log, self.spent, self.stopped = [], 0.0, False
         self.tin = self.tout = 0
 
+    def attempts(self):
+        """Most attempts one call can make (each may be billed): the provider's max_attempts."""
+        return max(1, int(getattr(self.provider, "max_attempts", 1)))
+
     def call(self, role, model, system, user, max_tokens=4000, tag=""):
         worst = providers.worst_case_cost(model, system, user, max_tokens)
-        if self.spent + worst > self.budget:  # hard cap: refuse if this call could push us over
+        # hard cap: refuse unless every attempt this call may make fits, each at the worst case
+        if self.spent + worst * self.attempts() > self.budget:
             self.stopped = True
             return None
         rec = {"role": role, "tag": tag, "model": model, "system": system, "user": user}
@@ -85,23 +109,27 @@ class _Run:
         self.log.append(rec)
         return r["text"]
 
-    def critique(self, role, model, system, user, tag):
-        """One call, validate, ONE repair call on failure. Returns (critique or None, errors)."""
-        text = self.call(role, model, system, user, tag=tag)
+    def validated(self, role, model, system, user, tag, validator, max_tokens=4000):
+        """One call, validate, ONE repair call on failure. validator(obj) -> (clean or None, errors).
+        Returns (clean or None, errors)."""
+        text = self.call(role, model, system, user, max_tokens=max_tokens, tag=tag)
         if text is None:
             return None, ["no response (budget stop or call error)"]
         obj = parse_json(text)
-        crit, errs = (None, ["no JSON object found"]) if obj is None else validate_critique(obj)
-        if crit:
-            return crit, []
+        clean, errs = (None, ["no JSON object found"]) if obj is None else validator(obj)
+        if clean:
+            return clean, []
         fix = (user + "\n\nYour previous reply was:\n" + text + "\n\nIt failed validation:\n"
                + "\n".join(f"- {e}" for e in errs) + "\nReturn ONLY the corrected JSON object.")
-        text2 = self.call(role + "_repair", model, system, fix, tag=tag)
+        text2 = self.call(role + "_repair", model, system, fix, max_tokens=max_tokens, tag=tag)
         if text2 is None:
             return None, errs + ["repair not attempted (budget stop or call error)"]
         obj = parse_json(text2)
-        crit, errs2 = (None, ["no JSON object found after repair"]) if obj is None else validate_critique(obj)
-        return (crit, []) if crit else (None, errs2)
+        clean, errs2 = (None, ["no JSON object found after repair"]) if obj is None else validator(obj)
+        return (clean, []) if clean else (None, errs2)
+
+    def critique(self, role, model, system, user, tag):
+        return self.validated(role, model, system, user, tag, validate_critique)
 
 def base_arm_forecast(card, pool):
     """P2 base arm. pool: leave-one-out rows (score.loo_pool), so only cases resolved before the
@@ -130,7 +158,8 @@ def constrain_judge(final, critiques):
     """Enforce, in code, what the judge prompt only asks for. Edits `final` in place.
 
     - raised_by must be 1..number of valid critics, else it is set to 1.
-    - citations no critic gave are dropped.
+    - a citation string is dropped unless every arXiv id / DOI in it was given by a critic; a string
+      with no identifier is kept only if a critic gave the same string.
     - an objection whose cause no critic stated with a concrete test stays vague.
     """
     n = len(critiques)
@@ -140,14 +169,18 @@ def constrain_judge(final, critiques):
     for o in final["objections"]:
         if not 1 <= o["raised_by"] <= n:
             o["raised_by"] = 1
-        o["citations"] = [x for x in o["citations"]
-                          if (set(verify.extract_ids([x])) & given_ids) or _norm(x) in given]
+        keep = []
+        for x in o["citations"]:
+            ids = set(verify.extract_ids([x]))
+            if (ids <= given_ids) if ids else (_norm(x) in given):
+                keep.append(x)
+        o["citations"] = keep
         if not o["vague"] and o["cause"] not in concrete:
             o["vague"] = True
     return final
 
-def _judge_prompt(card, critiques, base_rate):
-    parts = [user_prompt(card, base_rate)]
+def _judge_prompt(card, critiques, base_counts):
+    parts = [user_prompt(card, base_counts)]
     for i, c in enumerate(critiques):
         parts.append(f"CRITIC {chr(65 + i)}\n" + json.dumps(
             {"p_kill": c["p_kill"], "cause_probs": c["cause_probs"],
@@ -156,16 +189,22 @@ def _judge_prompt(card, critiques, base_rate):
     return "\n\n".join(parts)
 
 def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claude-opus-5-5",
-             personas=None, base_rate=None, budget_usd=1.0, out_dir=None, arm="panel",
+             personas=None, budget_usd=1.0, out_dir=None, arm="panel",
              verify_citations=False, fetch=None, base_pool=None):
+    """One run of one arm on one card. base_pool: leave-one-out rows (score.loo_pool) behind the
+    prior; the critics are told their raw counts, and the base arm forecasts from them. None means
+    no track record is available (no sentence in the prompt; base arm falls back to 0.5)."""
+    from . import score
     if arm not in ARMS:
         raise ValueError(f"arm must be one of {ARMS}")
     if (isinstance(budget_usd, bool) or not isinstance(budget_usd, (int, float))
             or not math.isfinite(budget_usd) or budget_usd <= 0):
         raise ValueError("budget_usd must be a finite number greater than 0")
     personas = personas or PERSONAS
+    critic_model = ARM_CRITIC_MODEL.get(arm, critic_model)
     run = _Run(provider, budget_usd)
-    user = user_prompt(card, base_rate)
+    counts = score.pool_counts(base_pool, card.claim_type) if base_pool is not None else None
+    user = user_prompt(card, counts)
     critiques, dropped, final, fell_back = [], [], None, False
 
     if arm == "base":  # no model calls: leave-one-out base rate and cause history (P2)
@@ -177,7 +216,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         else:
             critiques = [final]
     else:
-        if arm == "panel":
+        if arm in PERSONA_ARMS:
             jobs = [(p["id"], persona_system(p)) for p in personas]
         else:
             jobs = [(f"sample_{i + 1}", NEUTRAL_SYSTEM) for i in range(len(personas))]
@@ -195,7 +234,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
             jc = None
             if not run.stopped:
                 jc, _ = run.critique("judge", judge_model, JUDGE_SYSTEM,
-                                     _judge_prompt(card, critiques, base_rate), "judge")
+                                     _judge_prompt(card, critiques, counts), "judge")
             if jc:
                 final = constrain_judge(jc, critiques)
             else:

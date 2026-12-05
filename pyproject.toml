@@ -1,6 +1,6 @@
 [project]
 name = "killswarm"
-version = "0.0.4"
+version = "0.0.5"
 description = "Timestamped kill forecasts for research claims, scored against base rates"
 license = {text = "MIT"}
 requires-python = ">=3.10"
@@ -8,7 +8,7 @@ authors = [{name = "Taj Sarin", email = "consult@tempusinnovation.com"}]
 [project.optional-dependencies]
 llm = ["anthropic>=0.40,<1"]
 [project.scripts]
-killswarm = "killswarm.cli:main"
+killswarm = "killswarm.cli:entry"
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"

@@ -207,3 +207,51 @@ def test_resolve_without_forecast_and_format_still_checked():
     ledger.resolve(p, "z", False, when="2026-01-01T00:00:00+00:00")  # no forecast: only order vs previous entry
     with pytest.raises(ValueError):
         ledger.resolve(p, "y", False, when="2026-01-01T00:00:00")  # no offset
+
+# G. v0.0.5 extras: clean errors (one line, no traceback) for bad calibrate inputs and a missing package
+def _calib_dir(cards):
+    d = tmp(); cdir = os.path.join(d, "cards"); os.makedirs(cdir)
+    for fname, cid in cards:
+        json.dump({"claim_id": cid, "claim_text": "t", "claim_type": "detection_method"},
+                  open(os.path.join(cdir, fname), "w"))
+    return d, cdir
+
+KILL_LOG = os.path.join(HERE, "..", "data", "kill_log.csv")
+
+def test_calibrate_duplicate_card_ids_clean_error():
+    from killswarm import calibrate
+    d, cdir = _calib_dir([("a.json", "m10-xray"), ("b.json", "m10-xray")])
+    with pytest.raises(ValueError, match="duplicate claim_id m10-xray in a.json and b.json"):
+        calibrate.calibrate(cdir, ["base"], 1, 1.0, 1.0, os.path.join(d, "o"), dry_run=True, base_rates_csv=KILL_LOG)
+    with pytest.raises(SystemExit) as e:
+        main(["calibrate", "--cards", cdir, "--arms", "base", "--dry-run", "--out", os.path.join(d, "o"),
+              "--base-rates", KILL_LOG])
+    assert "duplicate claim_id" in str(e.value) and "\n" not in str(e.value)
+
+def test_calibrate_missing_cards_folder_clean_error():
+    with pytest.raises(SystemExit) as e:
+        main(["calibrate", "--cards", os.path.join(tmp(), "nope"), "--dry-run", "--out", os.path.join(tmp(), "o"),
+              "--base-rates", KILL_LOG])
+    assert str(e.value).startswith("calibrate: cards folder not found") and "\n" not in str(e.value)
+
+def test_missing_anthropic_package_clean_error(monkeypatch):
+    import sys
+    monkeypatch.setitem(sys.modules, "anthropic", None)  # import anthropic now raises ImportError
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-not-a-key")
+    with pytest.raises(SystemExit) as e:
+        main(["panel", CARD, "--out", os.path.join(tmp(), "r")])
+    assert "anthropic package is not installed" in str(e.value) and "\n" not in str(e.value)
+    d, cdir = _calib_dir([("a.json", "m10-xray")])
+    with pytest.raises(SystemExit) as e:  # live calibration fails before any run, nothing written
+        main(["calibrate", "--cards", cdir, "--arms", "base,single", "--out", os.path.join(d, "o"),
+              "--base-rates", KILL_LOG])
+    assert "anthropic package is not installed" in str(e.value) and "\n" not in str(e.value)
+    assert not os.path.exists(os.path.join(d, "o"))
+
+def test_missing_api_key_clean_error(monkeypatch):
+    import sys, types
+    monkeypatch.setitem(sys.modules, "anthropic", types.SimpleNamespace(Anthropic=lambda **kw: None))
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(SystemExit) as e:
+        main(["panel", CARD, "--out", os.path.join(tmp(), "r")])
+    assert "ANTHROPIC_API_KEY is not set" in str(e.value)

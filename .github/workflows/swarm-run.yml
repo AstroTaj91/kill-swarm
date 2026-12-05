@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       card: {description: "Path to claim card JSON", required: true, default: "cards/example-toy.json"}
-      arm: {description: "panel, single or samples", required: true, default: "panel", type: choice, options: [panel, single, samples]}
+      arm: {description: "panel, single, samples or panel_sonnet", required: true, default: "panel", type: choice, options: [panel, single, samples, panel_sonnet]}
       budget: {description: "Hard cost cap in USD", required: true, default: "1.0"}
       register: {description: "Append forecast to the ledger and push", required: true, default: false, type: boolean}
 permissions:
