@@ -12,13 +12,24 @@ ARMS = ("panel", "single", "samples", "base", "panel_sonnet")
 # Arms whose critic model is part of the arm's definition (overrides critic_model / --critic-model).
 ARM_CRITIC_MODEL = {"panel_sonnet": "claude-sonnet-5-5"}
 PERSONA_ARMS = ("panel", "panel_sonnet")
+# Amendment P2-A3: a multi-critic run with fewer valid critics than this share of the planned critics
+# (6 of 8), or with no judge call, is "degraded": still scored, but reported and counted toward the
+# incomplete rule.
+MIN_VALID_CRITIC_SHARE = 6 / 8
+# A reply cut off at max_tokens is repaired once with twice the max_tokens, up to this ceiling.
+MAX_REPAIR_TOKENS = 16000
+
+def _cause_lines():
+    """The same one-line definitions the killer-in-top-5 grader is given (ledger.CAUSE_DESCRIPTIONS)."""
+    return "\n".join(f"- {c}: {ledger.CAUSE_DESCRIPTIONS[c]}" for c in ledger.CAUSES)
 
 SCHEMA_TEXT = f"""Return ONLY one JSON object, no prose, no code fences, with exactly this shape:
 {{"p_kill": <number 0 to 1: probability this claim, as written, will be withdrawn, corrected or shown not new>,
  "cause_probs": {{<one key per cause, values sum to 1>}},
  "objections": [{{"text": "<the objection>", "cause": "<one cause>", "severity": <integer 1 to 5>,
                  "test": "<concrete test that would settle it>", "citations": ["<arXiv id, DOI or full reference>"]}}]}}
-The fixed cause list is: {", ".join(ledger.CAUSES)}.
+The fixed cause list is: {", ".join(ledger.CAUSES)}. What each cause means:
+{_cause_lines()}
 Every objection must include a concrete test that would settle it (what to run, on what data, what result would count). Do not invent citations; leave citations empty if unsure."""
 
 def persona_system(p):
@@ -77,6 +88,7 @@ class _Run:
     def __init__(self, provider, budget):
         self.provider, self.budget = provider, budget
         self.log, self.spent, self.stopped = [], 0.0, False
+        self.last_truncated = False  # the last call's reply was cut off at max_tokens
         self.tin = self.tout = 0
 
     def attempts(self):
@@ -90,6 +102,7 @@ class _Run:
             self.stopped = True
             return None
         rec = {"role": role, "tag": tag, "model": model, "system": system, "user": user}
+        self.last_truncated = False
         try:
             r = self.provider.complete(model, system, user, max_tokens)
         except Exception as e:
@@ -98,6 +111,8 @@ class _Run:
             self.spent += worst * getattr(e, "failed_attempts", 1)
             self.stopped = self.stopped or self.spent > self.budget
             self.log.append(rec)
+            if isinstance(e, providers.FatalProviderError):
+                raise  # wrong key or model id: every later call fails too, so the caller must stop
             return None
         c = providers.cost(model, r["input_tokens"], r["output_tokens"])
         c += worst * r.get("failed_attempts", 0)
@@ -106,6 +121,8 @@ class _Run:
         self.stopped = self.stopped or self.spent > self.budget
         self.tin += r["input_tokens"]; self.tout += r["output_tokens"]
         rec.update(text=r["text"], input_tokens=r["input_tokens"], output_tokens=r["output_tokens"], cost_usd=c)
+        if r.get("truncated") or r.get("stop_reason") == "max_tokens":
+            rec["truncated"] = self.last_truncated = True
         self.log.append(rec)
         return r["text"]
 
@@ -115,10 +132,14 @@ class _Run:
         text = self.call(role, model, system, user, max_tokens=max_tokens, tag=tag)
         if text is None:
             return None, ["no response (budget stop or call error)"]
+        truncated = self.last_truncated
         obj = parse_json(text)
         clean, errs = (None, ["no JSON object found"]) if obj is None else validator(obj)
         if clean:
             return clean, []
+        if truncated:  # cut off at max_tokens: the repair gets twice the room, once (the cap check still applies)
+            errs = ["the reply was cut off at the length limit; give a complete, shorter JSON object"] + errs
+            max_tokens = max(max_tokens, min(2 * max_tokens, MAX_REPAIR_TOKENS))
         fix = (user + "\n\nYour previous reply was:\n" + text + "\n\nIt failed validation:\n"
                + "\n".join(f"- {e}" for e in errs) + "\nReturn ONLY the corrected JSON object.")
         text2 = self.call(role + "_repair", model, system, fix, max_tokens=max_tokens, tag=tag)
@@ -206,6 +227,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
     counts = score.pool_counts(base_pool, card.claim_type) if base_pool is not None else None
     user = user_prompt(card, counts)
     critiques, dropped, final, fell_back = [], [], None, False
+    judge_status, planned = "not_applicable", 0  # judge_status: not_applicable, ok, fallback, skipped
 
     if arm == "base":  # no model calls: leave-one-out base rate and cause history (P2)
         final = base_arm_forecast(card, base_pool or [])
@@ -220,6 +242,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
             jobs = [(p["id"], persona_system(p)) for p in personas]
         else:
             jobs = [(f"sample_{i + 1}", NEUTRAL_SYSTEM) for i in range(len(personas))]
+        planned, judge_status = len(jobs), "skipped"
         for tag, system in jobs:  # sequential; each job is independent, so this could run in parallel
             c, errs = run.critique("critic", critic_model, system, user, tag)
             if c:
@@ -235,11 +258,25 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
             if not run.stopped:
                 jc, _ = run.critique("judge", judge_model, JUDGE_SYSTEM,
                                      _judge_prompt(card, critiques, counts), "judge")
+            judge_called = any(r["role"].startswith("judge") for r in run.log)
             if jc:
-                final = constrain_judge(jc, critiques)
+                final, judge_status = constrain_judge(jc, critiques), "ok"
             else:
-                final, fell_back = mechanical_merge(critiques), True
+                final = mechanical_merge(critiques)
+                # fallback: the judge was called and gave nothing usable; skipped: it was never called
+                fell_back = judge_called
+                judge_status = "fallback" if judge_called else "skipped"
 
+    # P2-A3: a multi-critic run is degraded when fewer than 6 of 8 critics (same share for other
+    # panel sizes) gave valid output, or when the judge never ran
+    degraded_why = []
+    if planned:
+        need = math.ceil(planned * MIN_VALID_CRITIC_SHARE)
+        if len(critiques) < need:
+            degraded_why.append(f"{len(critiques)} of {planned} critics valid (fewer than {need})")
+        if judge_status == "skipped":
+            degraded_why.append("judge not called")
+    degraded = bool(degraded_why)
     objs = sorted(final["objections"], key=lambda o: (-o["severity"], -o["raised_by"])) if final else []
     ranked = [o for o in objs if not o["vague"]]
     vague = [o for o in objs if o["vague"]]
@@ -256,7 +293,8 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         "cause_probs": final["cause_probs"] if final else None,
         "objections": ranked, "vague": vague,
         "critics_valid": len(critiques), "critics_dropped": dropped,
-        "judge_fallback": fell_back,
+        "critics_planned": planned, "judge_status": judge_status, "judge_fallback": fell_back,
+        "degraded": degraded, "degraded_reason": "; ".join(degraded_why) or None,
         "calls": len([r for r in run.log if "error" not in r]),
         "input_tokens": run.tin, "output_tokens": run.tout, "cost_usd": run.spent,
         "budget_usd": budget_usd, "budget_stopped": run.stopped,
@@ -295,6 +333,11 @@ def to_markdown(r):
         L.append("- BUDGET STOPPED: a call was refused by the cost cap; the run is incomplete and must not be registered as a full forecast.")
     if r["judge_fallback"]:
         L.append("- Judge output unusable; used a mechanical merge (median p_kill, mean causes).")
+    elif r.get("judge_status") == "skipped" and r["p_kill"] is not None:
+        L.append("- Judge not called" + (" (one valid critic: its forecast is used as is)." if r["critics_valid"] == 1
+                                          else "; used a mechanical merge (median p_kill, mean causes)."))
+    if r.get("degraded"):
+        L.append(f"- DEGRADED RUN: {r['degraded_reason']}.")
     L += ["", "## Objections, ranked"]
     for i, o in enumerate(r["objections"], 1):
         L += [f"{i}. [{o['cause']}, severity {o['severity']}, raised by {o['raised_by']}] {o['text']}",

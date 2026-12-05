@@ -1,0 +1,8 @@
+case_id,note
+m10-xray,The pre-registered test found X-ray features added no detection power (AUC change -0.012 with an interval spanning zero).
+m5-stein2051b,The signal was explained by the slow orbital motion of the wide binary pair Stein 2051 A and B: an acceleration fit explained 97% of it and the partner star showed the opposite signal.
+m5-three-survivors,The DR4 per-transit error bars were 2 to 5 times too small; with each star's real scatter the three signals fell below noise-only levels.
+sarin-window-discovery,An expert pointed out that lunar-flyby Mars departure studies are routine unpublished work at JPL and other agencies.
+tool-bugs-new,Both bugs were already known: a fix proposed in python-jplephem pull request 69 and GMAT ticket GMT-8345 from April 2025.
+gmat-0p8km,The 0.8 km difference came mostly from a Moon-radius mismatch between GMAT and the engine; the real agreement was under 0.1 km.
+sarin-2035-single-optimum,The full model has two neighbouring optima (108.3 and 109.1 m/s) and which one is found depends on the machine.

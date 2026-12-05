@@ -1,5 +1,3 @@
-import pytest
-pytestmark = pytest.mark.xfail(strict=True, reason="Round-3 audit (Fable): proven open defects, fixed next")
 """Round-3 audit: each test proves one remaining defect and FAILS on v0.0.5 as audited.
 No network, no API key: ReplayProvider and injected fakes only."""
 import csv, json, os, sys, tempfile, types, pytest

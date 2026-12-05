@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 CAUSES = ["statistics", "identifiability", "error_calibration", "prior_art",
           "routine_unpublished", "our_error", "determinism", "other"]
 
-# One plain line per cause, shown to the killer-in-top-5 grader (calibrate.grade_killer_in_top5).
+# One plain line per cause, shown with the same wording to critics, the judge (panel.SCHEMA_TEXT) and the
+# killer-in-top-5 grader (calibrate.grade_killer_in_top5).
 CAUSE_DESCRIPTIONS = {
     "statistics": "The evidence does not survive a proper statistical test: too few data, too many tries, or no effect beyond chance.",
     "identifiability": "The data cannot tell the claimed explanation apart from rival explanations that fit equally well.",

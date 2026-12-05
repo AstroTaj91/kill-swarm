@@ -1,10 +1,11 @@
 name: calibrate
-# Protocol P2 calibration (with amendment P2-A1). Run by hand. Never writes to the ledger or the repo.
+# Protocol P2 calibration (with amendments P2-A1 to P2-A3). Run by hand. Never writes to the ledger or the repo.
 on:
   workflow_dispatch:
     inputs:
       cards_dir: {description: "Folder of claim cards", required: true, default: "cards/calib"}
       id_map: {description: "CSV card_id,case_id (neutral card ids to kill-log case ids); empty for none", required: false, default: "cards/calib/id_map.csv"}
+      outcome_notes: {description: "CSV case_id,note shown to the grader only (P2-A3); empty for none", required: false, default: "cards/calib/outcome_notes.csv"}
       arms: {description: "Comma list of arms", required: true, default: "base,single,samples,panel,panel_sonnet"}
       repeats: {description: "Runs per card and arm", required: true, default: "3"}
       budget: {description: "Hard cost cap per run, USD", required: true, default: "1.0"}
@@ -17,9 +18,11 @@ concurrency:
 jobs:
   calibrate:
     runs-on: ubuntu-latest
+    timeout-minutes: 340   # under the 6-hour Actions limit; finished rows are saved as they go (see --resume)
     env:
       CARDS_DIR: ${{ inputs.cards_dir }}
       ID_MAP: ${{ inputs.id_map }}
+      OUTCOME_NOTES: ${{ inputs.outcome_notes }}
       ARMS: ${{ inputs.arms }}
       REPEATS: ${{ inputs.repeats }}
       BUDGET: ${{ inputs.budget }}
@@ -46,14 +49,30 @@ jobs:
           case "$ARMS" in
             ''|*[!a-z_,]*) echo "arms must be a comma list of arm names"; exit 1;;
           esac
+      - name: Estimate (no calls, no key)
+        run: |
+          opts=()
+          if [ -n "$ID_MAP" ]; then opts+=(--id-map "$ID_MAP"); fi
+          if [ -n "$OUTCOME_NOTES" ]; then opts+=(--outcome-notes "$OUTCOME_NOTES"); fi
+          killswarm calibrate --cards "$CARDS_DIR" "${opts[@]}" --arms "$ARMS" --repeats "$REPEATS" \
+            --budget "$BUDGET" --total-budget "$TOTAL_BUDGET" --out runs/calib --estimate
       - name: Run calibration
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          map=()
-          if [ -n "$ID_MAP" ]; then map=(--id-map "$ID_MAP"); fi
-          killswarm calibrate --cards "$CARDS_DIR" "${map[@]}" --arms "$ARMS" --repeats "$REPEATS" \
+          opts=()
+          if [ -n "$ID_MAP" ]; then opts+=(--id-map "$ID_MAP"); fi
+          if [ -n "$OUTCOME_NOTES" ]; then opts+=(--outcome-notes "$OUTCOME_NOTES"); fi
+          killswarm calibrate --cards "$CARDS_DIR" "${opts[@]}" --arms "$ARMS" --repeats "$REPEATS" \
             --budget "$BUDGET" --total-budget "$TOTAL_BUDGET" --out runs/calib
+      - name: Job summary
+        if: always()
+        run: |
+          if [ -f runs/calib/summary.json ]; then
+            { echo "## Calibration summary"; echo '```json'; cat runs/calib/summary.json; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No summary.json: the run stopped early. Finished rows are in runs/calib/summary.csv; continue with --resume." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Check the ledger is untouched
         if: always()
         run: test -z "$(git status --porcelain -- ledger/)" || { echo "ledger/ changed during calibration"; exit 1; }

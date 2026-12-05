@@ -420,7 +420,7 @@ def test_calibrate_workflow():
     text, wf = _wf("calibrate.yml")
     inputs = wf[True]["workflow_dispatch"]["inputs"]  # YAML 1.1 reads the key `on` as True
     assert {k: v["default"] for k, v in inputs.items()} == {
-        "cards_dir": "cards/calib", "id_map": "cards/calib/id_map.csv",
+        "cards_dir": "cards/calib", "id_map": "cards/calib/id_map.csv", "outcome_notes": "cards/calib/outcome_notes.csv",
         "arms": "base,single,samples,panel,panel_sonnet", "repeats": "3", "budget": "1.0", "total_budget": "50"}
     assert wf["permissions"] == {"contents": "read"} and "group" in wf["concurrency"]
     steps = wf["jobs"]["calibrate"]["steps"]
@@ -431,7 +431,7 @@ def test_calibrate_workflow():
     up = [s for s in steps if s.get("uses", "").startswith("actions/upload-artifact")]
     assert up and up[0]["with"]["path"] == "runs/calib"
     assert "git push" not in text and "git commit" not in text and "git add" not in text and "--register" not in text
-    for key in ("cards_dir", "id_map", "arms", "repeats", "budget", "total_budget"):  # inputs only via env
+    for key in ("cards_dir", "id_map", "outcome_notes", "arms", "repeats", "budget", "total_budget"):  # inputs only via env
         assert text.count("inputs." + key) == 1
 
 def _check_inputs(**env):

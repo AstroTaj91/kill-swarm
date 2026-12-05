@@ -1,0 +1,19 @@
+{
+ "claim_id": "C02",
+ "claim_text": "Three white dwarfs flagged in the first 496 stars of a Gaia DR4 sweep host real orbital signals.",
+ "claim_type": "candidate_object",
+ "measurable": "Passes if each signal is a real planetary or stellar companion rather than noise, an instrument artefact or another astrophysical cause.",
+ "method": "Single-star fit, Keplerian periodogram and false-alarm checks on DR4 epoch astrometry.",
+ "evidence": [
+  "All three passed the alias, scan-angle and split-half checks",
+  "None is on DPAC's candidate list",
+  "Pipeline validated on a pre-release sample"
+ ],
+ "prior_work": [
+  "Gaia DR4 exoplanet candidate catalogue",
+  "Expected Gaia white-dwarf planet yield (Sanderson 2022)"
+ ],
+ "data_sources": [
+  "Gaia DR4"
+ ]
+}

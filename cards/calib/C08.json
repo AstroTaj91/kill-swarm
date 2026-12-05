@@ -1,0 +1,19 @@
+{
+ "claim_id": "C08",
+ "claim_text": "The Wobble Sieve recovers the known planet Gaia-4b from ESA's Gaia DR4 pre-release sample.",
+ "claim_type": "detection_method",
+ "measurable": "Passes if the recovered period is within uncertainties of the published value, about 571 d.",
+ "method": "Single-star fit, Keplerian periodogram and false-alarm checks on pre-release epoch astrometry.",
+ "evidence": [
+  "Pipeline built and unit-tested",
+  "Injection tests run on synthetic Gaia cadence",
+  "Pre-release sample includes planets, quasars and test stars"
+ ],
+ "prior_work": [
+  "Published Gaia-4b orbit",
+  "Gaia DR4 pre-release documentation"
+ ],
+ "data_sources": [
+  "ESA Gaia DR4 pre-release"
+ ]
+}

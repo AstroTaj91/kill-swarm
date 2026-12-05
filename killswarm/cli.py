@@ -36,6 +36,13 @@ def main(argv=None):
     a.add_argument("--grade", action=argparse.BooleanOptionalAction, default=None,
                    help="grade killer-in-top-5 with a grader model (default: on for live runs, off for --dry-run)")
     a.add_argument("--grader-model", default="claude-opus-5-5")
+    a.add_argument("--outcome-notes", help="CSV case_id,note: one line per killed case, shown to the grader only (P2-A3)")
+    a.add_argument("--resume", action="store_true",
+                   help="continue the calibration in --out: skip runs whose report.json exists, carry their cost forward")
+    a.add_argument("--allow-partial", action="store_true",
+                   help="run even if the id map has rows for cards that are not in --cards")
+    a.add_argument("--estimate", action="store_true",
+                   help="print planned calls, worst-case cost and rough minutes; run nothing")
     x = p.parse_args(argv)
     if x.cmd == "calibrate":
         return _calibrate(x)
@@ -75,10 +82,15 @@ def _calibrate(x):
         summary = calibrate.calibrate(x.cards, [a.strip() for a in x.arms.split(",") if a.strip()], x.repeats,
                                       x.budget, x.total_budget, x.out, x.dry_run, x.base_rates,
                                       x.critic_model, x.judge_model, id_map=x.id_map, grade=x.grade,
-                                      grader_model=x.grader_model)
+                                      grader_model=x.grader_model, outcome_notes=x.outcome_notes, resume=x.resume,
+                                      allow_partial=x.allow_partial, estimate=x.estimate)
     except (ValueError, RuntimeError, OSError) as e:  # clean one-line error, no traceback
         raise SystemExit(f"calibrate: {e}")
-    print(json.dumps({k: summary[k] for k in ("runs_done", "runs_not_run", "total_cost_usd", "total_budget_stopped", "out")}))
+    if x.estimate:
+        print(json.dumps(summary, indent=1))
+        return summary
+    print(json.dumps({k: summary[k] for k in ("runs_done", "runs_not_run", "total_cost_usd", "total_budget_stopped",
+                                              "grader_basis", "out")}))
     return summary
 
 def _panel(x):
@@ -102,8 +114,11 @@ def _panel(x):
         except RuntimeError as e:  # missing package or key: one line, no traceback
             raise SystemExit(f"panel: {e}")
     out = x.out or os.path.join("runs", f"{card.claim_id}-{x.arm}")
-    r = panel.run_kill(card, prov, x.critic_model, x.judge_model, budget_usd=x.budget,
-                       out_dir=out, arm=x.arm, verify_citations=x.verify, base_pool=_pool(x.base_rates, card.claim_id))
+    try:
+        r = panel.run_kill(card, prov, x.critic_model, x.judge_model, budget_usd=x.budget,
+                           out_dir=out, arm=x.arm, verify_citations=x.verify, base_pool=_pool(x.base_rates, card.claim_id))
+    except providers.FatalProviderError as e:  # wrong key or model id: one line, no traceback
+        raise SystemExit(f"panel: aborted, the API refused the key or model (HTTP {e.status}: {' '.join(str(e).split())})")
     if x.register:
         if r["budget_stopped"]:
             raise SystemExit(f"not registered: the run was stopped by the budget cap, so it is not a full {x.arm} forecast "

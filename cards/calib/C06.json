@@ -1,0 +1,20 @@
+{
+ "claim_id": "C06",
+ "claim_text": "A lunar flyby before Mars departure in the 2035 window is a new result.",
+ "claim_type": "novelty_claim",
+ "measurable": "Passes if no equivalent prior result exists.",
+ "method": "Trajectory optimisation with a lunar flyby, checked in NASA's open source GMAT; literature search.",
+ "evidence": [
+  "Flyby saves 108.3 m/s, about 24% less launch energy",
+  "Reproduced in GMAT",
+  "Similar savings found for other windows"
+ ],
+ "prior_work": [
+  "General lunar gravity assist departures (Landau; McElrath)",
+  "Literature search in ADS and arXiv"
+ ],
+ "data_sources": [
+  "JPL DE421",
+  "GMAT"
+ ]
+}

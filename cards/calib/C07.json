@@ -1,0 +1,20 @@
+{
+ "claim_id": "C07",
+ "claim_text": "NASA's open source GMAT reproduces the engine's lunar flyby altitude to within 0.8 km for the published Mars windows.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the engine-GMAT flyby altitude difference is at most 0.8 km in every window.",
+ "method": "Engine solutions re-flown in GMAT; flyby altitude and time compared.",
+ "evidence": [
+  "Four windows re-flown",
+  "Largest altitude difference 0.8 km",
+  "Flyby times agree within seconds"
+ ],
+ "prior_work": [
+  "GMAT documentation",
+  "Sarin window paper"
+ ],
+ "data_sources": [
+  "JPL DE421",
+  "GMAT"
+ ]
+}

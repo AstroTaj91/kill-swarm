@@ -55,3 +55,10 @@ Adds arm panel_sonnet (critics claude-sonnet-5-5, judge claude-opus-5-5) with th
 
 ### Amendment P2-A2 (5 Dec 2026, before any live run)
 An arm is also marked incomplete if any planned case ends with no scored run. With 3 repeats this only happens after 3 failures on one case, so it agrees with the more-than-2 rule; it is stated here because the code enforces it.
+
+### Amendment P2-A3 (5 Dec 2026, before any calibration run)
+- **Judge fallback and degraded runs.** Each run records `judge_fallback` (the judge was called and gave nothing usable, so a mechanical merge was used), `n_valid_critics`, and `degraded` (a multi-critic run with fewer than 6 of 8 valid critics, or in which the judge was not called). They are reported per run and per arm. Such runs are still scored, but each counts toward the incomplete rule: an arm is incomplete if more than 2 of its runs were stopped, failed, fell back or were degraded (each run counted once).
+- **Grader.** For each killed case the grader sees the claim as logged in the kill log, the cause category with its one-line description, and a one-line outcome note per killed case written before any run (file `cards/calib/outcome_notes.csv`, columns `case_id,note`). The notes are never shown to critics or the judge. Without notes the grader is category-level only, and the summary says so (`grader_basis`: `category` or `note`).
+- **Cause definitions.** Critics and the judge see the same one-line cause descriptions as the grader.
+- **Cards.** An optional `method` field on a card (how the claim was or would be checked) is part of the card and is shown to critics and the judge.
+- **Stability.** Measure 5 uses only cases with at least 2 scored repeats; the number of such cases is reported (`n_cases_for_stability`).

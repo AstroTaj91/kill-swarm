@@ -1,0 +1,20 @@
+{
+ "claim_id": "C01",
+ "claim_text": "Two bugs, in python-jplephem and in GMAT, are new and unreported.",
+ "claim_type": "novelty_claim",
+ "measurable": "Passes if no prior report of either bug exists.",
+ "method": "Reproduction in our pipeline; search for prior reports.",
+ "evidence": [
+  "Both reproduced in our pipeline",
+  "jplephem: excerpt coverage padded beyond the requested span",
+  "GMAT: SPICE error file written on every run"
+ ],
+ "prior_work": [
+  "python-jplephem project",
+  "GMAT project"
+ ],
+ "data_sources": [
+  "python-jplephem",
+  "GMAT"
+ ]
+}

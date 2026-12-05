@@ -16,9 +16,15 @@ class ClaimCard:
     evidence: list = field(default_factory=list)
     prior_work: list = field(default_factory=list)
     data_sources: list = field(default_factory=list)
+    method: str = ""  # optional: how the claim was (or will be) checked; shown to critics and judge
 
     def to_dict(self):
-        return asdict(self)
+        """The card as critics see it. An empty method is left out, so cards written before the
+        field existed give exactly the same prompt as before."""
+        d = asdict(self)
+        if not d["method"]:
+            del d["method"]
+        return d
 
 def load_card(path):
     with open(path) as f:
@@ -33,6 +39,9 @@ def load_card(path):
     for k in ("evidence", "prior_work", "data_sources"):
         if not isinstance(d.get(k, []), list) or not all(isinstance(s, str) for s in d.get(k, [])):
             raise ValueError(f"claim card field {k} must be a list of strings")
+    for k in ("measurable", "method"):
+        if not isinstance(d.get(k, ""), str):
+            raise ValueError(f"claim card field {k} must be a string")
     cid = d["claim_id"]
     if not isinstance(cid, str) or not SAFE_ID.fullmatch(cid) or set(cid) <= {"."}:
         raise ValueError("claim_id may only contain letters, digits, dot, dash and underscore (and not be only dots)")

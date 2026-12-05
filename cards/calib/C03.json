@@ -1,0 +1,21 @@
+{
+ "claim_id": "C03",
+ "claim_text": "The cislunar depot screening findings hold in a real-ephemeris model and in GMAT: a flat cost floor and a flyby screening bias.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if both findings persist in the real-ephemeris model and GMAT.",
+ "method": "Catalogue screening in the three-body model, then re-run with DE421 plus lunar gravity and in GMAT.",
+ "evidence": [
+  "Cheapest orbit per perilune class 4,759 to 4,836 m/s",
+  "A powered flyby moves families up to 19 ranks",
+  "Screening covers the full periodic-orbit catalogue"
+ ],
+ "prior_work": [
+  "Qiao, Zheng and Qi 2024",
+  "Whitley and Martinez 2016"
+ ],
+ "data_sources": [
+  "JPL periodic orbit catalogue",
+  "JPL DE421",
+  "GMAT"
+ ]
+}
