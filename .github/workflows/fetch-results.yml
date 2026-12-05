@@ -1,0 +1,26 @@
+name: fetch-results
+on:
+  push:
+    branches: [fetch-results]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: calibrate
+          run-id: 47473376659
+          github-token: ${{ github.token }}
+          path: calib
+      - name: Commit results to calib-results branch
+        run: |
+          cd calib
+          git init -q -b calib-results
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Calibration results, run 47473376659"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" calib-results
