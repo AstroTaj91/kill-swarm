@@ -21,6 +21,7 @@ jobs:
       REGISTER: ${{ inputs.register }}
     steps:
       - uses: actions/checkout@v4
+        with: {ref: main}   # a queued run must see the ledger as it is NOW, not as it was at dispatch
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: pip install -e . "anthropic>=0.40,<1"
