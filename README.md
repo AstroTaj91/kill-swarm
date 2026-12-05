@@ -3,10 +3,11 @@
 Simulated objections to research claims, each with the test that would settle it; plus a timestamped
 forecast ledger scored against base rates.
 Author: Taj Sarin, Tempus Innovation Corp. Built with Claude (Anthropic). MIT licence.
+Preprint: Sarin T. (2026), *Kill Swarm: an open, pre-registered forecasting engine for research claims*, Zenodo, [doi:10.5281/zenodo.24859197](https://doi.org/10.5281/zenodo.24859197).
 
 **Status: v0.1.1.** Calibration 1 (protocol P2, 11 resolved claims) found that no arm's kill forecasts could be
-told apart from a constant 0.5. So Kill Swarm is now used as an objection generator first (protocol P3); how good
-the objections are is not claimed until the grader control below has been run. p_kill is still logged,
+told apart from a constant 0.5. So Kill Swarm is now used as an objection generator first (protocol P3); the grader
+control puts one Opus call and the 8-critic panel at the same corrected killer-in-top-5 (71%). p_kill is still logged,
 unvalidated, for the prospective test in P1. Every report is simulated critique, not expert opinion.
 
 ## Use it in 2 minutes
