@@ -1,0 +1,34 @@
+name: swarm-check
+# Unregistered kill-mode check of a card (never written to the ledger). Report printed to the log and pushed to branch check-<run_id>.
+on:
+  workflow_dispatch:
+    inputs:
+      card: {description: "Path to claim card JSON", required: true}
+      budget: {description: "Hard cost cap in USD", required: true, default: "0.50"}
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . "anthropic>=0.40,<1"
+      - name: Run check
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CARD: ${{ inputs.card }}
+          BUDGET: ${{ inputs.budget }}
+        run: |
+          python3 -c "import sys; v=float(sys.argv[1]); sys.exit(0 if 0 < v <= 0.5 else 1)" "$BUDGET" || { echo "budget must be in (0, 0.5]"; exit 1; }
+          killswarm check "$CARD" --budget "$BUDGET" --out runs/check
+          cat runs/check/report.md
+      - name: Push report to branch check-<run_id>
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "check-${{ github.run_id }}"
+          git add -f runs/check
+          git commit -m "Unregistered check of ${{ inputs.card }}"
+          git push -f origin "check-${{ github.run_id }}"

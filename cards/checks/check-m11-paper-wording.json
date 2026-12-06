@@ -1,0 +1,16 @@
+{
+ "claim_id": "check-m11-paper-wording",
+ "claim_type": "numerical_result",
+ "claim_text": "Final wording of the Mission 11 preprint (Sarin 2026, 'How far back can a lost rocket stage be traced?'): (1) the JPL close-approach table 1957-2026 shows no excess of launch-date matches with 646 GCAT escape departures (22 vs 20.8 +/- 4.1, p = 0.39); (2) with A/m fitted to 10%, a backward integration recovers the launch day for at least 80% of synthetic stages with multi-year arcs up to 67 years after launch and with one-year arcs up to 30 years (73% beyond); (3) without radiation pressure, long-arc recovery collapses; (4) 0 of 1,190 random decoy dates gave a false match; (5) a separately written integrator reproduces every key cell within one object, but the pre-registered T3 check failed on its control criterion because of compute timeouts, so results are reported at T2; (6) an old-launch sweep is feasible for long arcs only with a radiation-pressure term, and the map is new to our knowledge.",
+ "measurable": "Each numbered statement must be supported by the cited runs (A2 47564761592, A8 47573673458, T3 final 47661868965) in github.com/AstroTaj91/hidden-hardware without overstatement. Killed if any statement overstates what the runs show, omits a limit that changes its meaning, or claims novelty that prior work (Spada 2025, Battle et al. 2024, ESA ASIPS 2025, McDowell 2025, Taylor et al. 2024) already covers.",
+ "method": "Pre-registered injection-recovery test: 60 synthetic departures (33 discovered at a later Earth pass), borrowed JPL covariances in four arc classes, 100 clones each, ASSIST/DE440 with SRP; three modes (true A/m, fitted A/m, gravity only); 10 decoy dates per object; recovery = at least 5% of clones within 75,000 km of Earth on [launch, launch + 1 d]; cells green at >= 80% with n >= 8. T1 screen with a 2,000-shift calendar null. T3: independent Cowell/DOP853 integrator with the 16 big asteroids and Earth J2, method proof against JPL CAD (16/16 within 89 km).",
+ "evidence": [
+  "A8 srp_fitted: multi-year 10/10 and 13/15 green at 15-30 and 30-67 yr; year 9/10 green and 11/15 amber",
+  "A2 with true A/m: year and multi-year 10/10 and 14/15; gravity only 2/10 and 3/15 red; gravity-only control 6/33",
+  "Decoys: 0 hits in 1,190 dates, every cell and mode",
+  "T3: all 8 key cells within one object, same colours; object agreement 96/100; control 23/25 (24 required), both misses 600 s timeouts; about 20% of clone runs timed out",
+  "Small bins (2, 6, 10, 15 objects); one A/m value 0.01 m2/kg; truth and test share a force model; method proof on real stages 1 of 3 (not met)"
+ ],
+ "prior_work": ["Spada 2025 RNAAS 9, 58 (2005 VL1 refit with non-grav term)", "Battle et al. 2024 PSJ 5, 96 (2020 SO)", "Pallares Chamorro et al. 2025 ESA SDC9 paper 74 (ASIPS)", "McDowell 2025 RNAAS 9, 55", "Taylor et al. 2024 ApJ 976, 190"],
+ "data_sources": ["GCAT (McDowell)", "JPL SBDB covariances and CAD", "JPL DE440 and sb441-n16 via ASSIST"]
+}
