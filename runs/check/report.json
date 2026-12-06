@@ -1,0 +1,101 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "p1-m12-amplitude-reproduces",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.45,
+ "cause_probs": {
+  "statistics": 0.03,
+  "identifiability": 0.3,
+  "error_calibration": 0.05,
+  "prior_art": 0.1,
+  "routine_unpublished": 0.04,
+  "our_error": 0.25,
+  "determinism": 0.05,
+  "other": 0.18
+ },
+ "objections": [
+  {
+   "text": "Under the claim's own kill condition, the printed definitions may not fix the amplitude. Null-cone quantizations usually leave several choices open: the regulator, the operator ordering, the choice of vacuum or boundary state, and the treatment of edge or corner modes. If any of these must be chosen to match the paper, the recomputation is fitted to the paper rather than independent.",
+   "cause": "identifiability",
+   "severity": 4,
+   "test": "Before comparing, list every input needed to derive the amplitude (regulator, ordering, state normalization, integration contour, branch choices). For each, mark whether the paper states it explicitly, with the equation number. Count the unstated choices. If any choice alters the closed form beyond a single overall normalization, the claim is killed under its own terms.",
+   "citations": [
+    "arXiv:2611.34924"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The freedom to fix one overall normalization from the G_N\u21920 limit could hide real disagreement. If the two expressions differ by a factor that depends on G_N, or differ only at higher order, matching the leading limit could make points near small G_N agree by construction.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Fix the normalization once, at the G_N\u21920 limit only. Then compare at five pre-declared points that include large and order-one G_N, where nonperturbative effects dominate. Require relative agreement below 1e-6 at every point, with no further rescaling.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The published comment by Mogni may already identify an error in the amplitude or its divergence structure. If so, reproducing the printed form would either repeat that error or already have been done, which bears on novelty and correctness.",
+   "cause": "other",
+   "severity": 3,
+   "test": "Read arXiv:2611.40520. Record whether it disputes the closed form, the regulator, or the logarithmic divergence. Run the recomputation under both the paper's conventions and the conventions the comment proposes, and report which closed form results.",
+   "citations": [
+    "arXiv:2611.40520"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Symbolic agreement checked by AI models with SymPy is open to shared mistakes and simplification artefacts. Examples include branch cuts in logarithms and polylogarithms, and assumptions that simplify() makes silently. A second model that draws on the same paper may reproduce the paper's own AI-introduced errors rather than catch them.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Evaluate both expressions with mpmath at 50 or more digits on a pre-declared grid, including complex or near-singular parameter values. Check limiting cases by hand on at least one independent known limit (for example, a free-field or flat-space limit). Have a human, or an independent computer algebra system such as Mathematica, confirm the key integral.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The 'logarithmic divergence when expanded first in G_N' may depend on whether the regulator is removed before or after the expansion. Reproducing it may therefore simply reflect the order of limits that was chosen, not an independent property of the amplitude.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Expand in G_N at fixed regulator, then remove the regulator, and show that a log(regulator) coefficient appears that matches the paper. Also show that taking the limits in the opposite order gives a finite result. Report the coefficient of the log symbolically.",
+   "citations": [
+    "arXiv:2611.34924"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Numerical agreement at only five points may depend on mpmath precision settings, quadrature method or contour choices.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Repeat the evaluation at two precision levels (30 and 60 digits) and with two quadrature methods (tanh-sinh and Gauss-Legendre). Require the relative difference to stay below 1e-8 in both cases.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1445,
+ "output_tokens": 1624,
+ "cache_write_tokens": 0,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.03826,
+ "budget_usd": 0.5,
+ "budget_stopped": false,
+ "complete": true,
+ "registered": false,
+ "unverified_citations": []
+}
