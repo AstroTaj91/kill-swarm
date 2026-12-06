@@ -1,0 +1,25 @@
+{
+ "claim_id": "p1-m12-toymodel-finite",
+ "claim_text": "In Wieland's exactly solvable quantization of gravitational null initial data (Phys. Rev. D 112, 044042, 2025; arXiv:2401.17491), restricting physical states to clock readings at or below a finite cap, at fixed corner area, leaves only finitely many physical states per null generator, as the finiteness mechanism of Chandrasekaran (arXiv:2611.34924) requires.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if (a) Wieland's model contains a clock observable with the two properties Chandrasekaran's argument uses (bounded below; increased by shear at fixed area), and (b) the number of physical states with clock reading at or below the cap, at fixed corner area, is finite and stays finite as the model's own truncation or regulator is removed, shown by an explicit count that converges as the regulator is removed. Killed if no such clock observable exists in the model, or if the count grows without bound as the regulator is removed for some finite cap. Test: Mission 12 PROTOCOL section 12A.",
+ "evidence": [
+  "Wieland reports that the quantization reduces to a simple mechanical system along each null generator and that cross-section areas have a discrete spectrum",
+  "Wieland's follow-up reports a discrete spectrum of radiated power below a critical luminosity and a continuous one above it",
+  "Chandrasekaran argues that capping a gravitational clock yields a finite-dimensional Hilbert space for a bounded causal diamond",
+  "Mogni (arXiv:2611.40520) argues that the existence of states below the cap and finite dimensionality are not established, and that the lower edge of a regulated linearized clock spectrum grows without bound under radial refinement"
+ ],
+ "prior_work": [
+  "Wieland, Quantum geometry of the null cone, PRD 112, 044042 (2025), arXiv:2401.17491",
+  "Wieland, Quantum Geometry of the Light Cone: Fock representation and Spectrum of Radiated Power, arXiv:2504.10802",
+  "Chandrasekaran, An algebraic quantization of gravity from the null cone, arXiv:2611.34924",
+  "Mogni, Comment on An algebraic quantization of gravity from the null cone, arXiv:2611.40520",
+  "Ciambelli, Freidel and Leigh, Quantum null geometry and gravity, JHEP 12 (2024) 028"
+ ],
+ "data_sources": [
+  "arXiv:2401.17491 and arXiv:2504.10802 (equations as printed)",
+  "arXiv:2611.34924 (clock definition and cap)",
+  "Our own symbolic and numerical code (Python, SymPy, mpmath)"
+ ],
+ "method": "Rebuild Wieland's per-generator physical Hilbert space (recurrence relation for physical states, SL(2,R) Casimir, area spectrum) in code; method proof by reproducing his published discrete area spectrum and the discrete-versus-continuous split at the critical luminosity (arXiv:2504.10802); then define the clock observable, impose the cap and count states numerically while removing the truncation."
+}
