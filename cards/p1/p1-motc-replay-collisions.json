@@ -1,0 +1,24 @@
+{
+ "claim_id": "p1-motc-replay-collisions",
+ "claim_type": "numerical_result",
+ "claim_text": "For the four confirmed accidental collisions between catalogued objects other than Iridium 33 / Cosmos 2251 (Cosmos 1934 / 13475 in Dec 1991; Cerise / 18208 in Jul 1996; 7219 / 26207 in Jan 2005; Yunhai 1-02 / 48078 in Mar 2021), Orbital Traffic Control's TLE-only TEAG pipeline (OTC method v3, paper parameters), using only element sets with epochs before each cut-off, never dismisses the collision at the 7 d, 3 d, 1 d or 6 h cut-off, and for at least 2 of the 4 the maximum probability of collision any Gaussian uncertainty could give (SOCRATES maximum-probability method) is below 1e-4 at the 1 d cut-off.",
+ "measurable": "Passes if (a) across all 16 case x cut-off rows no row is 'collision excluded by evidence' or dismissed geometry (rows with too few element sets count as 'insufficient evidence', not as dismissals), and (b) Pc_max = R^2 / (e m^2), with m the SGP4-predicted miss at the event time from the latest sets before the 1 d cut-off and R the verdict's hard-body radius, is below 1e-4 for at least 2 of the 4 cases. Killed if any row dismisses the collision, or if fewer than 2 cases have Pc_max < 1e-4 at 1 d. Event time per case: the time of minimum separation on the documented event date, computed from the element sets nearest that date. Run by scripts/teag-replay.ts in the teag-replay GitHub workflow (Space-Track gp_history, sets not redistributed).",
+ "method": "Retrospective replay. For each case and cut-off, build each object's possibilistic support from its own earlier element sets with the Epistemic Abductive Filter, project both supports to the encounter plane, combine by the Minkowski outer bound over a +-60 s grid, and call the verdict; compute the SOCRATES-style maximum probability from the same predicted miss.",
+ "evidence": [
+  "The same pipeline kept Iridium 33 / Cosmos 2251 admissible at every cut-off (d 0.02 to 0.04) while SGP4 predicted misses of 1.9 to 4.2 km",
+  "TLE-only verdicts are never 'excluded' unless a calibrated envelope covers both objects; none is earned before 30 Dec 2026",
+  "Pc_max at a 30 m hard body falls below 1e-4 once the predicted miss exceeds about 1.8 km"
+ ],
+ "prior_work": [
+  "Kelso (2009), Analysis of the Iridium 33 - Cosmos 2251 collision, AAS 09-368",
+  "NASA ODPO, Orbital Debris Quarterly News (Apr 2005) on the 1991 and 2005 collisions",
+  "Kelso and Alfano (2005), SOCRATES, AAS 05-124 (maximum-probability method)",
+  "Balch, Martin, Ferson (2019), false confidence theorem",
+  "Jah (2026), Epistemic Abductive Filter preprint"
+ ],
+ "data_sources": [
+  "Space-Track gp_history (18th SDS)",
+  "NASA ODPO ODQN",
+  "Space-Track SATCAT"
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "claim_id": "p1-motc-revealed-threshold",
+ "claim_type": "numerical_result",
+ "claim_text": "From server-verified Orbital Traffic Control arcade shifts (seed plus command log, replayed), a per-player logistic model of whether the player acts on a flagged pair before closest approach, as a function of the log10 displayed collision risk at first flag, gives a threshold whose 95% confidence interval spans less than one decade for at least 70% of players with at least 20 flagged pairs.",
+ "measurable": "Passes if, among players with >= 20 flagged pairs in research-consented shifts, at least 70% have a fitted 50%-act threshold with a profile-likelihood 95% CI narrower than 1.0 in log10 risk. Killed if fewer than 70% do, or if fewer than 30 players meet the 20-pair minimum within 90 days of the consent option going live.",
+ "method": "Replay each consented shift deterministically from its seed and command log, record every pair the game flags as a conjunction, the displayed risk at first flag, and whether the player issued a manoeuvre on either object before closest approach; fit a two-parameter logistic per player.",
+ "evidence": [
+  "Every scored arcade shift is stored as seed + command log and re-simulated on the server, so the decision context is rebuilt exactly",
+  "In 20 idle LEO shifts, 155 pairs were flagged as conjunctions",
+  "The arcade's displayed risk is a fixed function of time to closest approach and miss distance"
+ ],
+ "prior_work": [
+  "Ravi, Frueh et al. (2025), ESA SDC9: per-analyst thresholds of about 6e-5 to 1e-3 fitted on 30 events",
+  "Alfano, Oltrogge, Arona (2022), Operators' requirements for SSA services, J. Astronaut. Sci."
+ ],
+ "data_sources": [
+  "OTC scores table (seed, policy, layer, action log), research-consented rows only"
+ ]
+}

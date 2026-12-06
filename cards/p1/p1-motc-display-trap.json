@@ -1,0 +1,23 @@
+{
+ "claim_id": "p1-motc-display-trap",
+ "claim_type": "numerical_result",
+ "claim_text": "In a randomised two-arm study in Orbital Traffic Control's Live Sim, adult players shown only the TEAG possibilistic verdict (collision admissible / excluded, with possibility of collision) burn on admissible warnings whose probability of collision reads below the act threshold more often than players shown only the probability of collision, by at least 20 percentage points, while their rate of needless burns (burns on warnings whose collision the evidence excludes) rises by no more than 10 percentage points.",
+ "measurable": "Passes if, on the pre-registered probe scenario set (identical seeds in both arms, Kp pinned to quiet, arm assigned by permuted blocks of 4), the between-arm difference in trap-case burn rate is >= 20 points with a 95% bootstrap CI (participants resampled) excluding 0, and the difference in needless-burn rate is <= 10 points. Killed if the trap difference is < 20 points or its CI includes 0, or if the needless-burn difference exceeds 10 points. Sample: at least 60 consenting adult participants per arm, collected only after ethics approval; analysis plan frozen before the first participant.",
+ "method": "Between-subjects randomised experiment in a browser game. Arm A shows the classic probability of collision ('1 in N' with a low/watch/act level); arm B shows the TEAG verdict with the possibility of collision; both use the same panel size, position and colour scale. Each participant plays the same probe scenarios (synthetic encounters with a known truth trajectory) in a counterbalanced order. Decisions (screen, burn, coordinate, skip) are logged server-side with the scenario seed and re-derived by replay.",
+ "evidence": [
+  "Probability dilution: Pc falls as tracking uncertainty grows past miss/sqrt(2), so a poorly tracked dangerous encounter can show a low Pc (Balch, Martin, Ferson 2019)",
+  "OTC's TEAG Mode marks a committed burn as a trap case when the collision is admissible while Pc is below the act level; this flag already exists in the game's telemetry",
+  "In OTC's measured arcade shifts, the probability label read 'watch' on two thirds of collisions six seconds before impact"
+ ],
+ "prior_work": [
+  "Balch, Martin, Ferson (2019), Satellite conjunction analysis and the false confidence theorem, Proc. R. Soc. A",
+  "Hejduk, Snow, Newman, NASA CARA dilution-region practice",
+  "Ravi, Frueh et al. (2025), Comparative analysis of collision avoidance decision-making across organizations, ESA SDC9 (5 analysts, 30 events, no display manipulation)",
+  "Buchner et al. (2025), 3D and VR displays for satellite operations monitoring, Frontiers in VR (no burn decisions)",
+  "Jah (2026), TEAG and the Epistemic Abductive Filter preprints"
+ ],
+ "data_sources": [
+  "OTC Live Sim probe scenarios (synthetic, seeded)",
+  "Server-side study decision logs (to be collected after ethics approval)"
+ ]
+}
