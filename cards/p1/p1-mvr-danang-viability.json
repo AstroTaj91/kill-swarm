@@ -1,0 +1,31 @@
+{
+ "claim_id": "p1-mvr-danang-viability",
+ "claim_text": "VibeRecon (a Telegram bot and web app for Da Nang, Vietnam that combines crowd-confirmed street-food prices, a neighbourhood vibe score and a paid Recon Dossier with a Wi-Fi verdict on one apartment or hotel) is a viable niche product: digital nomads in Da Nang will use it and pay for it in a 90-day public pilot.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if, in the 90 days after the public pilot launch in Da Nang (launch no later than 31 Mar 2027), all three hold: (1) at least 100 distinct people use the bot or app for at least one task; (2) at least 20 paid purchases (Recon Dossier, City Pass or Pro, any channel), with refunds subtracted; (3) at least 150 crowd-confirmed prices or speed tests from at least 25 distinct contributors. Killed if any of the three is missed at day 90, or if no public pilot has launched by 31 Mar 2027. Counts come from the app's own anonymous ledger and payment records.",
+ "method": "Public pilot in Da Nang: Telegram bot first, WhatsApp second, web pages for the dossier and speed test. Free tier: cheap eats, vibe, speed tests, one free dossier a month. Paid: Recon Dossier US$9 (or Telegram Stars), City Pass US$19 for 90 days, Pro US$6 a month or US$49 a year. Acquisition through local nomad Facebook and Telegram groups, coworking spaces, nomad events and restaurant partners. Evidence for dossiers comes only from what the user shares (listing text, pasted reviews, screenshots), a live Google reviews panel that is shown but not stored, and VibeRecon's own in-app speed tests; no booking site is collected automatically.",
+ "evidence": [
+  "Da Nang is a growing digital nomad base with established English-language Facebook and Telegram communities, coworking spaces and recurring nomad events",
+  "Remote workers rate reliable Wi-Fi as a top criterion when choosing accommodation, and listing photos and host claims about Wi-Fi are often unverified",
+  "Nomad List charges about US$99 for lifetime membership, a benchmark that nomads pay for location intelligence",
+  "The product is built and passes 1,773 automated tests in demo mode; the founder lives in Da Nang and is active in the local nomad community",
+  "Variable costs per dossier are under US$0.05 in AI calls; Telegram messages are free and WhatsApp service replies cost about US$0.011 after 1,000 free a month",
+  "Telegram requires payment for digital goods in Telegram Stars, which takes a share of revenue"
+ ],
+ "prior_work": [
+  "Nomad List (city scores, community, paid membership)",
+  "Google Maps reviews and ratings",
+  "Facebook groups such as Da Nang digital nomad and expat groups (free, crowd answers)",
+  "Ookla Speedtest and Wi-Fi Map apps (speed data, not per room or floor)",
+  "Booking.com, Agoda and Airbnb reviews (Wi-Fi mentioned in free text)",
+  "Coworking space listings and nomad Wi-Fi spreadsheets shared in communities"
+ ],
+ "data_sources": [
+  "User-submitted menu photos and prices",
+  "In-app Cloudflare speed tests by floor and room",
+  "OpenStreetMap",
+  "Mapillary street photos",
+  "Google Places API (display-only panel)",
+  "User-shared listing text, reviews and screenshots"
+ ]
+}
