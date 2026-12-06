@@ -1,0 +1,20 @@
+{
+ "claim_id": "p1-m12-amplitude-reproduces",
+ "claim_text": "An independent recomputation from the definitions printed in Chandrasekaran (arXiv:2611.34924) reproduces the paper's finite closed-form amplitude for graviton pair creation and annihilation on a null cone, nonperturbative in G_N, together with its logarithmic divergence when expanded first in G_N.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if our recomputed amplitude agrees with the paper's closed form symbolically, or to a relative difference below 1e-6 at five or more pre-declared parameter points, after fixing at most one overall normalization by the G_N to 0 limit, and our small-G_N expansion shows the same logarithmic divergence. Killed if the recomputation, after a documented convention audit, disagrees beyond that tolerance, or if the printed definitions do not determine the amplitude without choices the paper does not state. Test: Mission 12 PROTOCOL section 12B.",
+ "method": "Extract the boundary states, observables and regulator from the paper; rederive the amplitude independently in SymPy and evaluate it numerically with mpmath; compare against the printed closed form; expand in G_N; an Opus auditor checks conventions; a second model reproduces the derivation without seeing ours.",
+ "evidence": [
+  "The abstract reports a finite closed-form amplitude nonperturbative in G_N, while expanding first in G_N gives a logarithmic divergence",
+  "The paper discloses that several of its calculations and proofs were developed with an AI model",
+  "No independent recomputation of the amplitude has been reported so far"
+ ],
+ "prior_work": [
+  "Chandrasekaran, An algebraic quantization of gravity from the null cone, arXiv:2611.34924",
+  "Mogni, Comment on An algebraic quantization of gravity from the null cone, arXiv:2611.40520"
+ ],
+ "data_sources": [
+  "arXiv:2611.34924 (latest version, equations as printed)",
+  "Our own symbolic and numerical code (SymPy, mpmath)"
+ ]
+}
