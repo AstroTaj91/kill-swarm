@@ -1,0 +1,19 @@
+{
+ "claim_id": "p1-m13-drift-eval",
+ "claim_text": "preprint-drift v0.1 (a deterministic tool that compares every version of an arXiv preprint) detects substantive headline changes between the first and latest version of an abstract with recall of at least 0.80 and a false-alarm rate of at most 0.20, against blind labels on a pre-registered sample of multi-version arXiv preprints.",
+ "claim_type": "detection_method",
+ "measurable": "Sample (fixed seed, frozen before the tool runs on it): 40 positive candidates whose latest comments field mentions an error, erratum, withdrawal, removal or correction, and 40 negative candidates whose comments mention only typos, references, formatting or minor changes; arXiv preprints posted 2023-01-01 to 2026-11-30 with at least two versions. Two independent labellers, blind to the tool's output, read only the first and latest abstracts and label whether a substantive claim was removed or changed; disagreements go to a third labeller; papers labelled 'no substantive change' in the positive pool move to the negatives and vice versa. Passes if the tool's headline_drift flag has recall >= 0.80 on substantive-change papers and false-alarm rate <= 0.20 on no-substantive-change papers. Killed if either threshold fails. Wilson 95% intervals reported. Test: Mission 13 PROTOCOL section E1.",
+ "evidence": [
+  "Built to flag the case of arXiv:2611.34924, whose v1 closed-form amplitude claim is absent from v2 and v3",
+  "String-similarity sentence alignment can mistake heavy rewording for removal"
+ ],
+ "prior_work": [
+  "Klein et al., Comparing published scientific journal articles to their pre-print versions (2016/2019)",
+  "Studies of changes between COVID-19 preprints and their published versions"
+ ],
+ "data_sources": [
+  "arXiv API (export.arxiv.org) and arXiv abstract and HTML pages, versions v1 to latest",
+  "Our labelled sample, committed before the evaluation run"
+ ],
+ "method": "Fetch all versions from arXiv (abstract pages, LaTeXML HTML or PDF fallback); align abstract sentences across versions with a string-similarity matcher; flag removed sentences, dropped key terms and changed numbers; headline_drift is true when any high-severity flag appears between first and latest versions."
+}

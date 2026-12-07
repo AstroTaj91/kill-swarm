@@ -1,0 +1,99 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "p1-m13-drift-eval",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.55,
+ "cause_probs": {
+  "statistics": 0.25,
+  "identifiability": 0.15,
+  "error_calibration": 0.05,
+  "prior_art": 0.08,
+  "routine_unpublished": 0.04,
+  "our_error": 0.3,
+  "determinism": 0.08,
+  "other": 0.05
+ },
+ "objections": [
+  {
+   "text": "String-similarity sentence alignment will treat heavy rewording as removal. Any changed number or dropped key term also raises a high-severity flag. Abstracts revised for clarity, or with updated numerical results, are common in the negative pool. So a false-alarm rate of 0.20 or less is at real risk. The claimants themselves name this failure mode as evidence.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Run the frozen tool on the frozen sample. Compute the false-alarm rate on papers labelled no-substantive-change, and separately on the subset with any abstract text change. A rate above 0.20 kills the claim.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Sample sizes are small, about 40 per class, and shrink further after relabelling moves papers between pools. Many errata change only the body, not the abstract, so the positive pool may collapse to around 20 to 25 papers. A point estimate of 0.80 then has a Wilson lower bound near 0.6. Passing on point estimates is therefore weak evidence, and the result is sensitive to which papers the seed happens to draw.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Report the final class counts after relabelling and the Wilson intervals. Check whether the recall lower bound is at least 0.6 and the false-alarm upper bound is at most 0.35. Bootstrap with alternative seeds to see how often each threshold flips.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Withdrawn papers usually replace the whole abstract with a withdrawal notice. These are trivially detected and inflate recall. They are not representative of subtle headline drift such as the closed-form amplitude case the tool was built for.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Recompute recall after excluding versions whose latest abstract is a withdrawal stub. Recall below 0.80 on the remaining positives would show the pass depends on trivial cases.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Whether a 'substantive claim was removed or changed' is a subjective label. Low agreement between labellers makes the ground truth noisy, and the third-labeller tie-break may follow the same surface cues the tool uses.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Report Cohen's kappa between the two blind labellers on the full sample. A kappa below 0.6 undermines the evaluation.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Fetching HTML versus PDF fallback, and the parsing of LaTeX math in abstracts, can make the extracted abstract text vary across runs or across arXiv rendering changes. That would alter the flags.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Run the tool twice, on different days and with a cleared cache, on the same 80 papers. Any change in a headline_drift flag shows the result is not deterministic.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Diffing versions of a document, and studying how preprints change between versions, is established practice; Klein et al. is one example. The tool is an engineering instance and not a new detection method.",
+   "cause": "prior_art",
+   "severity": 1,
+   "test": "Do a literature search for automated comparison of arXiv versions and preprint-to-publication change detection. Look for an existing tool with reported precision and recall.",
+   "citations": [
+    "Klein et al., Comparing published scientific journal articles to their pre-print versions, Int J Digit Libr 2019"
+   ],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1557,
+ "output_tokens": 1754,
+ "cache_write_tokens": 0,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.041308,
+ "budget_usd": 0.5,
+ "budget_stopped": false,
+ "complete": true,
+ "registered": false,
+ "unverified_citations": [
+  "Klein et al., Comparing published scientific journal articles to their pre-print versions, Int J Digit Libr 2019: no identifier"
+ ]
+}
