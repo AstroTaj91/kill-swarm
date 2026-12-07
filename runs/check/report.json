@@ -1,0 +1,97 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "p1-m13-v02-validation",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.57,
+ "cause_probs": {
+  "statistics": 0.34,
+  "identifiability": 0.1,
+  "error_calibration": 0.04,
+  "prior_art": 0.09,
+  "routine_unpublished": 0.05,
+  "our_error": 0.2,
+  "determinism": 0.1,
+  "other": 0.08
+ },
+ "objections": [
+  {
+   "text": "Recall and false-alarm rate on point estimates with a label-defined positive class rest on very few papers. If about 25\u201335 of 120 are labelled substantive, a true recall of 0.80 has a broad sampling spread, so the result near the threshold is close to a coin flip. v0.1 sat at 0.71 recall (15/21). The test has little power to tell a real improvement from noise.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Before the run, compute a binomial 95% interval for recall from the realised positive count. If the interval spans 0.80 by more than \u00b10.12, report the claim as unresolved rather than passed. Also simulate the pass probability assuming true recall 0.80 and FAR 0.15.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The new word-level rules were tuned on the six v0.1 misses, so they are likely overfit to those surface patterns. On the development set the only reported improvement (recall 18/21) came from counting medium-severity flags, and that pushed FAR to 12/59 \u2248 0.20, right at the limit. headline_drift uses only high-severity flags, and its development-set recall/FAR after the new rules is not reported. The recall gain may vanish under the actual flag definition.",
+   "cause": "our_error",
+   "severity": 4,
+   "test": "Report development-set recall and FAR for the frozen v0.2 headline_drift (high-severity only) before the fresh run. If recall is below 0.80 on the development set itself, the fresh test is likely to fail.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Half the sample comes from the error/withdrawal/correction pool. That pool carries rewritten abstracts in which many non-substantive rephrasings sit alongside the real changes. Word-level hedge and modifier rules are likely to fire on stylistic edits, raising FAR among papers labelled no-substantive-change in that pool above 0.20.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Stratify FAR by pool on the fresh sample. If FAR among no-change papers from the error pool exceeds 0.25, the overall FAR is driven by pool composition.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The labels come from LLM labellers deciding 'substantive' from abstracts alone. Scope narrowing and hedging are exactly where human or LLM judgement is unreliable, so label noise can make the tool's word-flag criteria and the labellers' notion of 'substantive' hard to tell apart. Agreement with the labels may track the labellers' sensitivity to wording rather than true headline change.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Report Cohen's kappa between the two labellers. Have a human expert relabel a random 30 papers; if human\u2013LLM agreement is below 0.6 kappa, the pass/fail outcome is not interpretable.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The labels depend on LLM labeller versions and sampling. Meanwhile 'latest version' on arXiv can change between sample drawing and evaluation. Rerunning the labelling or fetching later could change the class assignment and the outcome near the threshold.",
+   "cause": "determinism",
+   "severity": 2,
+   "test": "Snapshot the version numbers and abstract texts at draw time. Run the labellers twice at temperature 0 or with fixed settings and report how many labels flip and whether pass/fail changes.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Abstract-level diffing of preprint versions and of preprint versus published articles, including detection of changed conclusions, is established (Klein et al.; COVID preprint studies; arxiv-diff tools). The novelty is limited to a particular rule set and threshold.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Run a literature search for automated detection of claim or scope change between preprint versions, including hedge/certainty detection work. Compare to a simple baseline such as an embedding-similarity threshold on the same 120 papers; if the baseline matches recall and FAR, the rule set adds nothing.",
+   "citations": [
+    "Klein M. et al., Comparing published scientific journal articles to their pre-print versions, Int J Digit Libr 2019, doi:10.1007/s00799-018-0234-1"
+   ],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1757,
+ "output_tokens": 1909,
+ "cache_write_tokens": 0,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.045208,
+ "budget_usd": 0.5,
+ "budget_stopped": false,
+ "complete": true,
+ "registered": false,
+ "unverified_citations": []
+}
