@@ -1,0 +1,22 @@
+{
+ "claim_id": "p1-m13-v03-validation",
+ "claim_text": "preprint-drift v0.3.0, a deterministic tool that cleans markup from the first and latest abstracts of an arXiv preprint, measures their differences at character, word, sentence and claim-atom level (numbers, quantifiers, hedges, negations, comparatives, scope phrases), and combines these with a small logistic scorer fitted on 200 earlier labelled papers, detects substantive headline changes in the abstract with recall of at least 0.80 and a false-alarm rate of at most 0.20, against blind labels on a fresh pre-registered sample of 360 multi-version arXiv preprints.",
+ "claim_type": "detection_method",
+ "measurable": "Sample (seed 20261209, drawn after this card is registered, tool frozen before it runs on it): 180 papers from a pool whose comments field mentions an error, erratum, withdrawal, removal or correction (13,245 papers) and 180 from a pool whose comments mention only typos, references, formatting or minor changes (9,510 papers); arXiv preprints posted 2023-01-01 to 2026-11-30 with at least two versions; the 200 papers of the two earlier tests are excluded. Two independent labellers of different models, blind to the tool and to pools, read only the first and latest abstracts and answer whether a substantive claim, result or number was removed or changed; a third labeller breaks ties; classes follow labels, not pools. Passes if the tool's headline_drift flag has recall >= 0.80 on substantive-change papers and false-alarm rate <= 0.20 on no-substantive-change papers (point estimates). Killed if either fails. Test: preprint-drift PROTOCOL.md amendment A5.",
+ "method": "Clean both abstracts and titles of LaTeX, URLs and identifiers; compute change magnitude, content-word change, removed or added sentences, and changes in claim atoms within claim sentences; a logistic scorer with at most ten features, threshold chosen by cross-validation to keep held-out false alarms at or below 0.12, gives the verdict. Earlier word-level flags remain as explanations.",
+ "evidence": [
+  "v0.1 scored recall 15/21 and false-alarm 3/59 on 80 papers; v0.2 scored 26/33 and 7/87 on a fresh 120 papers",
+  "On those 120 papers, a rule flagging any abstract whose character-level similarity ratio is below 0.95 scored 29/33 and 6/87",
+  "All seven v0.2 false alarms came from markup, URLs or identifiers read as dropped terms",
+  "The scorer is fitted on the 200 papers of the two earlier tests, which are excluded from the new sample"
+ ],
+ "prior_work": [
+  "Klein et al., Comparing published scientific journal articles to their pre-print versions (2016/2019)",
+  "Studies of changes between COVID-19 preprints and their published versions",
+  "zch6a/arxiv-diff, LaTeX-source diffing between arXiv versions"
+ ],
+ "data_sources": [
+  "arXiv API (export.arxiv.org) and arXiv abstract and HTML pages, versions v1 to latest",
+  "Our labelled sample, committed before the evaluation run"
+ ]
+}
