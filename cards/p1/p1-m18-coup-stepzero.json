@@ -1,0 +1,24 @@
+{
+ "claim_id": "p1-m18-coup-stepzero",
+ "claim_text": "Of the 285 Chandra Orion Ultradeep Project (COUP) X-ray sources that Getman et al. (2005, ApJS 160, 353) left without an optical or near-infrared counterpart, at least 20 still have no counterpart in the deep optical and infrared catalogues published since 2005, so a Roman Space Telescope counterpart search on them is worthwhile.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if 20 or more of the 285 unclassified COUP sources have no counterpart after matching; killed if fewer than 20 remain. A source has a counterpart if a catalogue source lies within r = max(1.0 arcsec, 3 x the COUP 1-sigma position error) of the COUP position and the chance-match probability P = 1 - exp(-pi r^2 Sigma) is below 0.05, where Sigma is that catalogue's source density within 60 arcsec of the COUP position. Catalogues: VISTA VISION (Meingast et al. 2016), VLT/HAWK-I (Drass et al. 2016), HST Orion Treasury (Robberto et al. 2013), HST WFC3-IR (Robberto et al. 2020), Spitzer Orion (Megeath et al. 2012/2016), Gaia DR3, and any published JWST NIRCam source table of the ONC; counterpart tables in later COUP papers count too. The 285 are read from the published COUP membership table, not from our own selection. Positional chance rate is checked by re-running the match with COUP positions shifted 10 arcsec in four directions; the count reported is after any match whose P is above 0.05 is dropped. Rules fixed in roman-day-one/PROTOCOL.md before the match is run.",
+ "method": "Download the COUP source and membership tables and the listed catalogues from VizieR or the survey archives; positional cross-match with the radius and chance-match rule above; count unmatched sources; repeat with shifted positions as a control.",
+ "evidence": [
+  "Getman et al. 2005 (ApJS 160, 353) classed 1,315 COUP sources as Orion members and left 285 unclassified: 51 lightly obscured and 234 heavily obscured with no optical or near-infrared counterpart, 159 of the latter argued to be background AGN by simulation",
+  "Deep near-infrared surveys of the ONC since 2005 (HAWK-I to Ks about 19, VISTA VISION, HST WFC3-IR, JWST NIRCam over about 82 square arcmin) reach well below the 2005 limits",
+  "Luhman (2024) matched JWST brown-dwarf candidates to COUP, including 3 sources COUP had classed as extragalactic"
+ ],
+ "prior_work": [
+  "Getman et al. 2005a, ApJS 160, 319 (COUP source list)",
+  "Getman et al. 2005b, ApJS 160, 353 (COUP membership)",
+  "Grosso et al. 2005, ApJS 160, 530 (COUP in BN-KL and OMC-1S)",
+  "Prisinzano et al. 2008, ApJ 677, 401 (UV to 8 micron counterparts of COUP protostars)",
+  "Luhman 2024, arXiv:2410.10406 (JWST brown-dwarf candidates with COUP counterparts)"
+ ],
+ "data_sources": [
+  "VizieR: COUP tables, VISION, HAWK-I, HST Treasury, Spitzer Orion",
+  "Gaia DR3 archive",
+  "JWST ONC source tables where published"
+ ]
+}

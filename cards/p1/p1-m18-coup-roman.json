@@ -1,0 +1,24 @@
+{
+ "claim_id": "p1-m18-coup-roman",
+ "claim_text": "Roman Space Telescope Wide Field Instrument commissioning images of the Orion Nebula (programmes 1083 and 1028, 8 October 2026) reveal at least 10 new secure counterparts to COUP X-ray sources that had no counterpart in any earlier optical or infrared catalogue, more than chance coincidence explains.",
+ "claim_type": "detection_method",
+ "measurable": "Run on the COUP sources still unmatched after the step-zero cross-match (card p1-m18-coup-stepzero). Passes if 10 or more have a Roman counterpart in F158 or F213 (5 sigma or better) within r = max(0.5 arcsec, 3 x the COUP 1-sigma position error) with chance-match probability below 0.05 from the local Roman source density within 60 arcsec, AND the count is at least 3 times the mean count from 20 controls with COUP positions shifted by 10 to 30 arcsec. Killed if either fails. The test is VOID (not killed) if the Roman files are not downloadable by 15 January 2027, or if the Orion images fail the usability checks (median stellar FWHM above 0.3 arcsec in F158, or median position residual against Gaia DR3 above 0.1 arcsec after a local fit). Method proof first: at least 95% of unsaturated COUP sources with published near-infrared counterparts must be recovered with median offset under 0.3 arcsec. Rules fixed in roman-day-one/PROTOCOL.md before any Roman pixel is opened.",
+ "method": "Source detection and aperture photometry on Roman L2 images covering the COUP field; astrometric tie to Gaia DR3; positional match to the unmatched COUP list with the chance-match rule; date-independent shifted-position controls.",
+ "evidence": [
+  "MAST lists 2,811 public Roman WFI imaging rows within 0.5 degrees of theta1 Ori C in five filters (F062, F106, F146, F158, F213), all from 8 October 2026; about 93 L2 images fall inside the COUP field (metadata census, 8 Dec 2026)",
+  "NASA says the Orion images were taken before Roman's guiding and focus were tuned, and that Roman is not scheduled to observe Orion again in its first years",
+  "NASA reports a surplus of background galaxies seen through the Orion cloud in the Roman image"
+ ],
+ "prior_work": [
+  "Getman et al. 2005b, ApJS 160, 353",
+  "Meingast et al. 2016, A&A 587, A153 (VISION)",
+  "Drass et al. 2016, MNRAS 461, 1734 (HAWK-I)",
+  "McCaughrean & Pearson 2023, arXiv:2310.03552 (JWST NIRCam ONC)",
+  "Luhman 2024, arXiv:2410.10406"
+ ],
+ "data_sources": [
+  "MAST: Roman WFI programmes 1083 and 1028",
+  "COUP tables (VizieR)",
+  "Gaia DR3"
+ ]
+}
