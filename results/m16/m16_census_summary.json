@@ -1,0 +1,123 @@
+{
+ "card": "p1-m16-glm-contamination",
+ "events": 11601,
+ "tips_usable": 4565,
+ "tips_unpropagable_at_epoch": 31,
+ "injection": {
+  "propagable": 4534,
+  "unpropagable_at_epoch": 31,
+  "n": 200,
+  "recovered_own": 200,
+  "recovery": 1.0,
+  "shift7_own": 0,
+  "shift7_rate": 0.0,
+  "pass": true
+ },
+ "census": {
+  "300": {
+   "matched": 30,
+   "controls": [
+    29,
+    28,
+    24,
+    30,
+    38,
+    34,
+    29,
+    23,
+    26,
+    33,
+    42,
+    16,
+    39,
+    22,
+    26,
+    29,
+    30,
+    31,
+    33,
+    26
+   ],
+   "unprop_checks": 115
+  },
+  "150": {
+   "matched": 16,
+   "controls": [
+    16,
+    9,
+    9,
+    11,
+    18,
+    13,
+    16,
+    11,
+    13,
+    19,
+    23,
+    7,
+    23,
+    12,
+    9,
+    14,
+    11,
+    12,
+    17,
+    13
+   ],
+   "unprop_checks": 115
+  },
+  "500": {
+   "matched": 50,
+   "controls": [
+    46,
+    45,
+    50,
+    41,
+    64,
+    53,
+    48,
+    52,
+    45,
+    59,
+    67,
+    39,
+    61,
+    36,
+    52,
+    55,
+    50,
+    51,
+    57,
+    39
+   ],
+   "unprop_checks": 115
+  }
+ },
+ "card_pass": false,
+ "post_hoc_tight": {
+  "tips": 4006,
+  "matched": 13,
+  "controls": [
+   13,
+   8,
+   11,
+   14,
+   16,
+   13,
+   9,
+   6,
+   15,
+   14,
+   12,
+   8,
+   13,
+   6,
+   9,
+   10,
+   11,
+   8,
+   13,
+   7
+  ]
+ }
+}
