@@ -1,0 +1,38 @@
+[
+ {
+  "ssn": "62878",
+  "label": "F9 Poland (Aerospace page: sightings ~03:45 UTC; \"western Poland\" only via source URL)",
+  "n": 226,
+  "pp": {
+   "EarthScope_IRIS": 71,
+   "ORFEUS_EIDA": 21,
+   "RaspberryShake": 134
+  }
+ },
+ {
+  "ssn": "62878",
+  "label": "F9 at GCAT Dest 5W 52N, 04:43 UTC",
+  "n": 358,
+  "pp": {
+   "EarthScope_IRIS": 74,
+   "RaspberryShake": 284
+  }
+ },
+ {
+  "ssn": "56873",
+  "label": "Shenzhou-15 OM, SoCal point (34.0,-118.0) from literature, not official",
+  "n": 5312,
+  "pp": {
+   "EarthScope_IRIS": 1597,
+   "NCEDC": 95,
+   "RaspberryShake": 160,
+   "SCEDC": 3460
+  }
+ },
+ {
+  "ssn": "56873",
+  "label": "Shenzhou-15 OM at GCAT Dest 148W 17N",
+  "n": 0,
+  "pp": {}
+ }
+]

@@ -1,0 +1,34 @@
+2026-12-08 access attempts (no station data obtained)
+- Claude Science compute (requests): service.iris.edu, aerospace.org, planet4589.org -> ProxyError, unreachable
+- Bash curl service.iris.edu -> proxy 403 connect_rejected (host not allowed)
+- WebFetch service.iris.edu FDSN -> robots_disallowed
+- WebFetch service.earthscope.org FDSN -> robots_disallowed
+- WebFetch service.geonet.org.nz FDSN -> robots_disallowed
+- WebFetch service.scedc.caltech.edu FDSN -> client_error
+- WebFetch planet4589.org GCAT satcat -> client_error
+- WebFetch aerospace.org/reentries -> only Oct 2026 Starlink/stage predictions, no mass or location fields
+- Not tried: NCEDC, ORFEUS-EIDA, AusPass, Raspberry Shake, ESA DISCOSweb, Space-Track
+
+=== 2026-12-08 rerun (hosts allowed) ===
+EarthScope_IRIS GET https://service.iris.edu/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> 200 13611824 bytes 2s
+SCEDC GET https://service.scedc.caltech.edu/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> 200 365132 bytes 7s
+NCEDC GET https://service.ncedc.org/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> 200 449455 bytes 8s
+ORFEUS_EIDA GET https://www.orfeus-eu.org/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> 200 234670 bytes 1s
+GeoNet GET https://service.geonet.org.nz/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> 400 293 bytes 2s
+GeoNet GET https://service.geonet.org.nz/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> 400 293 bytes 1s
+AusPass ERR http://auspass.edu.au:8080/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 HTTPConnectionPool(host='auspass.edu.au', port=8080): Max retries exceeded with url: /fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 (Caused by NewConnectionError(
+AusPass ERR http://auspass.edu.au:8080/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 HTTPConnectionPool(host='auspass.edu.au', port=8080): Max retries exceeded with url: /fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 (Caused by NewConnectionError(
+RaspberryShake GET https://data.raspberryshake.org/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> 200 3843902 bytes 15s
+GeoNet retry without includerestricted (param rejected 400): https://service.geonet.org.nz/fdsnws/station/1/query?level=station&format=text&nodata=404 -> saved stations_GeoNet.txt
+AusPass http://:8080 unreachable; https://auspass.edu.au/fdsnws/station/1/query?level=station&format=text&includerestricted=false&nodata=404 -> saved stations_AusPass.txt
+Provider station lists: restricted channels excluded via includerestricted=false (IRIS, SCEDC, NCEDC, EIDA, RaspberryShake, AusPass); GeoNet is all-open.
+aerospace CSV curl: https://aerospace.org/sites/default/files/2023-08/Reentry_History_Spreadsheet_08-25-23.csv -> 200 166776 bytes (raw/aerospace_hist.csv); covers to 2023-08-25 only
+NOTE: IRIS station list includes network SY (synthetic seismograms); excluded from all counts (first-pass counts that included SY were discarded).
+GCAT satcat: https://planet4589.org/space/gcat/tsv/cat/satcat.tsv -> 200, 19.3 MB (raw/gcat_satcat.tsv); GCAT cols doc raw/gcat_cols.html
+DISCOSweb: https://discosweb.esoc.esa.int/api/objects -> 401 (token needed, none used)
+Space-Track: NOT QUERIED (login required; no credentials available/used)
+ESA reentry pages: NOT QUERIED individually (no candidate matched an ESA-tracked land reentry)
+Aerospace via WebFetch (pages only; map images, little text): /reentries (list), /reentries/{47782,37159,62878,18748(fail),13067,15369,10970(fail),59227,44867,56873,58953,61573,39024,43101(fail),52087,49380,54156,51285,64054(fail),62805(fail)}; results quoted in REPORT
+ares.jsc.nasa.gov CZ-4C Minnesota page -> empty
+FDSN dataselect (R3): service.iris.edu/fdsnws/dataselect/1/query ... see raw/R3_waveform_requests.csv, waveforms in raw/waveforms/
+Scripts: /home/claude/m14/scripts/s1..s5

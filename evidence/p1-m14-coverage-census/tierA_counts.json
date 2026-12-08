@@ -1,0 +1,121 @@
+[
+ {
+  "ssn": "47782",
+  "obj": "Falcon 9 R/B (Falcon 9-108 Stage 2)",
+  "cospar": "2021-017BN",
+  "t": "2021-03-26T04:00:00",
+  "lat": 46.144935,
+  "lon": -121.765481,
+  "src": "Aerospace CSV Reentry_History_Spreadsheet_08-25-23 (sighting; recovery 47.21,-119.47 Grant Co. WA)",
+  "unc": "observed time given to the minute; Aerospace predicted window +/-2 h; sighting coordinate",
+  "notes": "Washington State Mar 2021 case",
+  "n": 953,
+  "pp": {
+   "EarthScope_IRIS": 805,
+   "NCEDC": 1,
+   "RaspberryShake": 77,
+   "SCEDC": 70
+  }
+ },
+ {
+  "ssn": "44799",
+  "obj": "SL-4 R/B (Soyuz-2-1v Blok-I)",
+  "cospar": "2019-079C",
+  "t": "2020-07-18T07:01:00",
+  "lat": 29.433643,
+  "lon": -98.517252,
+  "src": "Aerospace CSV (sighting lat/lon, location text blank)",
+  "unc": "observed time to the minute",
+  "notes": "GCAT Dest 101W 27N (differs ~330 km from Aerospace point)",
+  "n": 290,
+  "pp": {
+   "EarthScope_IRIS": 168,
+   "RaspberryShake": 32,
+   "SCEDC": 90
+  }
+ },
+ {
+  "ssn": "42071",
+  "obj": "Falcon 9 R/B (Falcon 9-031 Stage 2)",
+  "cospar": "2017-014B",
+  "t": "2022-02-06T07:30:00",
+  "lat": 22.89053,
+  "lon": -109.9167,
+  "src": "Aerospace CSV (sighting: Cabo San Lucas Mexico)",
+  "unc": "observed time to the minute; Aerospace prediction +/-4 h",
+  "notes": "",
+  "n": 21,
+  "pp": {
+   "EarthScope_IRIS": 15,
+   "RaspberryShake": 5,
+   "SCEDC": 1
+  }
+ },
+ {
+  "ssn": "48342",
+  "obj": "Dragon Resilience trunk debris",
+  "cospar": "2020-084B",
+  "t": "2022-07-08T21:05:00",
+  "lat": -36.5,
+  "lon": 148.8,
+  "src": "Aerospace CSV (sighting + recovery NSW Australia)",
+  "unc": "observed time to the minute",
+  "notes": "Dragon trunk: unpowered after jettison; \"uncontrolled\" is ambiguous (see REPORT); counted in strict-with-trunk tally",
+  "n": 76,
+  "pp": {
+   "AusPass": 1,
+   "EarthScope_IRIS": 57,
+   "RaspberryShake": 18
+  }
+ },
+ {
+  "ssn": "55840",
+  "obj": "Dragon Endurance 2 trunk debris",
+  "cospar": "2022-124B",
+  "t": "2023-04-27T08:52:00",
+  "lat": 38.3,
+  "lon": -107.2,
+  "src": "Aerospace CSV (sighting Southwestern CO)",
+  "unc": "observed time to the minute",
+  "notes": "Dragon trunk; same ambiguity",
+  "n": 361,
+  "pp": {
+   "EarthScope_IRIS": 293,
+   "RaspberryShake": 41,
+   "SCEDC": 27
+  }
+ },
+ {
+  "ssn": "59227",
+  "obj": "Dragon Endurance 3 trunk debris",
+  "cospar": "2024-042B?",
+  "t": "2024-05-21T20:37:00",
+  "lat": 35.532,
+  "lon": -82.837,
+  "src": "Aerospace page /reentries/59227 text: debris recovery \"Canton, North Carolina\" (coordinates = my geocode of the town)",
+  "unc": "Aerospace predicted time +/-1 h; place-name geocode (~10 km)",
+  "notes": "Dragon trunk; same ambiguity. Time is Aerospace prediction centre, GCAT 20:16",
+  "n": 294,
+  "pp": {
+   "EarthScope_IRIS": 155,
+   "RaspberryShake": 105,
+   "SCEDC": 34
+  }
+ },
+ {
+  "ssn": "58953",
+  "obj": "Axiom-3 trunk debris",
+  "cospar": "2024-014B",
+  "t": "2024-02-26T11:01:00",
+  "lat": 51.17,
+  "lon": -103.48,
+  "src": "Aerospace page /reentries/58953 text: debris recovery \"Ituna, Saskatchewan Canada\" (coordinates = my geocode)",
+  "unc": "Aerospace predicted time +/-1 h; place-name geocode",
+  "notes": "Dragon trunk; same ambiguity. GCAT time 11:17",
+  "n": 20,
+  "pp": {
+   "EarthScope_IRIS": 8,
+   "SCEDC": 12
+  }
+ }
+]

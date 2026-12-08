@@ -1,0 +1,18 @@
+name,ssn,t,kind,lat,lon,gcat_name,gcat_mass,gcat_dry,gcat_tot,gcat_status,n500,prov
+CZ-3B R/B,54231,2023-05-10 11:33:00,sighting,26.39,127.82,CZ-3B Y91 Stage 3,8400,2800,2800,R,7,"{'EarthScope_IRIS': 4, 'RaspberryShake': 3}"
+DRAGON ENDURANCE 2 DEB,55840,2023-04-27 08:52:00,sighting,38.3,-107.2,Dragon Trunk,2300,2300,0,R,361,"{'EarthScope_IRIS': 293, 'RaspberryShake': 41, 'SCEDC': 27}"
+KZ-1A R/B,55977,2023-03-23 08:35:00,sighting,28.0,-81.5,KZ-1A Y19 Stage 4,50,50,50,R,66,"{'EarthScope_IRIS': 9, 'RaspberryShake': 18, 'SCEDC': 39}"
+CZ-5B R/B,53240,2022-07-30 16:51:00,sighting,1.6,110.33,CZ-5B Y3 Stage 1,21600,21600,21600,R,3,{'EarthScope_IRIS': 3}
+CZ-5B R/B,53240,2022-07-30 16:51:00,recovery,0.77,110.47,CZ-5B Y3 Stage 1,21600,21600,21600,R,3,{'EarthScope_IRIS': 3}
+DRAGON RESILIENCE DEB,48342,2022-07-08 21:05:00,sighting,-36.5,148.8,Dragon Trunk,2300,2300,0,R,76,"{'AusPass': 1, 'EarthScope_IRIS': 57, 'RaspberryShake': 18}"
+DRAGON RESILIENCE DEB,48342,2022-07-08 21:05:00,recovery,-36.5,148.8,Dragon Trunk,2300,2300,0,R,76,"{'AusPass': 1, 'EarthScope_IRIS': 57, 'RaspberryShake': 18}"
+CZ-3B R/B,47614,2022-04-02 14:00:00,sighting,20.99,75.74,CZ-3B Y77 Stage 3,8400,2800,2800,R,2,{'SCEDC': 2}
+CZ-3B R/B,47614,2022-04-02 14:00:00,recovery,20.1322,79.6311,CZ-3B Y77 Stage 3,8400,2800,2800,R,0,{}
+Falcon 9 R/B,42071,2022-02-06 07:30:00,sighting,22.89053,-109.9167,Falcon 9-031 Stage 2,4000,4000,4000,R,21,"{'EarthScope_IRIS': 15, 'RaspberryShake': 5, 'SCEDC': 1}"
+STARLINK-2200,47414,2022-01-23 22:00:00,sighting,41.29704,-6.50434,Starlink 2200,260,248,260,R,24,"{'EarthScope_IRIS': 12, 'ORFEUS_EIDA': 2, 'RaspberryShake': 10}"
+COSMOS-2551,49127,2021-10-20 04:43:00,sighting,42.3,-84.95,Kosmos-2551,520,500,520,R,224,"{'EarthScope_IRIS': 168, 'RaspberryShake': 52, 'SCEDC': 4}"
+Falcon 9 R/B,47782,2021-03-26 04:00:00,sighting,46.144935,-121.765481,Falcon 9-108 Stage 2,4000,4000,4000,R,953,"{'EarthScope_IRIS': 805, 'NCEDC': 1, 'RaspberryShake': 77, 'SCEDC': 70}"
+Falcon 9 R/B,47782,2021-03-26 04:00:00,recovery,47.21,-119.47,Falcon 9-108 Stage 2,4000,4000,4000,R,904,"{'EarthScope_IRIS': 763, 'RaspberryShake': 84, 'SCEDC': 57}"
+Ariane 44L R/B,22032,2021-03-16 21:46:00,sighting,-4.587506,-45.420148,Ariane H10 V51,2100,1920,1920,E,1,{'RaspberryShake': 1}
+CZ-3B R/B,44710,2021-02-25 11:15:00,sighting,-26.157003,128.499126,CZ-3B Y61 Stage 3,8400,2800,2800,R,2,{'EarthScope_IRIS': 2}
+SL-4 R/B,44799,2020-07-18 07:01:00,sighting,29.433643,-98.517252,Soyuz-2-1v (N006) Blok-I,2350,2350,0,R,290,"{'EarthScope_IRIS': 168, 'RaspberryShake': 32, 'SCEDC': 90}"
