@@ -1,0 +1,18 @@
+{
+ "claim_id": "p1-m14-audit-novelty",
+ "claim_text": "No published work (journal, preprint, conference abstract or agency report, up to 8 December 2026) measures the error of official reentry predictions against an independent physical observation (seismic or infrasound ground truth) across 10 or more reentries.",
+ "claim_type": "novelty_claim",
+ "measurable": "Passes if a full novelty-sentinel search (NASA ADS, arXiv, Google Scholar, AGU/EGU/CTBTO SnT abstracts, Aerospace Corporation and ESA reports) finds no work that reports such an error distribution for 10 or more events; killed if any such work is found, including one in press or presented by Fernando, Charalambous or others.",
+ "method": "Novelty-sentinel in full on the exact question, with claim-level searches and reworded queries; check conference programmes and the authors' recent talks.",
+ "evidence": [
+  "Fernando and Charalambous (Science 2026) report one event in depth and say a few dozen more were tracked; their stated next step is an automated trajectory algorithm",
+  "Their CTBTO SnT 2025 poster says further work will use IMS seismic and infrasound stations in trajectory inversions",
+  "Official prediction error is described as common in interviews, without a published distribution"
+ ],
+ "prior_work": [
+  "Fernando & Charalambous 2026, Science 391:412",
+  "Fernando, CTBTO SnT2025 poster P2.2-062",
+  "Silber et al. 2023, Atmosphere 14:1473"
+ ],
+ "data_sources": ["NASA ADS", "arXiv", "Google Scholar", "AGU, EGU and CTBTO SnT abstract archives", "Aerospace Corporation and ESA publications"]
+}

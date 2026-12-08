@@ -1,0 +1,18 @@
+{
+ "claim_id": "p1-m15-sfd-novelty",
+ "claim_text": "No published work up to 8 December 2026 reports a size-frequency distribution of decameter (10 to 100 m) main-belt asteroids from JWST data at any sky location other than the TRAPPIST-1 field of Burdanov et al. (2025).",
+ "claim_type": "novelty_claim",
+ "measurable": "Passes if a full novelty-sentinel search (NASA ADS, arXiv, Google Scholar, DPS/EPSC/ACM abstracts, the de Wit and Burdanov groups' recent preprints) finds no such distribution from another JWST field; killed if one is found, including conference abstracts that give a size distribution.",
+ "method": "Novelty-sentinel in full on the exact question, with claim-level searches and reworded queries; check the authors' recent preprints and talks.",
+ "evidence": [
+  "Burdanov et al. 2025 report a size distribution with a break near 100 m from one MIRI field",
+  "Fuentes & Bommireddy (EPSC-DPS 2025) mined MIRI archive images to 2023 and report detections of sub-km and km-scale asteroids",
+  "A 2026 preprint applies group differencing to archival NIRCam imaging to find trailed small bodies"
+ ],
+ "prior_work": [
+  "Burdanov et al. 2025, Nature 638:74",
+  "Fuentes & Bommireddy, EPSC-DPS 2025-1532",
+  "arXiv:2609.27140"
+ ],
+ "data_sources": ["NASA ADS", "arXiv", "Google Scholar", "DPS, EPSC and ACM abstract archives"]
+}
