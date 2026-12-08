@@ -186,6 +186,20 @@ rate minus false-match rate, both over the same killed-case runs; reported besid
 or any killed-case run lacks a graded control), in `<runs>/grader_control/` (json, csv, and every prompt and reply). One hard cap
 (`--budget`, default 1.00 USD) covers all calls; it never touches the ledger.
 
+## Shadow arm (P4)
+The shadow arm is a second, rule-based probability computed from a lean check's own ranked objections. It makes no
+model calls and no network calls. For the top 5 objections (severity 1 to 5) it combines them into `p_obj`, then
+averages that with the official `p_kill` (fixed numbers in PROTOCOL.md, section P4). It never touches the official
+ledger: the official file is only read, and shadow entries go to their own hash-chained file, `ledger/shadow.jsonl`.
+An entry counts only if the claim has a registered, unresolved official forecast and the report's `p_kill` matches it.
+Otherwise it is refused, unless you pass `--replay`, which writes a labelled replay that is never scored.
+
+    killswarm shadow runs/<claim>/report.json            # [--replay] [--shadow-ledger ...] [--ledger ...]
+    killswarm shadow-score                               # Brier of p_shadow vs official p_kill on resolved claims
+    killswarm verify --ledger ledger/shadow.jsonl        # same chain check as the official ledger
+
+It is exploratory until 20 shadow-eligible claims have resolved; do not quote it as skill before then.
+
 ## Roadmap
 1. Grader control on calibration 1, before any claim about objection quality.
 2. Prospective checks (lean by default) with registered forecasts, toward P1's 20 resolved claims.

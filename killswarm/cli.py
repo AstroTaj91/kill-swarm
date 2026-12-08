@@ -1,5 +1,5 @@
 import argparse, csv, json, math, os
-from . import ledger, panel, score as sc
+from . import ledger, panel, shadow, score as sc
 
 DEFAULT_KILL_LOG = "data/kill_log.csv"
 # The calibration id map (neutral card ids such as C01 -> kill-log case ids). Every card it lists is a
@@ -20,7 +20,15 @@ def main(argv=None):
     a = s.add_parser("score"); a.add_argument("--source"); a.add_argument("--mode", default="prospective")
     a.add_argument("--seed", default=None, help="retrospective CSV that seeds the base rate (default data/kill_log.csv if it exists)")
     a = s.add_parser("baserate"); a.add_argument("csv")
-    s.add_parser("verify")
+    a = s.add_parser("verify"); a.add_argument("--ledger", default=argparse.SUPPRESS, help="ledger to verify (e.g. ledger/shadow.jsonl)")
+    a = s.add_parser("shadow", help="shadow arm (P4): objection-weighted p from a saved lean-check report.json")
+    a.add_argument("report"); a.add_argument("--replay", action="store_true",
+                   help="allow a claim with no open official forecast; written labelled replay=true, never scored")
+    a.add_argument("--shadow-ledger", default="ledger/shadow.jsonl")
+    a.add_argument("--ledger", default=argparse.SUPPRESS, help="official ledger (read only; default ledger/forecasts.jsonl)")
+    a = s.add_parser("shadow-score", help="shadow arm (P4): Brier of p_shadow vs official p_kill on resolved claims")
+    a.add_argument("--shadow-ledger", default="ledger/shadow.jsonl")
+    a.add_argument("--ledger", default=argparse.SUPPRESS, help="official ledger (read only; default ledger/forecasts.jsonl)")
     a = s.add_parser("panel", help="run the AI critic panel on a claim card")
     a.add_argument("card"); a.add_argument("--arm", choices=list(panel.ARMS), default="panel")
     a.add_argument("--critic-model", default="claude-haiku-5-5"); a.add_argument("--judge-model", default="claude-opus-5-5")
@@ -77,6 +85,8 @@ def main(argv=None):
         return _check(x)
     if x.cmd == "grader-control":
         return _grader_control(x)
+    if x.cmd in ("shadow", "shadow-score"):
+        return _shadow(x)
     if x.cmd == "register":
         if x.mode == "prospective":
             _refuse_retrospective(x.claim_id, [DEFAULT_KILL_LOG], [DEFAULT_ID_MAP])
@@ -91,6 +101,20 @@ def main(argv=None):
     else:
         out = {"intact": ledger.verify(x.ledger)}
     print(json.dumps(out, indent=1))
+
+def _shadow(x):
+    """P4 shadow arm. Reads the official ledger, writes only the shadow ledger. No model calls."""
+    try:
+        if x.cmd == "shadow":
+            out = shadow.record(x.report, x.shadow_ledger, x.ledger, replay=x.replay)
+        else:
+            out = shadow.shadow_score(x.ledger, x.shadow_ledger)
+    except (shadow.ShadowRefused, ValueError, OSError) as e:
+        raise SystemExit(f"shadow refused: {' '.join(str(e).split())}")
+    print(json.dumps(out, indent=1))
+    if x.cmd == "shadow-score":
+        print(shadow.P4_NOTE)
+    return out
 
 def _pool(path, claim_id):
     """Leave-one-out rows for this claim (see score.loo_pool); None if the file is missing."""
