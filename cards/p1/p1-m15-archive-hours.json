@@ -1,0 +1,20 @@
+{
+ "claim_id": "p1-m15-archive-hours",
+ "claim_text": "As of 8 December 2026 the public JWST archive (MAST) holds at least 20 hours of MIRI imaging observations taken as single undithered pointings of 1 hour or more, at ecliptic latitude within 10 degrees, outside the TRAPPIST-1 programmes, that are suitable for a synthetic-tracking search for main-belt asteroids.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if a MAST query, by the rules in this card, totals 20 hours or more of qualifying exposure time; killed if under 20 hours. A visit qualifies if (a) instrument MIRI in an imaging mode (full array or an imaging subarray, including imaging time-series), (b) the data are public on 8 December 2026, (c) the pointing is held without dithering for 1 hour or more of exposure within the visit, (d) the target's ecliptic latitude is within plus or minus 10 degrees, and (e) the target is not TRAPPIST-1. Hours are summed over qualifying visits; overlap with fields searched by Fuentes & Bommireddy (EPSC-DPS 2025-1532) is reported separately and does not change the pass mark.",
+ "method": "Query MAST (astroquery) for JWST MIRI imaging and imaging time-series observations; compute ecliptic latitude of each pointing; keep undithered visits of 1 hour or more; exclude TRAPPIST-1; sum exposure time.",
+ "evidence": [
+  "Burdanov et al. 2025 (Nature 638:74) found 8 known and 138 new main-belt asteroids by synthetic tracking in 93.5 hours of MIRI 15 micron TRAPPIST-1 data, a target 0.6 degrees from the ecliptic",
+  "Burdanov et al. state that undithered long stares are best suited and that JWST should find thousands more such asteroids",
+  "Many rocky-planet eclipse programmes use MIRI F1500W imaging time-series"
+ ],
+ "prior_work": [
+  "Burdanov et al. 2025, Nature 638:74, doi:10.1038/s41586-024-08480-z",
+  "Fuentes & Bommireddy, EPSC-DPS 2025-1532 (MIRI archive mining, March 2022 to October 2023, 29 programmes within 10 degrees of the ecliptic)"
+ ],
+ "data_sources": [
+  "MAST JWST archive",
+  "JPL Horizons and the MPC for ecliptic coordinates and known-object checks"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "claim_id": "p1-m14-coverage-census",
+ "claim_text": "At least 10 uncontrolled reentries of large artificial objects (mass at reentry of 1,000 kg or more) between 1 January 2018 and 30 November 2026 have an officially reported reentry location within 500 km of at least 20 openly available seismic or infrasound stations, so that an audit of official reentry predictions against seismic ground truth is feasible.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the census, run by the rules in this card, counts 10 or more qualifying reentries; killed if it counts fewer than 10. A reentry qualifies if (a) it was uncontrolled, (b) its mass at reentry is 1,000 kg or more according to the Aerospace Corporation reentry database, ESA DISCOSweb or McDowell's GCAT, (c) an official post-event reentry location (US Space Force / Space-Track, Aerospace Corporation or ESA) exists, and (d) at least 20 stations from open FDSN services (EarthScope/IRIS, SCEDC, NCEDC, ORFEUS-EIDA, GeoNet, AusPass, Raspberry Shake) with data in the reentry hour lie within 500 km of that location. Planned Starship and other test-flight breakups count only if uncontrolled.",
+ "method": "Compile reentries from the Aerospace Corporation reentry database, ESA reentry predictions and GCAT; take post-event reentry locations; query FDSN station services for stations operating at the reentry time within 500 km; count qualifying events.",
+ "evidence": [
+  "Fernando and Charalambous (Science 391:412, 2026) reconstructed the April 2024 Shenzhou-15 orbital module reentry from about 127 open seismic stations in southern California and Nevada",
+  "Press coverage (January 2026) says the same team used open seismic data on a few dozen other reentries, including three Starship test flights",
+  "Uncontrolled reentries of large objects average roughly one or more per week, but most end over ocean"
+ ],
+ "prior_work": [
+  "Fernando & Charalambous 2026, Science 391:412, doi:10.1126/science.adz4676",
+  "Silber et al. 2023, Atmosphere 14:1473 (infrasound and seismic records of sample return capsules)"
+ ],
+ "data_sources": [
+  "Aerospace Corporation reentry database",
+  "ESA DISCOSweb and reentry predictions",
+  "GCAT (J. McDowell)",
+  "FDSN station services: EarthScope/IRIS, SCEDC, NCEDC, ORFEUS-EIDA, GeoNet, AusPass, Raspberry Shake"
+ ]
+}
