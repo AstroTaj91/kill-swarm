@@ -1,0 +1,21 @@
+{
+ "claim_id": "p1-m16-novelty",
+ "claim_text": "No published work up to 8 December 2026 counts how many events in NASA's GLM bolide catalogue are reentries of artificial objects, or publishes a cross-match of that catalogue against satellite decay or TIP records.",
+ "claim_type": "novelty_claim",
+ "measurable": "Passes if a full novelty-sentinel search (NASA ADS, Google Scholar searched directly, arXiv, the neo-bolide website and its documentation, and papers and abstracts by the NASA Ames ATAP GLM team) finds no such count or cross-match; killed if one is found, including a conference abstract, a website field, label or vetting rule that identifies or removes artificial reentries across the catalogue. Single-event case studies of one reentry in GLM data do not kill it.",
+ "method": "novelty-sentinel with claim-level searches and citation chase of Smith et al. 2021 and Rumpf et al. 2019; read the bolide website's field definitions and documentation.",
+ "evidence": [
+  "Two scouting web searches on 8 Dec 2026 found no contamination count",
+  "A citing paper says the pipeline cannot currently distinguish asteroid impacts from artificial reentries"
+ ],
+ "prior_work": [
+  "Smith et al. 2021, arXiv:2106.09189",
+  "Rumpf et al. 2019, Sensors 19, 1008",
+  "Do, Brown & Vida 2026, AMOS (Global Meteor Network reentries, not GLM)",
+  "BLADE light-curve classifier for CNEOS, AJ 2025, arXiv:2506.16099"
+ ],
+ "data_sources": [
+  "NASA ADS, Google Scholar, arXiv, OpenAlex",
+  "neo-bolide.ndc.nasa.gov"
+ ]
+}

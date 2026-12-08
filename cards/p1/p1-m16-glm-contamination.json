@@ -1,0 +1,25 @@
+{
+ "claim_id": "p1-m16-glm-contamination",
+ "claim_text": "At least 20 events in NASA's public GLM bolide catalogue (neo-bolide.ndc.nasa.gov), dated 1 January 2018 to 30 November 2026, coincide with the final reentry of a catalogued artificial object, at a match count at least 3 times the count expected by chance.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if, by the rules in this card, 20 or more catalogue events are matched AND the matched count is at least 3 times the mean count from date-shifted controls; killed otherwise. An event is matched to an object if (a) the object has a final Space-Track TIP message (NEXT_REPORT 0) with a decay epoch between 1 Jan 2018 and 30 Nov 2026, (b) the event time lies within the TIP decay epoch plus or minus max(TIP WINDOW, 15) minutes, and (c) the event's reported latitude and longitude lie within 300 km of the object's ground track, computed with SGP4 from the object's last available element set and sampled from 20 minutes before to 20 minutes after the event time. Chance controls: shift every event time by plus or minus 3, 5, 7, 11, 13, 17, 19, 23, 29 and 31 days (20 shifts) and rerun the same match; the expected chance count is the mean over shifts. Each catalogue event counts at most once. The fraction matched (matched / all events in the date range) is reported but is not a pass mark. Space-Track data stay private; only derived values are published.",
+ "method": "Download the public event list from the NASA Ames GLM bolide website; pull final TIP messages and last element sets from Space-Track through the operator's own account; match by time window and ground-track distance; compute chance counts from date-shifted controls; method proof first on a known GLM-seen human reentry (Artemis II capsule, 10-11 April 2026) if it is in the catalogue or GLM L2 data.",
+ "evidence": [
+  "Smith et al. 2021 (arXiv:2106.09189) describe the automated GLM bolide pipeline and the public website",
+  "A paper citing the pipeline states that the algorithm cannot currently distinguish small asteroid impacts from reentries of artificial objects (seen as a ResearchGate snippet; source paper not identified)",
+  "Rumpf et al. 2019 (Sensors 19, 1008) include a space-debris reentry among their GLM examples",
+  "NOAA showed the Artemis II capsule reentry in GOES-18 GLM data (April 2026)",
+  "More than three intact satellites or rocket bodies reenter per day on average (ESA 2026 environment report, as quoted by KeepTrack)"
+ ],
+ "prior_work": [
+  "Jenniskens et al. 2018, Meteoritics & Planetary Science 53, 2445 (GLM detects bolides)",
+  "Rumpf et al. 2019, Sensors 19, 1008, doi:10.3390/s19051008",
+  "Smith et al. 2021, An Automated Bolide Detection Pipeline for GOES GLM, arXiv:2106.09189",
+  "Do, Brown & Vida 2026, AMOS, reentries in Global Meteor Network data (optical, not GLM)"
+ ],
+ "data_sources": [
+  "NASA Ames GLM bolide catalogue, neo-bolide.ndc.nasa.gov",
+  "Space-Track.org TIP messages and element sets (operator account; not redistributed)",
+  "GOES GLM Level 2 data (NOAA, public) for method proof"
+ ]
+}
