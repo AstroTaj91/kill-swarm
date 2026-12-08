@@ -7,8 +7,8 @@ EVEN = {c: 1 / len(ledger.CAUSES) for c in ledger.CAUSES}
 T = "2026-12-08T10:00:0%d+00:00"
 
 
-def rep(claim="c1", p_kill=0.5, sev=(5,), cause_probs=None):
-    return {"claim_id": claim, "p_kill": p_kill, "cause_probs": cause_probs or EVEN,
+def rep(claim="c1", p_kill=0.5, sev=(5,), cause_probs=None, registered=True):
+    return {"claim_id": claim, "p_kill": p_kill, "cause_probs": cause_probs or EVEN, "registered": registered,
             "objections": [{"text": f"o{i}", "cause": "statistics", "severity": s, "test": "t", "citations": []}
                            for i, s in enumerate(sev)]}
 
@@ -19,10 +19,16 @@ def env():
     return {"dir": d, "off": os.path.join(d, "forecasts.jsonl"), "sh": os.path.join(d, "shadow.jsonl")}
 
 
-def write_report(env, report, name="report.json"):
-    p = os.path.join(env["dir"], name)
+def write_report(env, report, name="report.json", card=None):
+    """Write a run folder: report.json (any name) and, as panel.py does, card.json beside it. The card defaults to
+    the one register() commits ({"claim_id": ...}); each report gets its own folder so cards do not collide."""
+    d = os.path.join(env["dir"], os.path.splitext(name)[0] + "_run")
+    os.makedirs(d, exist_ok=True)
+    p = os.path.join(d, "report.json")
     with open(p, "w") as f:
         json.dump(report, f)
+    with open(os.path.join(d, "card.json"), "w") as f:
+        json.dump(card if card is not None else {"claim_id": report.get("claim_id")}, f)
     return p
 
 
@@ -81,8 +87,8 @@ def test_top5_only():
 
 
 def test_refuses_without_objections_or_pkill():
-    with pytest.raises(shadow.ShadowRefused):
-        shadow.shadow_p(rep(sev=()))
+    r = shadow.shadow_p(rep(p_kill=0.4, sev=()))   # P4 formula as written: empty product = 1, p_obj = 0
+    assert r["p_obj"] == 0.0 and r["p_shadow"] == pytest.approx(0.2) and r["n_objections"] == 0
     with pytest.raises(shadow.ShadowRefused):
         shadow.shadow_p(rep(p_kill=None))
     with pytest.raises(shadow.ShadowRefused):
@@ -98,7 +104,7 @@ def test_refuses_without_objections_or_pkill():
 def test_record_writes_expected_entry(env):
     card = {"claim_id": "c1", "x": 1}
     register(env, p_kill=0.2, card=card)
-    p = write_report(env, rep(p_kill=0.2, sev=(5, 4, 3, 2, 1)))
+    p = write_report(env, rep(p_kill=0.2, sev=(5, 4, 3, 2, 1)), card=card)
     e = shadow.record(p, env["sh"], env["off"])
     assert e["kind"] == "shadow_forecast" and e["replay"] is False
     assert e["claim_id"] == "c1" and e["card_sha256"] == ledger.card_sha256(card)
@@ -112,7 +118,7 @@ def test_record_writes_expected_entry(env):
 def test_cause_probs_copied_from_official_not_report(env):
     official = {c: 0.0 for c in ledger.CAUSES}; official["prior_art"] = 1.0
     ledger.register(env["off"], "c1", "t", "novelty_claim", 0.5, official, when=T % 1, card={"a": 1})
-    e = shadow.record(write_report(env, rep()), env["sh"], env["off"])
+    e = shadow.record(write_report(env, rep(), card={"a": 1}), env["sh"], env["off"])
     assert e["cause_probs"] == official
 
 
@@ -151,7 +157,7 @@ def test_refuse_duplicate(env):
 def test_refuse_unusable_report_before_writing(env):
     register(env)
     with pytest.raises(shadow.ShadowRefused):
-        shadow.record(write_report(env, rep(sev=())), env["sh"], env["off"])
+        shadow.record(write_report(env, {"claim_id": "c1", "p_kill": 0.5, "registered": True}), env["sh"], env["off"])
     with pytest.raises(shadow.ShadowRefused):
         shadow.record(write_report(env, rep(p_kill=None)), env["sh"], env["off"], replay=True)
     assert not os.path.exists(env["sh"])
@@ -268,3 +274,46 @@ def test_cli_shadow_score_and_verify(env, capsys):
     with pytest.raises(SystemExit, match="no registered official forecast"):
         main(["shadow", write_report(env, rep("nope"), "n.json"), "--shadow-ledger", env["sh"],
               "--ledger", env["off"]])
+
+
+# ---- audit fixes (decisions 3, 4, 8) ----
+
+def test_new_entry_stores_official_hash_and_score_uses_it(env):
+    register(env, p_kill=0.5, when=T % 1)
+    off_hash = ledger.read(env["off"])[0]["hash"]
+    e = shadow.record(write_report(env, rep()), env["sh"], env["off"], when=T % 2)
+    assert e["official_hash"] == off_hash
+    ledger.resolve(env["off"], "c1", True, "other", when=T % 3)
+    s = shadow.shadow_score(env["off"], env["sh"])
+    assert s["n"] == 1 and s["pairing"] == {"c1": "official_hash"} and "official_source" in s
+
+
+def test_old_entry_without_official_hash_pairs_at_or_before(env):
+    register(env, p_kill=0.5, when=T % 1)
+    e = shadow.record(write_report(env, rep()), env["sh"], env["off"], when=T % 2)
+    # rebuild the shadow ledger the way the two real entries were written: no official_hash
+    body = {k: v for k, v in e.items() if k not in ("official_hash", "prev", "hash")}
+    os.remove(env["sh"]); os.remove(env["sh"] + ".head")
+    ledger._append(env["sh"], body)
+    ledger.resolve(env["off"], "c1", False, when=T % 3)
+    assert shadow.shadow_score(env["off"], env["sh"])["pairing"] == {"c1": "at_or_before"}
+
+
+def test_refuse_missing_card_json_and_unregistered_report(env):
+    register(env)
+    p = write_report(env, rep())
+    os.remove(os.path.join(os.path.dirname(p), "card.json"))
+    with pytest.raises(shadow.ShadowRefused, match="card.json"):
+        shadow.record(p, env["sh"], env["off"])
+    with pytest.raises(shadow.ShadowRefused, match="not marked registered"):
+        shadow.record(write_report(env, rep(registered=False), "u.json"), env["sh"], env["off"])
+    # a replay needs neither
+    assert shadow.record(p, env["sh"], env["off"], replay=True)["replay"] is True
+
+
+def test_score_refuses_bad_time_in_chained_entry(env):
+    register(env)
+    ledger._append(env["sh"], {"kind": "shadow_forecast", "claim_id": "c1", "replay": False,
+                               "p_shadow": 0.4, "time": "not a time"})
+    with pytest.raises(shadow.ShadowRefused):
+        shadow.shadow_score(env["off"], env["sh"])

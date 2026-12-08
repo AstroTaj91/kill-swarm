@@ -105,6 +105,9 @@ def main(argv=None):
 def _shadow(x):
     """P4 shadow arm. Reads the official ledger, writes only the shadow ledger. No model calls."""
     try:
+        if shadow._same_file(x.shadow_ledger, x.ledger):
+            raise shadow.ShadowRefused(f"--shadow-ledger {x.shadow_ledger} is the official ledger {x.ledger}; "
+                                       "shadow forecasts never go to the official ledger")
         if x.cmd == "shadow":
             out = shadow.record(x.report, x.shadow_ledger, x.ledger, replay=x.replay)
         else:

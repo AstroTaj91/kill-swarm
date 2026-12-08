@@ -198,6 +198,8 @@ Otherwise it is refused, unless you pass `--replay`, which writes a labelled rep
     killswarm shadow-score                               # Brier of p_shadow vs official p_kill on resolved claims
     killswarm verify --ledger ledger/shadow.jsonl        # same chain check as the official ledger
 
+The shadow ledger must not be the official ledger (refused, also through links or `..`). A non-replay entry needs a report marked `registered`, a `card.json` beside it that hashes to the official `card_sha256`, and a time at or after the official forecast and at most 10 minutes ahead of the clock; it stores `official_hash`. `shadow-score` verifies both ledgers and pairs each entry with its own official forecast. With no objections `p_obj` is 0, as P4 is written.
+
 It is exploratory until 20 shadow-eligible claims have resolved; do not quote it as skill before then.
 
 ## Roadmap
