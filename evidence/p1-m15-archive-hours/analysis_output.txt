@@ -1,0 +1,53 @@
+TRAPPIST-1 programmes public MIRI imaging all exposures h: 126.73 undithered h: 126.73
+program  subarray   filter
+1177     FULL       F1500W    21.79
+1279     FULL       F1280W    19.42
+2304     FULL       F1500W    12.84
+3077     BRIGHTSKY  F1500W    59.00
+5191     SUB256     F1280W    13.69
+S:  MIRI Imaging template |b|<= 10 -> h,visits (np.float64(7.62), np.int64(2))
+S:  MIRI Imaging template |b|<= 12 -> h,visits (np.float64(19.19), np.int64(5))
+S:  MIRI Imaging template |b|<= 15 -> h,visits (np.float64(19.19), np.int64(5))
+S:  MIRI Imaging template |b|<= 20 -> h,visits (np.float64(79.57), np.int64(16))
+S:  all MIR_IMAGE templates (incl MRS/NIRCam-prime parallel imaging) |b|<= 10 -> h,visits (np.float64(11.3), np.int64(4))
+S:  all MIR_IMAGE templates (incl MRS/NIRCam-prime parallel imaging) |b|<= 12 -> h,visits (np.float64(22.86), np.int64(7))
+S:  all MIR_IMAGE templates (incl MRS/NIRCam-prime parallel imaging) |b|<= 15 -> h,visits (np.float64(25.2), np.int64(9))
+S:  all MIR_IMAGE templates (incl MRS/NIRCam-prime parallel imaging) |b|<= 20 -> h,visits (np.float64(87.12), np.int64(21))
+embargoed undithered near-ecliptic visits:
+ none
+stricter per (visit,filter,subarray) >=1h: 7.6242455555555555
+mir_lyot public undithered |b|<=10 exposure hours (any visit length): 0.0 visit>=1h: 0.0
+mir_4qpm public undithered |b|<=10 exposure hours (any visit length): 13.72 visit>=1h: 8.91
+R1 public by 2023-10-31: 0.0  after: 7.624
+R1b by observation date <=2023-10-31: 0.0
+Context (|b|<=20, all lengths) hours: pre-2023-11-01 release 0.0 after 79.58
+R2 visit 3730006001 exposure-level EFFEXPTM h= 3.8121 | obs-level t_exptime: rows 0 naive sum h= 0.0 dedup-by-exposure h= 0.0
+R2 visit 3730007001 exposure-level EFFEXPTM h= 3.8121 | obs-level t_exptime: rows 0 naive sum h= 0.0 dedup-by-exposure h= 0.0
+R2 note: segmented TSO exposures list the full exposure t_exptime on every segment record (5 segments x 3.81 h in obs-level -> naive sum overcounts)
+field areas arcmin^2 (0.11"/px; FULL=74"x113"): {'FULL': 2.3228, 'BRIGHTSKY': 0.8811, 'SUB256': 0.2203, 'SUB128': 0.0551, 'SUB64': 0.0138}
+R3 hours by subarray (qualifying): {'SUB64': 7.624}
+R3 hours with field >=0.1 arcmin^2: 0
+R3 scaling vs TRAPPIST-1 (hours x area; TRAPPIST-1=93.5h x SUB256 = 20.6 h*arcmin2): SUB64 0.0051
+crude lat factor (Gaussian sigma 7 deg, b=5.59 vs 0.6): 0.73
+    program                 targprop  ecl_lat  ecl_lon  undith_h  n_exp subarrays filters    tso  max_visit_h  within10  qualifies
+16     6613          HIGHZODI-DOY117    0.095  127.544     0.012      3      FULL   F560W  False        0.004      True      False
+7      3730                HD-260655   -5.586   98.895     7.624      2     SUB64  F1500W   True        3.812      True       True
+13     3730                 TOI-1468   11.213   22.745    11.565      3    SUB256  F1500W   True        3.855     False      False
+5      3730                  GJ-3473  -16.764  122.047    13.538      4    SUB256  F1500W   True        3.384     False      False
+10     3730                 LHS-1140  -18.456    4.102    11.655      3    SUB256  F1500W   True        3.885     False      False
+20    12498                 LHS_1140  -18.457    4.102    35.191      4    SUB256  F1500W   True        8.930     False      False
+12     3730                 LTT-3780  -20.679  161.043     6.571      2    SUB256  F1500W   True        3.286     False      False
+14     6457                LP-791-18  -20.699  173.544    16.239      5    SUB256  F1500W   True        3.248     False      False
+18     9234               LTT_1445_A  -32.260   37.357    16.145      4     SUB64  F1500W   True       12.195     False      False
+22    12758               LTT_1445_A  -32.260   37.357     8.143      2     SUB64  F1500W   True        8.143     False      False
+6      3730                   GJ-357  -33.780  154.776     4.419      1     SUB64  F1500W   True        4.419     False      False
+2      1283  MDS.MIRI-DEEP-SURVEY-V5  -45.181   41.192     1.236     12      FULL   F560W  False        0.618     False      False
+15     6613                12MINZODY  -50.000  266.299     0.008      2      FULL   F560W  False        0.004     False      False
+4      3384                 V404-CYG   51.118  321.060     4.141      2    SUB256  F2100W   True        2.070     False      False
+19     9235                   GJ3929   54.210  225.113    25.011      5    SUB128  F1500W   True        6.176     False      False
+11     3730                 LHS-1478   55.858   72.761     6.416      2    SUB256  F1500W   True        3.208     False      False
+--- CORRECTION to R2 lines above (visit_id lost its leading zero; matching fixed in later cell) ---
+R2 visit 3730006001: exposure-level EFFEXPTM 3.8121 h; obs-level (calib_level=2) 2 segment rows, naive sum 7.6242 h, dedup-by-exposure 3.8121 h -> agree
+R2 visit 3730007001: same numbers -> agree
+Loose-reading sums (see sensitivity_*.csv): all MIR_IMAGE templates |b|<=10, visit>=1h = 11.2996 h; 4QPM coronagraphic undithered |b|<=10 visit>=1h = 8.9062 h; sum 20.206 h
+TRAPPIST-1 F1500W public hours 1177+2304+3077 = 21.79+12.84+59.00 = 93.63 h (vs Burdanov 93.5 h); F1280W 1279+5191 = 19.42+13.69 = 33.11 h

@@ -1,0 +1,7 @@
+Queries run via astroquery.mast.MastMissions(mission='jwst').query_criteria(instrume='MIRI', productLevel='1b', exp_type=X, limit=5000, offset paged)
+astroquery 0.4.12, astropy 8.0.3
+MIR_IMAGE pull completed (UTC): 2026-12-08T03:11:58+00:00 -> 54990 exposure rows (mast_miri_mir_image_exposures.csv)
+MIR_LYOT/MIR_4QPM pull (UTC): 2026-12-08T03:15:32.706083+00:00
+MIR_TACQ, MIR_LRS*, MIR_MRS, MIR_DARK/FLAT, MIR_CORONCAL not pulled (excluded by rule or calibration).
+
+Observations.query_criteria(obs_collection='JWST', instrument_name='MIRI/IMAGE*', calib_level=3 and 2) pulled UTC 2026-12-08T03:16:38.102823+00:00: 8275 and 2744 rows (observation-level, for R2)
