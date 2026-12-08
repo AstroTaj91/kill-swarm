@@ -88,3 +88,20 @@ Appended after an independent audit of v0.1.0 (tests/test_audit4.py), before any
 - **Report wording.** report.md and the issue comment say "Forecast (unvalidated, not registered)" unless the forecast was actually written to the ledger, and then "Registered forecast (unvalidated)".
 - **Issue runs only for owner-authored issues.** The `check-issue` workflow runs only when both the person who opened or labeled the issue and the issue's author are the repository owner. To check someone else's claim, the owner copies it into a new issue. Model output and error text are posted in a code block with mentions, links, images, HTML and issue references broken.
 - **Grader control.** The corrected killer-in-top-5 is the hit rate minus the false-match rate, both over the same killed-case runs (those whose control was graded), reported beside `false_match_rate_killed_runs`. It is not reported (null, with the reason) when the control was stopped by the budget or any killed-case run lacks a graded control. The derangement now finds a different-cause pairing whenever one exists.
+
+## P4. Shadow arm (8 Dec 2026, written before any shadow code or shadow forecast)
+**Why.** Calibration 1 and the first P1 resolutions show the lean check's objections often name the real killer while its p_kill does not move (Mission 15 archive hours: p_kill 0.20, killed; its objections 3 and 5 named the causes). P4 tests a fixed rule that turns the check's own objections into a probability, without touching P1.
+
+**What the shadow arm is.** A deterministic post-processor, no model calls, applied to the saved output of a registered lean check (report.json from the forecast run). For the top 5 ranked objections with severity s_i (integers 1 to 5):
+- p_obj = 1 − Π_i (1 − 0.06 · s_i)
+- p_shadow = 0.5 · p_kill(official) + 0.5 · p_obj, clipped to [0.05, 0.95].
+- Cause probabilities: the official cause_probs, unchanged.
+These constants are fixed here and are not tuned on any outcome. A later rule is a new amendment and a new arm name.
+
+**Isolation from P1.** Shadow forecasts go only to `ledger/shadow.jsonl`, its own hash chain, never to `ledger/forecasts.jsonl`. P1's 20-claim test, its stop rule and every official score are computed exactly as before. The shadow arm never changes an official forecast, card or resolution.
+
+**When a shadow forecast counts.** Only for a claim whose official forecast is registered and still unresolved when the shadow entry is committed (the commit time is the timestamp). Shadow entries for already-resolved claims may be computed as a replay, are labelled `replay`, and are never scored.
+
+**Scoring.** At 20 shadow-eligible resolved claims, report the Brier score of p_shadow and of the official p_kill on the same claims, with a paired bootstrap 95% interval of the difference. The shadow arm replaces the official arm only if it is better on that interval, by a new amendment. Before 20, results are exploratory and are not quoted as skill.
+
+**Deferred.** Quantity-first forecasting (an extra model call that estimates the measured quantity before comparing it to the pass mark) and a separate "feasibility" claim type need model calls or base-rate data; they are not part of this arm.
