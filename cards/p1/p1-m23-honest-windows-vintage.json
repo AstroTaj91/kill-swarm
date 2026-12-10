@@ -1,0 +1,25 @@
+{
+ "claim_id": "p1-m23-honest-windows-vintage",
+ "claim_text": "For uncontrolled reentries between 1 January 2018 and 30 November 2026 that have a usable Space-Track TIP history and archived NOAA SWPC forecasts, the median share of a fixed propagator's reentry-epoch miss that is due to forecast vintage error (the gap between running it with only forecast space-weather indices published before each TIP epoch and running it with hindsight observed indices) is at least 0.30.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if, by the rules in this card, at least 30 qualifying events are scored AND the median attributable share is at least 0.30 AND the lower end of its 95 percent bootstrap interval is above 0.10 AND a second independent propagator (NASA GMAT or Orekit) gives a median share within 0.15 of the first. Killed otherwise, including if the median is below 0.15, the interval lower end is 0 or less, fewer than 30 events qualify, or the two propagators disagree by more than 0.15. Share per event = |epoch(vintage run) - epoch(hindsight run)| divided by |epoch(vintage run) - final TIP decay epoch|, taken at the TIP message nearest 3 days before decay, with the object's ballistic coefficient fitted once on the elements available at that time and held fixed in both runs. The attribution is for a reproducible propagator, not the official operational model, and says nothing about the official model's own error. Raw Space-Track data stay private; only derived values are published.",
+ "method": "Pull TIP messages and element sets from Space-Track with the operator's own account. Pull archived SWPC 3-day, 27-day and daily forecast products from the NCEI archive and keep only what was issued before each TIP epoch. Propagate each object twice with the same drag model and fitted ballistic coefficient, once with vintage-locked forecast indices and once with observed indices. Compute the share per event, then the median with a bootstrap interval. Repeat with a second propagator. Method proof first: reproduce a published reentry prediction or a published atmospheric decay case.",
+ "evidence": [
+  "Parker et al. 2026 (Aerospace poster) separate forecast and model error for Swarm satellites in km over a 3-day orbit",
+  "arXiv:2601.02453 reports that solar forecasting dominates reentry error",
+  "arXiv:2505.13752 reports that Starlink reentry error grows with geomagnetic activity"
+ ],
+ "prior_work": [
+  "Parker et al. 2026, Aerospace poster, forecast versus model error for Swarm",
+  "Parker 2024, Space Weather, conjunction assessment under forecast drag error",
+  "Parker and Linares, arXiv:2406.08617",
+  "arXiv:2601.02453, arXiv:2505.13752",
+  "Naasz 2007; Pardini and Anselmo; Johnson 2008",
+  "Lefebvre 1991, comparison of final TIP windows with sightings"
+ ],
+ "data_sources": [
+  "Space-Track.org TIP messages and element sets (operator account; not redistributed)",
+  "NOAA SWPC forecast products via the NCEI archive (RSGA daily, 3-day, weekly 27-day outlook)",
+  "Observed indices (F10.7, Kp or ap) for the hindsight run"
+ ]
+}
