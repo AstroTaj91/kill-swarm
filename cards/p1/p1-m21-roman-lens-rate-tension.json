@@ -1,0 +1,24 @@
+{
+ "claim_id": "p1-m21-roman-lens-rate-tension",
+ "claim_text": "The microlensing event rate measured in Roman's commissioning images of the Galactic bulge differs from the SynthPop Roman-tuned forecast for the same fields and source cut by at least a factor of 2, at 3 sigma or more.",
+ "claim_type": "numerical_result",
+ "measurable": "Runs only if card p1-m21-roman-lens-census passes; VOID if that card is killed or void. The forecast is computed with the public SynthPop Roman-tuned model (arXiv:2603.12219) for the exact field centres, source magnitude cut (F146 brighter than 21 AB) and detection efficiency map from the census card, frozen in roman-day-one/PROTOCOL_M21.md before the measured rate is computed. Passes if measured/forecast is at least 2 or at most 0.5, AND the difference from 1 is at least 3 sigma including Poisson error, the injection-efficiency error, and a model spread taken as the range between SynthPop and the Koshimoto genulens model for the same fields. Killed otherwise.",
+ "method": "Rate from the census card's vetted events and efficiency map; forecast from SynthPop and genulens run on the same fields and cuts; compare with propagated errors.",
+ "evidence": [
+  "A SynthPop update reports that Galactic models perform poorly in the inner bulge and that inconsistencies remain within about 0.5 degrees of the Galactic plane",
+  "Ground optical surveys are limited to the outer bulge by extinction, so few rates are measured in the inner bulge",
+  "The Roman commissioning bulge fields lie near the Galactic Centre"
+ ],
+ "prior_work": [
+  "SynthPop Roman-tuned model, arXiv:2603.12219",
+  "Koshimoto et al. 2021 Galactic model (genulens)",
+  "Penny et al. 2019, ApJS 241, 3",
+  "Mroz et al. 2019, ApJS 244, 29 (OGLE-IV event rates)",
+  "PRIME first results, arXiv:2508.14474"
+ ],
+ "data_sources": [
+  "Outputs of card p1-m21-roman-lens-census",
+  "SynthPop (public code)",
+  "genulens (public code)"
+ ]
+}

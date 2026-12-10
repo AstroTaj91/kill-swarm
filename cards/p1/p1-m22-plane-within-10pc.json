@@ -1,0 +1,23 @@
+{
+ "claim_id": "p1-m22-plane-within-10pc",
+ "claim_text": "SPHEREx Data Release 1 spectra reveal at least one previously unknown T or Y brown dwarf within 10 parsecs at Galactic latitude between 2 and 10 degrees (either side of the plane).",
+ "claim_type": "candidate_object",
+ "measurable": "Same selection, vetting, method proof and VOID rules as card p1-m22-plane-cold-neighbour, with the distance rule changed to: spectrophotometric distance of 10 pc or less with 1-sigma upper bound of 12 pc or less, and the proper motion at least 300 mas per year or a parallax of at least 70 mas from any source at 3 sigma. Passes if at least one qualifies; killed if none does.",
+ "method": "As card p1-m22-plane-cold-neighbour, then the stricter distance and motion rule.",
+ "evidence": [
+  "SPHEREx DR1 (announced 12 Nov 2026) holds the first two all-sky surveys reprocessed",
+  "A blind SPHEREx search for cold brown dwarfs excluded |b| < 10 degrees (arXiv:2611.37777)",
+  "UGPS J0722-0540, a T dwarf at about 4 pc, was found in the Galactic plane in 2010"
+ ],
+ "prior_work": [
+  "Cepeda-Arroita & Rebolo 2026, arXiv:2611.37777",
+  "Kirkpatrick et al. 2024, ApJS (20 pc census)",
+  "Lucas et al. 2010, MNRAS 408, L56"
+ ],
+ "data_sources": [
+  "SPHEREx DR1",
+  "CatWISE2020, unTimely",
+  "Gaia DR4",
+  "Kirkpatrick et al. 2024 census table"
+ ]
+}

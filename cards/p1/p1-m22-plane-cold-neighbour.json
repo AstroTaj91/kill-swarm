@@ -1,0 +1,26 @@
+{
+ "claim_id": "p1-m22-plane-cold-neighbour",
+ "claim_text": "SPHEREx Data Release 1 spectra reveal at least one T5-to-Y brown dwarf within 20 parsecs at Galactic latitude between 2 and 10 degrees (either side of the plane) that is not in the published 20-parsec census or listed as a brown dwarf in SIMBAD.",
+ "claim_type": "candidate_object",
+ "measurable": "Passes if at least one source at 2 <= |b| < 10 degrees, absent from Kirkpatrick et al. 2024 (20 pc census) and not a brown dwarf in SIMBAD, has: a SPHEREx DR1 spectrum whose best-fit template is T5 or later with methane absorption at 3.3 microns detected at 5 sigma or more; a spectrophotometric distance of 20 pc or less with 1-sigma upper bound of 25 pc or less; a proper motion of at least 5 sigma in CatWISE2020 or unTimely; no Gaia DR4 counterpart brighter than G = 20 within 2 arcsec at the epoch-corrected position; and no other WISE W2 source within 12 arcsec brighter than 1 mag fainter than the candidate. Killed if none qualifies. VOID if method proof fails: recover at least 80% of known T5-Y dwarfs at 2 <= |b| < 10 degrees with W2 < 15 and types within 1 subtype. Rules fixed in the mission repo PROTOCOL.md before any low-latitude spectrum is opened.",
+ "method": "Select red WISE sources (W1-W2 >= 1.5, W2 < 16) at 2 <= |b| < 10 degrees; forced SPHEREx DR1 spectrophotometry at epoch-corrected positions; template fitting with T and Y standards and a methane index; distance from spectral type and W2; proper motion and Gaia vetoes; blend rule.",
+ "evidence": [
+  "SPHEREx DR1 (announced 12 Nov 2026) holds the first two all-sky surveys reprocessed, with an all-sky cube from 0.75 to 5 microns",
+  "A blind SPHEREx search for T5-Y dwarfs restricted to |b| > 10 degrees found several hundred new late-T and Y dwarfs (arXiv:2611.37777)",
+  "A very cool brown dwarf at about 4 pc was found in the Galactic plane in 2010 (UGPS J0722-0540)"
+ ],
+ "prior_work": [
+  "Cepeda-Arroita & Rebolo 2026, arXiv:2611.37777",
+  "Gagne et al. 2026, arXiv:2604.22012 (SPHEREx ultracool dwarf pipeline and library)",
+  "Rustamkulov et al. 2026, arXiv:2607.00543",
+  "Kirkpatrick et al. 2024, ApJS (20 pc census of L, T and Y dwarfs)",
+  "Lucas et al. 2010, MNRAS 408, L56 (UGPS J0722-0540)"
+ ],
+ "data_sources": [
+  "SPHEREx DR1 (IRSA, AWS open data)",
+  "CatWISE2020, unWISE, unTimely",
+  "Gaia DR4",
+  "SIMBAD",
+  "Kirkpatrick et al. 2024 census table"
+ ]
+}

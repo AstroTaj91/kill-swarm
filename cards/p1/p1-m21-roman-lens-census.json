@@ -1,0 +1,27 @@
+{
+ "claim_id": "p1-m21-roman-lens-census",
+ "claim_text": "Roman Space Telescope WFI commissioning images of the Galactic bulge (programme 1054 and the unlabelled bulge programme, 15 September to 12 October 2026) contain at least 20 microlensing events that survive vetting, enough to measure the event rate in those fields to 30% or better.",
+ "claim_type": "detection_method",
+ "measurable": "Passes if (1) 20 or more sources pass all vetting rules: a point-source point-lens fit improves chi-square by at least 100 over a constant-flux model; the brightness change is the same within 10% in every filter observed within 1 day of each other (applied where at least 2 filters exist at the same epoch); the change is seen on at least 2 different detectors or dither positions; no VSX, OGLE or VVV variable within 1 arcsec; no catalogued asteroid within 5 arcsec at any flagged epoch; AND (2) the pipeline recovers at least 80% of synthetic point-lens events injected into the real frames with peak magnification of at least 1.3 and Einstein time 1 to 100 days; AND (3) the resulting rate (events per source star per year, sources brighter than F146 = 21 AB) has a 1-sigma fractional error of 0.30 or less, counting Poisson and the injection-efficiency error. Killed if any of the three fails. VOID (not killed) if the Roman files cannot be downloaded by 15 January 2027, if no common filter has two epochs at least 10 days apart, or if the images fail usability checks (median stellar FWHM above 0.3 arcsec in F146, or median position residual against Gaia DR4 above 0.1 arcsec after a local fit). Method proof first: at least 60% of public 2026 KMTNet, OGLE, MOA or PRIME events inside the Roman footprint that were magnified by at least 0.3 mag during a Roman epoch must be recovered. Rules fixed in roman-day-one/PROTOCOL_M21.md before any bulge pixel is opened.",
+ "method": "Download only the bulge L2 frames; build reference images per filter and detector; difference imaging; select variable sources; fit point-source point-lens and variable-star models; vet with the rules above; inject synthetic events into the real frames for detection efficiency; cross-match with public ground-based 2026 event lists.",
+ "evidence": [
+  "MAST metadata census (8 Dec 2026): bulge fields at RA 266.9-268.4, Dec -28.4 to -29.9 have 68-77 L2 images each in all 8 WFI filters between 15 Sep and 12 Oct 2026, with 20-26 revisits 10-120 minutes apart",
+  "A public repository (scope-ml/roman) reports that MAST made Roman commissioning data public on 8 Dec 2026 and lists F146 bulge visits on 15 Sep and 29-30 Sep with up to 30 visits per sky cell",
+  "Published forecasts expect of order 10^4 microlensing events in the Roman Galactic Bulge Time Domain Survey over its prime mission",
+  "Roman's Galactic Bulge Time Domain Survey proper starts in spring 2027"
+ ],
+ "prior_work": [
+  "Penny et al. 2019, ApJS 241, 3 (Roman microlensing yield predictions)",
+  "Johnson et al. 2020, AJ 160, 123 (free-floating planet yields)",
+  "SynthPop Galactic model tuned for the Roman bulge survey, arXiv:2603.12219",
+  "PRIME first results, arXiv:2508.14474 (near-infrared microlensing toward the inner bulge)",
+  "R2-D2 Roman and Rubin synergies, arXiv:2202.12311"
+ ],
+ "data_sources": [
+  "MAST: Roman WFI commissioning programme 1054 and the unlabelled bulge programme (L2)",
+  "KMTNet, OGLE EWS, MOA and PRIME public 2026 event lists",
+  "VSX, OGLE variable catalogues, VVV",
+  "JPL Small-Body Database / MPC for asteroid positions",
+  "Gaia DR4"
+ ]
+}
