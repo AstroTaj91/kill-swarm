@@ -1,0 +1,25 @@
+{
+ "claim_id": "p1-m21-roman-lens-rate-vs-synthpop",
+ "claim_text": "The efficiency-corrected microlensing event rate measured in Roman's commissioning images of the Galactic bulge (programme 1054, sky cells with two F146 epochs 14 days apart) differs from the pinned SynthPop Roman-tuned forecast for the same cells and source cut by 3 sigma or more, counting measurement errors only.",
+ "claim_type": "numerical_result",
+ "measurable": "Runs only if card p1-m21-roman-lens-census passes; VOID if that card is killed or void. Rate = vetted events (census card rules) divided by (number of source stars with F146 brighter than 21 AB x detection efficiency x time). Detection efficiency comes from injection into the real frames, averaged over Einstein-time distributions published for bulge fields within 2 degrees of the plane; the spread between those distributions is part of the efficiency error. Forecast: SynthPop Roman-tuned model (arXiv:2603.12219), version pinned and configuration frozen in roman-day-one/PROTOCOL_M21.md before the measured rate is computed; mean of 10 seeds, seed scatter added to the error. Passes if |measured/forecast - 1| divided by sigma is at least 3, where sigma combines Poisson error, efficiency error and SynthPop seed scatter only. The SynthPop-genulens difference is reported separately and is not part of the test. Killed otherwise.",
+ "method": "Rate from the census card's vetted events and injection efficiency map; SynthPop run on the same sky cells and magnitude cut; compare with propagated measurement errors.",
+ "evidence": [
+  "MAST metadata: 44 sky cells (2.75 deg2, l -0.64 to +1.53, b -1.86 to -0.10) have F146 epochs on 15 Sep and 29-30 Sep 2026, with F087 and F213 at both epochs",
+  "A pre-data estimate from Penny et al. 2019 rates gives of order hundreds of events changing by at least 0.1 mag between the F146 epochs, with a wide range",
+  "The SynthPop update says near-infrared comparisons are limited by a lack of detection-efficiency characterization and that the model is weakest within about 0.5 deg of the plane",
+  "The only published near-infrared rates near the Galactic Centre are uncorrected lower limits (UKIRT, Wen et al. 2023)"
+ ],
+ "prior_work": [
+  "Huston et al. 2026, SynthPop Roman-tuned model, arXiv:2603.12219",
+  "Wen, Zang & Ma 2023, arXiv:2309.01477",
+  "Penny et al. 2019, ApJS 241, 3",
+  "Mroz et al. 2019, ApJS 244, 29",
+  "Koshimoto et al. 2021 (genulens)"
+ ],
+ "data_sources": [
+  "Outputs of card p1-m21-roman-lens-census",
+  "SynthPop (public code, pinned version)",
+  "genulens (public code), reported separately"
+ ]
+}

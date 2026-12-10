@@ -1,0 +1,27 @@
+{
+ "claim_id": "p1-m22-plane-cold-neighbour-matched-filter",
+ "claim_text": "A blind search of SPHEREx Data Release 1 using the published 3.8 to 5 micron matched-filter method finds at least one T5-to-Y brown dwarf within 20 parsecs at Galactic latitude between 2 and 10 degrees (either side) that is not in the published 20-parsec census or listed as a brown dwarf in SIMBAD.",
+ "claim_type": "candidate_object",
+ "measurable": "Passes if at least one source at 2 <= |b| < 10 degrees, absent from Kirkpatrick et al. 2024 and not a brown dwarf in SIMBAD, has: SPHEREx DR1 matched-filter S/N of at least 10 over 3.8 to 5 microns following Cepeda-Arroita & Rebolo 2026 (arXiv:2611.37777), with robust S/N from blank positions; a best-fit T5 or later template beating the best M, L, giant and YSO template by delta chi-square of at least 25; a spectrophotometric distance of 20 pc or less with 1-sigma upper bound of 25 pc or less (absolute W2 relation and scatter from Kirkpatrick et al.); a proper motion of at least 5 sigma in CatWISE2020 or unTimely; no Gaia DR4 counterpart brighter than G = 20 within 2 arcsec at the epoch-corrected position; and no other WISE W2 source within 12 arcsec brighter than 1 mag fainter than the candidate. Killed if none qualifies. VOID if method proof fails: recover at least 80% of known T5-Y dwarfs at 2 <= |b| < 10 degrees with W2 < 15.5, with type within 1.5 subtypes. Rules fixed in kill-swarm prereg/PROTOCOL_M22.md before any low-latitude spectrum is opened.",
+ "method": "Red WISE parent sample (W1-W2 >= 1.5, W2 < 16.5) at 2 <= |b| < 10 degrees; forced SPHEREx DR1 photometry with neighbour modelling; 3.8-5 micron matched filter; template fit; distance, motion, Gaia and blend vetoes; literature check per object.",
+ "evidence": [
+  "SPHEREx DR1 (announced 12 Nov 2026) holds the first two all-sky surveys reprocessed",
+  "A blind SPHEREx T5-Y search with this method restricted to |b| > 10 degrees reports 92% recovery of known T5-Y dwarfs in its selection (arXiv:2611.37777)",
+  "Kirkpatrick et al. 2021 report fewer T and Y dwarfs toward the Galactic plane than expected, attributed to source confusion",
+  "A pre-data estimate from the Kirkpatrick et al. 2024 space density and plane correction factors gives a few to about 16 T5-Y dwarfs within 20 pc possibly missing in this band"
+ ],
+ "prior_work": [
+  "Cepeda-Arroita & Rebolo 2026, arXiv:2611.37777",
+  "Kirkpatrick et al. 2021, ApJS 253, 7 (arXiv:2011.11616)",
+  "Kirkpatrick et al. 2024, ApJS 271, 55",
+  "Meisner et al. 2026, arXiv:2608.00046 (SMDET-1)",
+  "Gagne et al. 2026, arXiv:2604.22012"
+ ],
+ "data_sources": [
+  "SPHEREx DR1 (IRSA, AWS open data)",
+  "CatWISE2020, unWISE, unTimely",
+  "Gaia DR4",
+  "SIMBAD",
+  "Kirkpatrick et al. 2024 census table"
+ ]
+}
