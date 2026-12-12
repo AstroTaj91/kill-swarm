@@ -15,7 +15,8 @@ def main(argv=None):
     a.add_argument("--type", required=True); a.add_argument("--p-kill", type=float, required=True)
     a.add_argument("--causes", default="{}", help='JSON, e.g. {"prior_art":0.6,"other":0.4}')
     a.add_argument("--source", default="human"); a.add_argument("--mode", default="prospective")
-    a = s.add_parser("resolve"); a.add_argument("claim_id"); a.add_argument("--killed", choices=["yes", "no"], required=True)
+    a = s.add_parser("resolve"); a.add_argument("claim_id"); a.add_argument("--killed", choices=["yes", "no", "void"], required=True,
+                                                    help="void: the card's own VOID rule applied (not scored; needs --evidence)")
     a.add_argument("--cause"); a.add_argument("--evidence", default="")
     a = s.add_parser("score"); a.add_argument("--source"); a.add_argument("--mode", default="prospective")
     a.add_argument("--seed", default=None, help="retrospective CSV that seeds the base rate (default data/kill_log.csv if it exists)")
@@ -82,7 +83,7 @@ def main(argv=None):
             _refuse_retrospective(x.claim_id, [DEFAULT_KILL_LOG], [DEFAULT_ID_MAP])
         out = ledger.register(x.ledger, x.claim_id, x.text, x.type, x.p_kill, json.loads(x.causes), x.source, x.mode)
     elif x.cmd == "resolve":
-        out = ledger.resolve(x.ledger, x.claim_id, x.killed == "yes", x.cause, x.evidence)
+        out = ledger.resolve(x.ledger, x.claim_id, x.killed == "yes", x.cause, x.evidence, void=x.killed == "void")
     elif x.cmd == "score":
         seed = x.seed if x.seed else (DEFAULT_KILL_LOG if os.path.exists(DEFAULT_KILL_LOG) else None)
         out = sc.score(x.ledger, x.source, x.mode, seed_csv=seed)

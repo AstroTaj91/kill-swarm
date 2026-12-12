@@ -77,7 +77,8 @@ def score(path, source=None, mode="prospective", prior=0.5, seed_csv=None):
     running base rate starts from its retrospective cases resolved before each forecast's
     resolution (cases with no resolved date are left out; the claim's own row is left out)."""
     entries = ledger.read(path)
-    res = {e["claim_id"]: e for e in entries if e["kind"] == "resolution"}
+    # Void resolutions (the card's own VOID rule applied) are neither kills nor survivals: never scored.
+    res = {e["claim_id"]: e for e in entries if e["kind"] == "resolution" and not e.get("void")}
     seed = load_seed(seed_csv) if seed_csv else []
     latest = {}
     for e in entries:
@@ -111,9 +112,10 @@ def score(path, source=None, mode="prospective", prior=0.5, seed_csv=None):
     baseline = (f"running base rate seeded with {seed_csv} (only cases resolved before each resolution) "
                 "plus earlier ledger resolutions" if seed_csv else
                 "running base rate from earlier ledger resolutions only (no seed)")
+    voided = sum(1 for e in entries if e["kind"] == "resolution" and e.get("void"))
     if n == 0:
-        return {"n": 0, "baseline": baseline}
+        return {"n": 0, "voided": voided, "baseline": baseline}
     out = {"n": n, "brier": bs / n, "brier_base_rate": bs_base / n,
-           "kills": kills, "top_cause_hits": cause_hits, "baseline": baseline}
+           "kills": kills, "top_cause_hits": cause_hits, "voided": voided, "baseline": baseline}
     out["skill_vs_base_rate"] = 1 - out["brier"] / out["brier_base_rate"] if bs_base else None
     return out

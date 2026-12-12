@@ -146,7 +146,17 @@ def register(path, claim_id, claim_text, claim_type, p_kill, cause_probs,
         entry["card_sha256"] = card_sha256(card)
     return _append(path, entry)
 
-def resolve(path, claim_id, killed, cause=None, evidence="", when=None):
+def resolve(path, claim_id, killed, cause=None, evidence="", when=None, void=False):
+    """Record an outcome. void=True closes a claim whose own card says it is VOID (for example the data
+    failed the card's usability rule): neither killed nor survived. A void resolution blocks later
+    forecasts like any resolution, and scoring leaves it out (score.score)."""
+    if void:
+        if killed:
+            raise ValueError("a void resolution cannot also be killed")
+        if cause is not None:
+            raise ValueError("a void resolution takes no cause")
+        if not str(evidence).strip():
+            raise ValueError("a void resolution needs evidence (which VOID rule of the card applied, and why)")
     if killed and cause not in CAUSES:
         raise ValueError(f"cause must be one of {CAUSES}")
     entries = read(path)
@@ -165,6 +175,8 @@ def resolve(path, claim_id, killed, cause=None, evidence="", when=None):
                 continue
             if t < ft:
                 raise ValueError(f"time {when} is earlier than the forecast for {claim_id} ({e['time']})")
-    return _append(path, {"kind": "resolution", "claim_id": claim_id, "killed": bool(killed),
-                          "cause": cause if killed else None, "evidence": evidence,
-                          "time": when})
+    entry = {"kind": "resolution", "claim_id": claim_id, "killed": bool(killed),
+             "cause": cause if killed else None, "evidence": evidence, "time": when}
+    if void:
+        entry["void"] = True
+    return _append(path, entry)

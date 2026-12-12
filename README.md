@@ -59,7 +59,8 @@ reported usage.
 
 ## What it does
 Before a result is known, register a forecast: the chance the claim dies and the likely cause.
-When the outcome is known, resolve it. The ledger is append-only and hash-chained; the public
+When the outcome is known, resolve it (`--killed yes`, `no`, or `void` when the card's own VOID rule applied;
+a void resolution needs `--evidence`, closes the claim, and is never scored). The ledger is append-only and hash-chained; the public
 timestamp is the git commit that adds the line. Scoring compares forecasts with the base rate alone.
 Times must be ISO 8601 with a UTC offset; a new forecast may not be dated before the previous entry;
 every cause probability must be between 0 and 1. The ledger refuses any write while `verify` fails,
