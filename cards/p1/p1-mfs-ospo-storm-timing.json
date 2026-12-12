@@ -1,0 +1,27 @@
+{
+ "claim_id": "p1-mfs-ospo-storm-timing",
+ "claim_text": "Spacecraft-side unplanned anomaly notices in NOAA OSPO's public Satellite Alert Messages (1 Jan 2019 to 30 Nov 2026), which state no cause, start within 0 to 3 days after a geomagnetic storm day (Kp >= 6-) or a solar proton event day (GOES >10 MeV flux >= 10 pfu) at least 1.5 times as often as date-shuffled controls.",
+ "claim_type": "numerical_result",
+ "measurable": "Event list: every OSPO Satellite Alert Message in the window tagged spacecraft-side by the fixed rule in the mission protocol (names a satellite or on-board instrument anomaly, safe hold or safe mode, on-board reboot or reset, instrument off or outage, attitude or power anomaly; excludes ground stations, networks, product processing or distribution, planned activities and calibration; follow-up notices about the same satellite and instrument within 24 h merged into one event). Storm and proton days from NASA OMNI hourly data (Kp, >10 MeV proton flux). Exposed day = 0 to 3 days after any storm or proton day. Statistic = share of events on exposed days; null = 10,000 block shuffles moving each event by a uniform random offset within +/-30 days. Passes if at least 30 events, enrichment (observed share / mean null share) >= 1.5 and one-sided permutation p < 0.01. Killed if enrichment < 1.5 or p >= 0.01. Void if fewer than 30 events, or if OSPO or OMNI data cannot be obtained, or if prior use of OSPO alert messages for this test is found.",
+ "method": "Pull all monthly OSPO Satellite Alert Message pages for the window, parse each notice (time, satellite, text), tag spacecraft-side events by the fixed rule (two independent taggers, disagreements resolved by the stricter reading and reported), merge follow-ups, build storm and proton days from OMNI, then run the exposed-day share test with the +/-30 day block-shuffle null. Secondary (reported, not part of pass or kill): the same test on ambiguous 'data loss' notices, on Kp >= 6- alone and on proton days alone, and the share of notices that name a cause.",
+ "evidence": [
+  "Public anomaly reports used in earlier studies (news lists) often carry a cause that the reporter assigned, which can create a storm link through reporting alone",
+  "A spot check of one month of OSPO alert messages (August 2024) showed about 100 unplanned outage, anomaly or data-loss notices among about 320 messages, none of which named a cause; many concern ground systems or products rather than spacecraft",
+  "Studies of GOES-16/17 on-board SpaceWire anomaly logs (2016-2022) report links to solar wind and geomagnetic conditions",
+  "OSPO notices cover a mixed fleet: GOES (geostationary), and polar-orbiting NOAA, Metop, DMSP, JPSS and partner satellites"
+ ],
+ "prior_work": [
+  "Choi et al. 2011, Space Weather 9, S06001: GEO anomalies from the Satellite News Digest vs Kp, 1997-2009",
+  "Ferguson, Worden and Hastings 2015, IEEE Trans. Plasma Sci. 43: news-listed anomaly counts vs days with Kp >= 6",
+  "Buitrago-Leiva et al. 2024, Aerospace 11, 924: LEO and GEO anomalies 2010-2022 vs space radiation",
+  "Lohmeyer and Cahoy 2013, Space Weather 11: random-date Monte Carlo baseline for Inmarsat anomalies",
+  "Dorman, Iucci et al. 2005: anomaly counts around storm onsets and proton events, 1971-1999",
+  "Rodriguez et al. 2025, Space Weather 23: superposed epoch of GOES SpaceWire anomalies",
+  "Li et al. 2026, Aerospace 13, 581: case-control of GOES-16/17 anomaly timestamps vs OMNI",
+  "Mazur and O'Brien 2012 comment on news-based anomaly populations"
+ ],
+ "data_sources": [
+  "NOAA OSPO Satellite Alert Messages, monthly archive pages (ospo.noaa.gov/data/messages)",
+  "NASA OMNI hourly data (spdf.gsfc.nasa.gov): Kp and NOAA GOES >10 MeV proton flux"
+ ]
+}
