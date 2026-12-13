@@ -1,0 +1,22 @@
+{
+ "claim_id": "p1-elevator-crossing-method-proof",
+ "claim_text": "For a 100,000 km equatorial space elevator tether, the number of catalogued objects whose orbits possibly cross the tether line over one year depends on the anchor longitude by more than the snapshot and year-to-year spread, so the choice of anchor longitude changes how many active satellites would face a new crossing constraint.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if all three hold: (1) a brute-force crossing counter agrees within 5% with an independent analytic count on a planted synthetic population of circular equatorial and inclined orbits; (2) our whole-tether crossing rate matches a published ISEC 2010 or Alpha Technology 2002 rate within a factor of 3 after matching their debris size and tether width assumptions (void, not passed, if their inputs cannot be matched); (3) the per-longitude crossing count on the OTC catalogue snapshot (19,610 objects, fetched 9 Dec 2026) varies across longitude by more than 3 times the year-to-year and propagation spread. Killed if a published study already gives per-longitude crossing counts against a recent catalogue, if the counts are flat across longitude within noise, if mark (1) fails, or if the snapshot cannot be re-fetched or its licence blocks publishing derived counts. Geometric crossings only, called possible; no collision probability.",
+ "method": "Propagate every object in the catalogue snapshot for one year, count passes through the tether line (equatorial, 100,000 km, anchored at longitude L) for a grid of anchor longitudes, and split the objects by orbit shell (LEO, MEO, GEO and above) and by active versus debris. Prove the counter first on a planted synthetic population with a known answer. Label results T0 now and T1 at most after a run. Disclose AI help (Claude, Anthropic).",
+ "evidence": [
+  "The Tether Kit counterweight and cable model reproduces its own table to within 0.1% (13 Dec 2026), so the tether geometry is fixed by the 100,000 km apex design",
+  "The OTC catalogue snapshot of 19,610 objects was fetched 9 Dec 2026 and is already in hand",
+  "ISEC reports state that collision probability is linear in the number of debris objects within a 100,000 km by 1 m tether volume"
+ ],
+ "prior_work": [
+  "Alpha Technology 2002, Tether Impact Rate Simulation and Prediction with Orbiting Satellites (NASA contract, NTRS 20020033946)",
+  "ISEC 2010, Space Elevator Survivability, Space Debris Mitigation",
+  "ISEC Position Paper 2020-1, Today's Space Elevator Assured Survivability Approach for Space Debris",
+  "Gittins, Southampton thesis, The Interaction Between Space Tether Systems and the Orbital Space Debris Environment (TRAP tool)",
+  "Gassend, A Review of ERA5 Equatorial Wind Data and Impact on a Space Elevator (arXiv 2609.14853), which picks anchor regions from wind and lightning only"
+ ],
+ "data_sources": [
+  "OTC Operator gp.json catalogue snapshot, 19,610 objects, fetched 9 Dec 2026"
+ ]
+}
