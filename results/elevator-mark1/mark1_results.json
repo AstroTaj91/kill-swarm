@@ -1,0 +1,158 @@
+{
+ "main_L37_dth0.003": {
+  "LEO-inc": {
+   "n": 600,
+   "brute": 528,
+   "analytic": 528,
+   "exact_match_frac": 1.0
+  },
+  "LEO-equ": {
+   "n": 60,
+   "brute": 47718,
+   "analytic": 47718,
+   "exact_match_frac": 1.0
+  },
+  "MEO-inc": {
+   "n": 3500,
+   "brute": 354,
+   "analytic": 354,
+   "exact_match_frac": 1.0
+  },
+  "MEO-equ": {
+   "n": 200,
+   "brute": 39399,
+   "analytic": 39399,
+   "exact_match_frac": 1.0
+  },
+  "HIGH-inc": {
+   "n": 20000,
+   "brute": 205,
+   "analytic": 205,
+   "exact_match_frac": 1.0
+  },
+  "HIGH-equ": {
+   "n": 300,
+   "brute": 18435,
+   "analytic": 18435,
+   "exact_match_frac": 1.0
+  },
+  "GEO-eq-equ": {
+   "n": 150,
+   "brute": 8215,
+   "analytic": 8215,
+   "exact_match_frac": 1.0
+  },
+  "ALL-inc": {
+   "brute": 1087,
+   "analytic": 1087
+  },
+  "ALL-equ": {
+   "brute": 113767,
+   "analytic": 113767
+  }
+ },
+ "half_L37_dth0.0015": {
+  "LEO-inc": {
+   "n": 600,
+   "brute": 528,
+   "analytic": 528,
+   "exact_match_frac": 1.0
+  },
+  "LEO-equ": {
+   "n": 60,
+   "brute": 47718,
+   "analytic": 47718,
+   "exact_match_frac": 1.0
+  },
+  "MEO-inc": {
+   "n": 3500,
+   "brute": 354,
+   "analytic": 354,
+   "exact_match_frac": 1.0
+  },
+  "MEO-equ": {
+   "n": 200,
+   "brute": 39399,
+   "analytic": 39399,
+   "exact_match_frac": 1.0
+  },
+  "HIGH-inc": {
+   "n": 20000,
+   "brute": 205,
+   "analytic": 205,
+   "exact_match_frac": 1.0
+  },
+  "HIGH-equ": {
+   "n": 300,
+   "brute": 18435,
+   "analytic": 18435,
+   "exact_match_frac": 1.0
+  },
+  "GEO-eq-equ": {
+   "n": 150,
+   "brute": 8215,
+   "analytic": 8215,
+   "exact_match_frac": 1.0
+  },
+  "ALL-inc": {
+   "brute": 1087,
+   "analytic": 1087
+  },
+  "ALL-equ": {
+   "brute": 113767,
+   "analytic": 113767
+  }
+ },
+ "robust_L250_dth0.003": {
+  "LEO-inc": {
+   "n": 600,
+   "brute": 563,
+   "analytic": 563,
+   "exact_match_frac": 1.0
+  },
+  "LEO-equ": {
+   "n": 60,
+   "brute": 47711,
+   "analytic": 47711,
+   "exact_match_frac": 1.0
+  },
+  "MEO-inc": {
+   "n": 3500,
+   "brute": 336,
+   "analytic": 336,
+   "exact_match_frac": 1.0
+  },
+  "MEO-equ": {
+   "n": 200,
+   "brute": 39421,
+   "analytic": 39421,
+   "exact_match_frac": 1.0
+  },
+  "HIGH-inc": {
+   "n": 20000,
+   "brute": 214,
+   "analytic": 214,
+   "exact_match_frac": 1.0
+  },
+  "HIGH-equ": {
+   "n": 300,
+   "brute": 18460,
+   "analytic": 18460,
+   "exact_match_frac": 1.0
+  },
+  "GEO-eq-equ": {
+   "n": 150,
+   "brute": 8223,
+   "analytic": 8223,
+   "exact_match_frac": 1.0
+  },
+  "ALL-inc": {
+   "brute": 1113,
+   "analytic": 1113
+  },
+  "ALL-equ": {
+   "brute": 113815,
+   "analytic": 113815
+  }
+ }
+}
