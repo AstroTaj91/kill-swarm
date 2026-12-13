@@ -1,0 +1,34 @@
+    0.0s rows 19610 sha256 f9bb0e19c131083ae8be75e7586c4317c38a94ae64f89a55214c5a7750aa213c fetchedAt 2026-12-09T21:10:39Z
+    0.0s prefilter: kept 749 skipped 18861 (zero crossings, kept in denominator)
+    2.2s frame check: GEO-radius objects 531 median half-day longitude excursion (deg) 0.05 share under 5 deg 0.981
+    6.6s dt 10.0 chunk 1 of 61 cands so far 257
+   50.3s dt 10.0 chunk 11 of 61 cands so far 3872
+   93.2s dt 10.0 chunk 21 of 61 cands so far 7011
+  136.4s dt 10.0 chunk 31 of 61 cands so far 9530
+  179.6s dt 10.0 chunk 41 of 61 cands so far 11974
+  222.1s dt 10.0 chunk 51 of 61 cands so far 13391
+  261.4s dt 10.0 chunk 61 of 61 cands so far 14607
+  261.4s main run done. dropped by SGP4 error: 0 candidates refined 14607
+  261.4s totals 10km by longitude [7, 20, 17, 10, 10, 22, 8, 9, 32, 1, 7, 15, 3, 12, 33, 22, 5, 8, 38, 2, 2, 15, 2, 7, 5, 61, 6, 1, 0, 23, 2, 4, 4, 11, 2, 29]
+  261.4s totals 5km [5, 6, 7, 5, 2, 10, 6, 4, 16, 0, 1, 8, 2, 9, 12, 5, 3, 3, 5, 0, 0, 6, 0, 3, 3, 24, 3, 0, 0, 6, 2, 3, 2, 6, 0, 12]
+  261.4s gate longitude index 6 L= 60.0
+  265.8s dt 5.0 chunk 1 of 61 cands so far 1
+  310.0s dt 5.0 chunk 11 of 61 cands so far 180
+  354.6s dt 5.0 chunk 21 of 61 cands so far 245
+  402.0s dt 5.0 chunk 31 of 61 cands so far 642
+  448.2s dt 5.0 chunk 41 of 61 cands so far 996
+  493.7s dt 5.0 chunk 51 of 61 cands so far 1195
+  534.6s dt 5.0 chunk 61 of 61 cands so far 1603
+  534.6s STEP GATE: 10km total at 10s 8 at 5s 10 rel diff 0.25 | 5km 6 8 | gate FAIL
+  534.6s saved; total time 535
+    4.7s dt 5.0 chunk 1 of 61 cands 1
+   11.6s dt 2.0 chunk 1 of 61 cands 1
+   50.0s dt 5.0 chunk 11 of 61 cands 180
+   95.0s dt 5.0 chunk 21 of 61 cands 245
+  123.6s dt 2.0 chunk 11 of 61 cands 794
+  140.3s dt 5.0 chunk 31 of 61 cands 642
+  188.8s dt 5.0 chunk 41 of 61 cands 996
+  237.0s dt 5.0 chunk 51 of 61 cands 1195
+  245.1s dt 2.0 chunk 21 of 61 cands 1068
+  279.4s dt 5.0 chunk 61 of 61 cands 1603
+  279.5s done gate5_L60 events 10 cands 1603 dropped 0
