@@ -21,3 +21,9 @@ Post-hoc, hypothesis only, NOT tested: Alpha 2002's 2,410 hits cannot come from 
 
 Consequence: the card is not "held" by its own definition (needs mark 1 and mark 2 both). This is not K3. Whether to close, pivot or explore is Taj's decision.
 Large npz files are not committed (kept in the work folder).
+
+## Exploratory follow-up (post-hoc, NOT part of mark 2, cannot change the FAIL)
+Hypothesis chosen after seeing the target and the failure: Alpha's "non-rotating" tether is held fixed in inertial space instead of turning with Earth.
+Run: same 749 objects and A3 settings except the tether line fixed in the inertial (TEME) frame at one orientation (angle 0), 30 days, 10 s, 60 s merge of repeats. Script: mark2_run_inertial_EXPLORATORY.py.
+Result: 4,802 close approaches within 10 km (rate 0.245 per row) and 3,160 within 5 km (0.161), from 242 objects. Alpha Table 2 (Tether 3): 0.29 and 0.13.
+Reading: within about 25% of Alpha on both, on one orientation, one hypothesis tried. This is a coincidence-or-clue, T0/T1 at most, and it was found with the target in view. Alpha's own description (24 h period, gravity-gradient) could also mean an Earth-co-rotating line, so it is not established that Alpha held the line inertially. Needs Alpha's method text, other orientations and a second propagator before any claim.
