@@ -29,6 +29,7 @@ jobs:
           if [ "$REGISTER" = "true" ]; then flag="--register"; fi
           killswarm model-shadow "$CARD" --out runs/run $flag
       - uses: actions/upload-artifact@v4
+        if: always()   # a paid but refused run exits 1; keep its report
         with: {name: model-shadow, path: runs/run}
       - name: Commit ledger line
         if: ${{ inputs.register }}

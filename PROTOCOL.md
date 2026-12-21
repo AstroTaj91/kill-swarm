@@ -116,12 +116,14 @@ Appended; P3 and P3-A1 stand. For a successful reply the official arms' API requ
 
 **What it is.** `killswarm model-shadow CARD`: the official lean check's prompt and procedure (one call, with the same single repair of an unusable reply) on claude-opus-5-6, effort medium, max_tokens 6000, hard cap 0.50 USD.
 
+**Track record.** The prompt's track-record sentence uses only kill-log cases resolved before the official forecast's time. Kill-log dates are days (read as UTC): if a case is dated on the official forecast's day, or has no date, the run is refused before any paid call. An unregistered run with no official forecast sends no track-record sentence.
+
 **Isolation.** P5 forecasts go only to `ledger/shadow_p5.jsonl`, its own hash chain, never to `ledger/forecasts.jsonl` or `ledger/shadow.jsonl`. P1, P3 and P4 are computed exactly as before.
 
-**Registration.** Only when the card already has a registered, unresolved official lean forecast (`check:lean:claude-opus-5-5`) with the same `card_sha256`; otherwise it is refused before any paid call. One P5 entry per claim. Refused, degraded, truncated, budget-stopped or served-model-mismatch runs are not registered.
+**Registration.** Only when the card already has a registered, unresolved official lean forecast (source `check:lean:claude-opus-5-5`, or `panel:single:claude-haiku-5-5+claude-opus-5-5`: the same request from `panel --arm single`; no other panel arm) with the same `card_sha256`; otherwise it is refused before any paid call. One P5 entry per claim. Refused, degraded, truncated, budget-stopped or served-model-mismatch runs are not registered.
 
 **Which outcomes count.** Only outcomes unknown at registration time count. The 5.6 models' training data runs to October 2026, so an outcome public by then may be known to the model and must not be entered.
 
-**Scoring.** `killswarm model-shadow-score`: Brier score of claude-opus-5-6 and of the official lean forecast on the same resolved claims, with a paired bootstrap 95% interval of the difference. Below 20 paired claims the result is not quotable.
+**Scoring.** `killswarm model-shadow-score`: Brier score of claude-opus-5-6 and of the official lean forecast on the same resolved claims, with a paired bootstrap 95% interval of the difference. Each claim counts once. There is one evaluation point: the first 20 resolved paired claims by resolution time; later claims do not change that verdict. Below 20 paired claims the result is not quotable.
 
 **Change of the official arm.** The official arm changes only by a later amendment, and only if the 95% interval favours claude-opus-5-6.

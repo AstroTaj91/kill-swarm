@@ -311,8 +311,9 @@ def _model_shadow(x):
     except RuntimeError as e:
         raise SystemExit(f"model-shadow: {e}")
     out = x.out or os.path.join("runs", f"{card.claim_id}-model-shadow")
+    pool = shadow.base_pool(x.ledger, card, _pool(x.base_rates, card.claim_id))  # before any money is spent
     try:
-        r = shadow.run(card, prov, out_dir=out, base_pool=_pool(x.base_rates, card.claim_id))
+        r = shadow.run(card, prov, out_dir=out, base_pool=pool)
     except providers.FatalProviderError as e:
         raise SystemExit(f"model-shadow: aborted, the API refused the key or model (HTTP {e.status}: {' '.join(str(e).split())})")
     if x.register:
