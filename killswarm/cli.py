@@ -43,6 +43,12 @@ def main(argv=None):
     a.add_argument("--base-rates", default=DEFAULT_KILL_LOG)
     a.add_argument("--id-map", help="extra calibration id map (card_id,case_id); its cards are never registered")
     a.add_argument("--max-tokens", default="", help="per-role output room, e.g. single=2500")
+    a = s.add_parser("model-shadow", help="P5 shadow arm: one lean call on claude-opus-5-6; never an official forecast")
+    a.add_argument("card")
+    a.add_argument("--register", action="store_true", help="log p_kill in shadow_p5.jsonl, next to the ledger")
+    a.add_argument("--dry-run", action="store_true", help="canned responses, no API key, no network")
+    a.add_argument("--out"); a.add_argument("--base-rates", default=DEFAULT_KILL_LOG)
+    s.add_parser("model-shadow-score", help="P5 paired Brier: claude-opus-5-6 against the official lean forecast")
     a = s.add_parser("grader-control", help="false-match rate of the killer-in-top-5 grader on a finished calibration")
     a.add_argument("--runs", required=True, help="calibration folder (e.g. runs/calib)")
     a.add_argument("--id-map"); a.add_argument("--outcome-notes", required=True)
@@ -76,6 +82,16 @@ def main(argv=None):
         return _panel(x)
     if x.cmd == "check":
         return _check(x)
+    if x.cmd == "model-shadow":
+        return _model_shadow(x)
+    if x.cmd == "model-shadow-score":
+        from . import shadow
+        try:
+            out = shadow.paired_score(x.ledger, shadow.shadow_path(x.ledger))
+        except ValueError as e:
+            raise SystemExit(f"model-shadow-score: {e}")
+        print(json.dumps(out, indent=1))
+        return out
     if x.cmd == "grader-control":
         return _grader_control(x)
     if x.cmd == "register":
@@ -149,6 +165,12 @@ def _preflight_register(x, card, card_path):
 
 def _refuse_incomplete(r, what, out):
     """Refuse to register a run that is not a full forecast of its kind (after the run, before the ledger)."""
+    if r.get("refusals"):
+        raise SystemExit(f"not registered: the model refused a call, so it is not a full {what} forecast "
+                         f"(report saved in {out})")
+    if r.get("served_mismatches"):
+        raise SystemExit(f"not registered: a different model served the run than the one requested, so it is not a "
+                         f"{what} forecast (report saved in {out})")
     if r["budget_stopped"]:
         raise SystemExit(f"not registered: the run was stopped by the budget cap, so it is not a full {what} "
                          f"forecast (report saved in {out})")
@@ -267,6 +289,43 @@ def _check(x):
                "budget_usd": budget, "budget_stopped": r["budget_stopped"], "registered": x.register,
                "source": check.ledger_source(r) if x.register else None,
                "report": os.path.join(out, "report.md"), "out": out}
+    print(json.dumps(summary))
+    return summary
+
+def _model_shadow(x):
+    """P5: one lean call on the shadow model. Writes only to shadow_p5.jsonl."""
+    from . import providers, shadow
+    from .schema import load_card
+    if x.dry_run and x.register:
+        raise SystemExit("--dry-run cannot be combined with --register: canned output is never written to the ledger")
+    try:
+        card = load_card(x.card)
+    except (ValueError, OSError) as e:
+        raise SystemExit(f"model-shadow: {e}")
+    path = shadow.shadow_path(x.ledger)
+    if x.register:  # checked before any money is spent
+        _preflight_register(x, card, x.card)
+        shadow.check_eligible(x.ledger, path, card)
+    try:
+        prov = providers.dry_run_provider() if x.dry_run else providers.AnthropicProvider()
+    except RuntimeError as e:
+        raise SystemExit(f"model-shadow: {e}")
+    out = x.out or os.path.join("runs", f"{card.claim_id}-model-shadow")
+    try:
+        r = shadow.run(card, prov, out_dir=out, base_pool=_pool(x.base_rates, card.claim_id))
+    except providers.FatalProviderError as e:
+        raise SystemExit(f"model-shadow: aborted, the API refused the key or model (HTTP {e.status}: {' '.join(str(e).split())})")
+    if x.register:
+        _refuse_incomplete(r, "P5 shadow", out)
+        if r["truncated_calls"]:
+            raise SystemExit(f"not registered: a reply was cut off at the length limit (report saved in {out})")
+        if any(not c["served"] for c in r["model_calls"]):
+            raise SystemExit(f"not registered: the served model is unknown (report saved in {out})")
+        shadow.check_eligible(x.ledger, path, card)  # the claim may have been resolved during the call
+        _register(argparse.Namespace(ledger=path), card, r, shadow.SOURCE, out, markdown=shadow.markdown)
+    summary = {"claim_id": card.claim_id, "arm": "p5_model_shadow", "model": shadow.MODEL,
+               "p_kill_shadow_unvalidated": r["p_kill"], "cost_usd": round(r["cost_usd"], 6),
+               "budget_stopped": r["budget_stopped"], "registered": x.register, "out": out}
     print(json.dumps(summary))
     return summary
 

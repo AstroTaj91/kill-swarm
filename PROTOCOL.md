@@ -105,3 +105,23 @@ These constants are fixed here and are not tuned on any outcome. A later rule is
 **Scoring.** At 20 shadow-eligible resolved claims, report the Brier score of p_shadow and of the official p_kill on the same claims, with a paired bootstrap 95% interval of the difference. The shadow arm replaces the official arm only if it is better on that interval, by a new amendment. Before 20, results are exploratory and are not quoted as skill.
 
 **Deferred.** Quantity-first forecasting (an extra model call that estimates the measured quantity before comparing it to the pass mark) and a separate "feasibility" claim type need model calls or base-rate data; they are not part of this arm.
+
+### P3-A2 (22 Dec 2026): refusals and served model
+Appended; P3 and P3-A1 stand. For a successful reply the official arms' API request and ledger entry are unchanged.
+- **Refusals.** A reply with `stop_reason` "refusal" is recorded as a refusal, with its category when given. It is never read as bad JSON, repaired or asked again. Its cost is counted. The report says so in plain words, and `--register` refuses any run containing one.
+- **Served model.** report.json records the requested and the served model of each call. If they differ (ignoring a trailing date), report.md says so and `--register` refuses.
+
+## P5. Model shadow arm
+**DRAFT, awaiting owner approval.** Written before any P5 forecast.
+
+**What it is.** `killswarm model-shadow CARD`: the official lean check's prompt and procedure (one call, with the same single repair of an unusable reply) on claude-opus-5-6, effort medium, max_tokens 6000, hard cap 0.50 USD.
+
+**Isolation.** P5 forecasts go only to `ledger/shadow_p5.jsonl`, its own hash chain, never to `ledger/forecasts.jsonl` or `ledger/shadow.jsonl`. P1, P3 and P4 are computed exactly as before.
+
+**Registration.** Only when the card already has a registered, unresolved official lean forecast (`check:lean:claude-opus-5-5`) with the same `card_sha256`; otherwise it is refused before any paid call. One P5 entry per claim. Refused, degraded, truncated, budget-stopped or served-model-mismatch runs are not registered.
+
+**Which outcomes count.** Only outcomes unknown at registration time count. The 5.6 models' training data runs to October 2026, so an outcome public by then may be known to the model and must not be entered.
+
+**Scoring.** `killswarm model-shadow-score`: Brier score of claude-opus-5-6 and of the official lean forecast on the same resolved claims, with a paired bootstrap 95% interval of the difference. Below 20 paired claims the result is not quotable.
+
+**Change of the official arm.** The official arm changes only by a later amendment, and only if the 95% interval favours claude-opus-5-6.

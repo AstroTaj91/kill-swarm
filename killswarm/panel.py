@@ -2,7 +2,7 @@
 
 Every report is simulated critique, not expert opinion.
 """
-import json, math, os, statistics
+import json, math, os, re, statistics
 from . import ledger, providers, verify
 from .personas import PERSONAS
 from .schema import validate_critique
@@ -131,12 +131,26 @@ def parse_json(text):
         pos = t.find("{", pos + 1)
     return None
 
+def served_differs(requested, served):
+    """True when the served model is known and is not the requested one (a trailing date is ignored)."""
+    base = lambda m: re.sub(r"-\d{8}$", "", m)
+    return bool(served) and base(served) != base(requested)
+
+def model_notes(r):
+    """Plain-word lines on refusals and served-model differences; empty for a normal run."""
+    L = [f"The model refused the {x['tag'] or x['role']} call (category: {x['category']}). The reply was not read "
+         "or asked for again; its cost is included. This run cannot be registered." for x in r.get("refusals", [])]
+    L += [f"The {x['tag'] or x['role']} call asked for {x['requested']} but was served by {x['served']}. "
+          "This run cannot be registered." for x in r.get("served_mismatches", [])]
+    return L
+
 class _Run:
     """Tracks calls, tokens, cost and the budget stop."""
     def __init__(self, provider, budget):
         self.provider, self.budget = provider, budget
         self.log, self.spent, self.stopped = [], 0.0, False
         self.last_truncated = False  # the last call's reply was cut off at max_tokens
+        self.last_refusal = None  # category of the last call's refusal, or None
         self.tin = self.tout = 0
         self.cache_write = self.cache_read = 0
 
@@ -144,7 +158,7 @@ class _Run:
         """Most attempts one call can make (each may be billed): the provider's max_attempts."""
         return max(1, int(getattr(self.provider, "max_attempts", 1)))
 
-    def call(self, role, model, system, user, max_tokens=4000, tag="", cache=False):
+    def call(self, role, model, system, user, max_tokens=4000, tag="", cache=False, effort=None):
         """user: a string, or with cache=True a list of segments (the cached prefix first)."""
         worst = providers.worst_case_cost(model, system, user, max_tokens, cache=cache)
         # hard cap: refuse unless every attempt this call may make fits, each at the worst case
@@ -154,10 +168,13 @@ class _Run:
         rec = {"role": role, "tag": tag, "model": model, "system": system, "user": providers.as_text(user)}
         if cache:
             rec["cache"] = True
-        self.last_truncated = False
-        try:  # cache is passed only when used, so providers that never cache need not accept it
-            r = (self.provider.complete(model, system, user, max_tokens, cache=True) if cache
-                 else self.provider.complete(model, system, providers.as_text(user), max_tokens))
+        self.last_truncated, self.last_refusal = False, None
+        extra = {"effort": effort} if effort else {}
+        if effort:
+            rec["effort"] = effort
+        try:  # cache and effort are passed only when used, so providers without them need not accept them
+            r = (self.provider.complete(model, system, user, max_tokens, cache=True, **extra) if cache
+                 else self.provider.complete(model, system, providers.as_text(user), max_tokens, **extra))
         except Exception as e:
             rec["error"] = f"{type(e).__name__}: {e}"
             # failed attempts may still have been billed: charge the worst case for each
@@ -180,16 +197,23 @@ class _Run:
             rec.update(cache_write_tokens=cw, cache_read_tokens=cr)
         if r.get("truncated") or r.get("stop_reason") == "max_tokens":
             rec["truncated"] = self.last_truncated = True
+        if r.get("model"):
+            rec["served_model"] = r["model"]
+        if r.get("stop_reason") == "refusal":
+            rec["refusal"] = self.last_refusal = r.get("refusal_category") or "not given"
         self.log.append(rec)
         return r["text"]
 
-    def validated(self, role, model, system, user, tag, validator, max_tokens=4000, cache=False):
+    def validated(self, role, model, system, user, tag, validator, max_tokens=4000, cache=False,
+                  effort=None):
         """One call, validate, ONE repair call on failure. validator(obj) -> (clean or None, errors).
         Returns (clean or None, errors). With cache, the repair sends the original prompt as its cached
         prefix, so the prefix written by the first call is read back."""
-        text = self.call(role, model, system, user, max_tokens=max_tokens, tag=tag, cache=cache)
+        text = self.call(role, model, system, user, max_tokens=max_tokens, tag=tag, cache=cache, effort=effort)
         if text is None:
             return None, ["no response (budget stop or call error)"]
+        if self.last_refusal:  # a refusal is not bad JSON: never parsed, never re-asked
+            return None, [f"refused by the model (category: {self.last_refusal})"]
         truncated = self.last_truncated
         obj = parse_json(text)
         clean, errs = (None, ["no JSON object found"]) if obj is None else validator(obj)
@@ -201,15 +225,19 @@ class _Run:
         tail = ("\n\nYour previous reply was:\n" + text + "\n\nIt failed validation:\n"
                 + "\n".join(f"- {e}" for e in errs) + "\nReturn ONLY the corrected JSON object.")
         fix = [user, tail] if cache else user + tail
-        text2 = self.call(role + "_repair", model, system, fix, max_tokens=max_tokens, tag=tag, cache=cache)
+        text2 = self.call(role + "_repair", model, system, fix, max_tokens=max_tokens, tag=tag, cache=cache,
+                          effort=effort)
         if text2 is None:
             return None, errs + ["repair not attempted (budget stop or call error)"]
+        if self.last_refusal:
+            return None, errs + [f"the repair was refused by the model (category: {self.last_refusal})"]
         obj = parse_json(text2)
         clean, errs2 = (None, ["no JSON object found after repair"]) if obj is None else validator(obj)
         return (clean, []) if clean else (None, errs2)
 
-    def critique(self, role, model, system, user, tag, max_tokens=4000, cache=False):
-        return self.validated(role, model, system, user, tag, validate_critique, max_tokens=max_tokens, cache=cache)
+    def critique(self, role, model, system, user, tag, max_tokens=4000, cache=False, effort=None):
+        return self.validated(role, model, system, user, tag, validate_critique, max_tokens=max_tokens, cache=cache,
+                              effort=effort)
 
 def base_arm_forecast(card, pool):
     """P2 base arm. pool: leave-one-out rows (score.loo_pool), so only cases resolved before the
@@ -274,12 +302,12 @@ def _judge_prompt(card, critiques, base_counts):
 
 def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claude-opus-5-5",
              personas=None, budget_usd=1.0, out_dir=None, arm="panel",
-             verify_citations=False, fetch=None, base_pool=None, max_tokens=None, markdown=None):
+             verify_citations=False, fetch=None, base_pool=None, max_tokens=None, markdown=None, effort=None):
     """One run of one arm on one card. base_pool: leave-one-out rows (score.loo_pool) behind the
     prior; the critics are told their raw counts (only for a pool of at least MIN_PRIOR_POOL cases),
     and the base arm forecasts from them. None means no track record is available (no sentence in the
     prompt; base arm falls back to 0.5). max_tokens: per-role overrides of MAX_TOKENS.
-    markdown: renderer for report.md (default to_markdown)."""
+    markdown: renderer for report.md (default to_markdown). effort: sent with every call only when set; official arms never set it."""
     from . import score
     if arm not in ARMS:
         raise ValueError(f"arm must be one of {ARMS}")
@@ -301,7 +329,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         final = half_arm_forecast()
     elif arm == "single":
         final, errs = run.critique("single", judge_model, NEUTRAL_SYSTEM, user, "single",
-                                   max_tokens=mt["single"], cache="single" in CACHE_ROLES)
+                                   max_tokens=mt["single"], cache="single" in CACHE_ROLES, effort=effort)
         if final is None:
             dropped.append({"critic": "single", "errors": errs})
         else:
@@ -314,7 +342,7 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         planned, judge_status = len(jobs), "skipped"
         for tag, system in jobs:  # sequential; each job is independent, so this could run in parallel
             c, errs = run.critique("critic", critic_model, system, user, tag,
-                                   max_tokens=mt["critic"], cache="critic" in CACHE_ROLES)
+                                   max_tokens=mt["critic"], cache="critic" in CACHE_ROLES, effort=effort)
             if c:
                 critiques.append(c)
             else:
@@ -327,7 +355,8 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
             jc = None
             if not run.stopped:
                 jc, _ = run.critique("judge", judge_model, JUDGE_SYSTEM, _judge_prompt(card, critiques, counts),
-                                     "judge", max_tokens=mt["judge"], cache="judge" in CACHE_ROLES)
+                                     "judge", max_tokens=mt["judge"], cache="judge" in CACHE_ROLES,
+                                     effort=effort)
             judge_called = any(r["role"].startswith("judge") for r in run.log)
             if jc:
                 final, judge_status = constrain_judge(jc, critiques), "ok"
@@ -372,6 +401,12 @@ def run_kill(card, provider, critic_model="claude-haiku-5-5", judge_model="claud
         "complete": not run.stopped,
         "registered": False,  # set True by the CLI only after the forecast is written to the ledger
         "unverified_citations": unverified,
+        "model_calls": [{"role": c["role"], "tag": c["tag"], "requested": c["model"],
+                         "served": c.get("served_model")} for c in run.log],
+        "refusals": [{"role": c["role"], "tag": c["tag"], "category": c["refusal"]} for c in run.log if "refusal" in c],
+        "served_mismatches": [{"role": c["role"], "tag": c["tag"], "requested": c["model"], "served": c["served_model"]}
+                              for c in run.log if served_differs(c["model"], c.get("served_model"))],
+        "truncated_calls": sum(bool(c.get("truncated")) for c in run.log),
     }
     if verify_citations:
         res = verify.check(verify.extract_ids(cites), fetch)
@@ -417,6 +452,7 @@ def to_markdown(r):
                                           else "; used a mechanical merge (median p_kill, mean causes)."))
     if r.get("degraded"):
         L.append(f"- DEGRADED RUN: {r['degraded_reason']}.")
+    L += [f"- {n}" for n in model_notes(r)]
     L += ["", "## Objections, ranked"]
     for i, o in enumerate(r["objections"], 1):
         L += [f"{i}. [{o['cause']}, severity {o['severity']}, raised by {o['raised_by']}] {o['text']}",

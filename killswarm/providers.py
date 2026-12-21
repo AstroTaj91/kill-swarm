@@ -3,7 +3,8 @@ import json, math, os, time
 
 # USD per million tokens: (input, output)
 PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0),
-          "claude-opus-5-5": (4.0, 20.0), "claude-fable-5-2": (8.0, 40.0)}
+          "claude-opus-5-5": (4.0, 20.0), "claude-fable-5-2": (8.0, 40.0),
+          "claude-opus-5-6": (4.0, 20.0), "claude-sonnet-5-6": (2.0, 10.0)}
 
 # Prompt caching (cache_control "ephemeral"), as multipliers of the model's input price: writing a prefix
 # to the cache costs 1.25x, reading it back costs 0.1x. The API reports these tokens apart from input_tokens.
@@ -89,13 +90,15 @@ def retryable(e):
 class Provider:
     """Protocol: complete(model, system, user, max_tokens[, cache=True]) -> {"text", "input_tokens",
     "output_tokens"}, optionally "failed_attempts", "stop_reason", "truncated" (True when the reply hit
-    max_tokens), "cache_write_tokens" and "cache_read_tokens".
+    max_tokens), "cache_write_tokens" and "cache_read_tokens",
+    "model" (the model that served the reply) and, when stop_reason is "refusal", "refusal_category" (may be None).
+    effort is passed only when a caller sets one (sent as output_config.effort); official arms never set it.
     user is a string, or (only when cache=True) a list of segments whose first segment is the shared
     prefix to cache. cache is passed only when True, so providers that never cache need not accept it.
     max_attempts: the most attempts (each possibly billed) one complete() call can make."""
     max_attempts = 1
 
-    def complete(self, model, system, user, max_tokens, cache=False):
+    def complete(self, model, system, user, max_tokens, cache=False, effort=None):
         raise NotImplementedError
 
 class AnthropicProvider(Provider):
@@ -142,13 +145,15 @@ class AnthropicProvider(Provider):
         content = [{"type": "text", "text": segs[0], "cache_control": mark}] + [{"type": "text", "text": s} for s in segs[1:]]
         return [{"type": "text", "text": system, "cache_control": mark}], content
 
-    def complete(self, model, system, user, max_tokens, cache=False):
+    def complete(self, model, system, user, max_tokens, cache=False, effort=None):
         failed = 0
         sys_arg, content = self.request(system, user, cache)
+        # extra_body: the pinned SDK range does not promise an output_config keyword
+        extra = {"extra_body": {"output_config": {"effort": effort}}} if effort else {}
         for attempt in range(self.max_attempts):
             try:
                 r = self.client.messages.create(model=model, max_tokens=max_tokens, system=sys_arg,
-                                                messages=[{"role": "user", "content": content}])
+                                                messages=[{"role": "user", "content": content}], **extra)
             except Exception as e:
                 failed += 1  # a timed-out request may still have been billed
                 status, msg = _status(e), f"{type(e).__name__}: {e}"
@@ -161,7 +166,13 @@ class AnthropicProvider(Provider):
             text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
             stop = getattr(r, "stop_reason", None)
             u = r.usage
-            return {"text": text, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
+            out = {}
+            if getattr(r, "model", None):
+                out["model"] = r.model
+            if stop == "refusal":
+                d = getattr(r, "stop_details", None)
+                out["refusal_category"] = d.get("category") if isinstance(d, dict) else getattr(d, "category", None)
+            return {**out, "text": text, "input_tokens": u.input_tokens, "output_tokens": u.output_tokens,
                     "cache_write_tokens": getattr(u, "cache_creation_input_tokens", 0) or 0,
                     "cache_read_tokens": getattr(u, "cache_read_input_tokens", 0) or 0,
                     "failed_attempts": failed, "stop_reason": stop, "truncated": stop == "max_tokens"}
@@ -172,7 +183,7 @@ class ReplayProvider(Provider):
     def __init__(self, responses):
         self.responses, self.i, self.calls = responses, 0, []
 
-    def complete(self, model, system, user, max_tokens, cache=False):
+    def complete(self, model, system, user, max_tokens, cache=False, effort=None):
         user = as_text(user)
         if callable(self.responses):
             text = self.responses(model, system, user)
@@ -181,7 +192,8 @@ class ReplayProvider(Provider):
                 raise RuntimeError("ReplayProvider ran out of responses")
             text = self.responses[self.i]
         self.i += 1
-        self.calls.append({"model": model, "system": system, "user": user, "max_tokens": max_tokens, "cache": cache})
+        self.calls.append({"model": model, "system": system, "user": user, "max_tokens": max_tokens, "cache": cache,
+                           **({"effort": effort} if effort else {})})
         return {"text": text, "input_tokens": (len(system) + len(user)) // 4 + 1,
                 "output_tokens": len(text) // 4 + 1}
 

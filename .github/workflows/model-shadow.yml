@@ -1,0 +1,41 @@
+name: model-shadow
+on:
+  workflow_dispatch:
+    inputs:
+      card: {description: "Path to claim card JSON", required: true, default: "cards/example-toy.json"}
+      register: {description: "Append to ledger/shadow_p5.jsonl and push", required: true, default: false, type: boolean}
+permissions:
+  contents: write
+concurrency:
+  group: swarm-run-ledger   # two runs must not append to the ledger at the same time
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      CARD: ${{ inputs.card }}
+      REGISTER: ${{ inputs.register }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main}   # a queued run must see the ledger as it is NOW, not as it was at dispatch
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -e . "anthropic>=0.40,<1"
+      - name: Run model shadow
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          flag=""
+          if [ "$REGISTER" = "true" ]; then flag="--register"; fi
+          killswarm model-shadow "$CARD" --out runs/run $flag
+      - uses: actions/upload-artifact@v4
+        with: {name: model-shadow, path: runs/run}
+      - name: Commit ledger line
+        if: ${{ inputs.register }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ledger/shadow_p5.jsonl ledger/shadow_p5.jsonl.head
+          git commit -m "Ledger: P5 shadow forecast for $CARD"
+          git pull --rebase origin main   # another run may have pushed since checkout
+          git push

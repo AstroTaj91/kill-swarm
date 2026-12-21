@@ -80,6 +80,7 @@ def check_markdown(r):
         notes.append("The judge's output was unusable; the critiques were merged mechanically.")
     if r.get("degraded"):
         notes.append(f"Degraded run: {r['degraded_reason']}.")
+    notes += panel.model_notes(r)
     notes += [f"Dropped {d['critic']}: {'; '.join(d['errors'])}" for d in r["critics_dropped"]]
     notes += [f"Unverified citation: {c}" for c in r["unverified_citations"]]
     if notes:
