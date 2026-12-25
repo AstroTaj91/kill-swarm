@@ -1,0 +1,93 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "p1-mm3-floor-fresh-units",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.42,
+ "cause_probs": {
+  "statistics": 0.15,
+  "identifiability": 0.15,
+  "error_calibration": 0.08,
+  "prior_art": 0.4,
+  "routine_unpublished": 0.05,
+  "our_error": 0.1,
+  "determinism": 0.05,
+  "other": 0.02
+ },
+ "objections": [
+  {
+   "text": "Latitude-dependent shallowing of Martian craters, including fresh-appearing ones, is already documented. Boyce et al. 2005 and Stewart and Valiant 2006 report it. Cintala and Mouginis-Mark 1980 is also cited for a latitude trend. Controlling for SIM 3292 unit and diameter bin is a refinement and may not count as a new result.",
+   "cause": "prior_art",
+   "severity": 4,
+   "test": "Compare the reported Delta and its sign against the latitude depth-diameter offsets in Boyce et al. 2005 and Stewart and Valiant 2006, converted to log10 residuals. If the within-unit Delta is not distinguishable from their pooled offset, the novelty reduces to the unit control.",
+   "citations": [
+    "doi:10.1029/2004JE002328",
+    "Stewart and Valiant 2006, Meteorit. Planet. Sci. 41, 1509"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Only 520 craters at 40 to 75 degrees are spread over 28 cells. Many cells may sit near the minimum of 5 craters per side. With 10 by 10 degree blocks, the number of effective independent high-latitude blocks may be small. The 95% interval could then be too narrow or unstable.",
+   "cause": "statistics",
+   "severity": 3,
+   "test": "Report the number of distinct high-latitude blocks per cell. Rerun the bootstrap with 20 by 20 degree blocks and with leave-one-unit-out. The claim fails if the upper 95% bound crosses zero.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The 2012 rim and floor state codes come from human classification on THEMIS or CTX imagery. Image quality differs systematically with latitude because of frost, haze and illumination. 'Fresh' at 40 to 75 degrees may therefore admit more modified craters, biasing depths shallower.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Blind re-classify a random sample of ~100 state-4 craters from each latitude band using CTX. Recompute Delta on the agreed-fresh subset.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Shallower depths at mid-latitudes in rim and floor state 4 craters may reflect thin ice-rich mantle or subsurface ice. They may also reflect target volatile content, or limits of MOLA gridded depths and resolution at high latitude. The data cannot attribute Delta to any single mechanism.",
+   "cause": "identifiability",
+   "severity": 2,
+   "test": "Repeat using only craters \u22657 km, where MOLA depth error is relatively small. Also stratify by mapped latitude-dependent mantle presence. Check whether Delta persists in mantle-free cells.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "The join between the 2012 and 2020 catalogues by position and diameter, and the point-in-polygon unit assignment, may mis-assign craters near polygon boundaries or projection seams at high latitude. The fixed depth-diameter curve may also be mis-specified for simple versus complex craters. Either could produce a spurious offset.",
+   "cause": "our_error",
+   "severity": 2,
+   "test": "Vary the join tolerance and use an alternative depth-diameter curve, for example a piecewise simple/complex fit. Exclude craters within 1 crater diameter of unit boundaries. Delta should remain \u2264 -0.05 dex.",
+   "citations": [
+    "doi:10.1029/2011JE003967"
+   ],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1737,
+ "output_tokens": 1611,
+ "cache_write_tokens": 0,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.039168,
+ "budget_usd": 0.5,
+ "budget_stopped": false,
+ "complete": true,
+ "registered": false,
+ "unverified_citations": [
+  "Stewart and Valiant 2006, Meteorit. Planet. Sci. 41, 1509: no identifier"
+ ]
+}
