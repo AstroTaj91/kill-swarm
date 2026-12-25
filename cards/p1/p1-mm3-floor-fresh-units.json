@@ -1,0 +1,25 @@
+{
+  "claim_id": "p1-mm3-floor-fresh-units",
+  "claim_text": "Within the same geologic unit of the USGS global geologic map of Mars (SIM 3292) and the same diameter bin, Martian craters of at least 3 km with fresh rim and floor states, at 40 to 75 degrees absolute latitude, are shallower than those below 40 degrees.",
+  "claim_type": "numerical_result",
+  "measurable": "Delta is the count-weighted mean over unit-by-diameter cells of the difference (40-75 degrees minus below 40 degrees) in median log10 rim-to-floor depth residual, after removing one fixed published depth-diameter curve. Passes if Delta is -0.05 dex or lower and the upper end of its 95% spatial-block bootstrap interval is below zero. Killed if Delta is above -0.02 dex or the interval includes zero. Otherwise inconclusive. Cells need at least 5 craters on each side.",
+  "method": "Join the Robbins and Hynek 2012 crater catalogue (MOLA rim-to-floor depths) to the Robbins 2020 release by position and diameter; keep rim state 4 and floor state 4 from every 2012 degradation class; assign each crater to a SIM 3292 unit by point in polygon; form cells of unit and diameter bin (3,4,5,7,10,15,30 km); bootstrap over 10 by 10 degree blocks. Controls: latitude labels shuffled inside each cell, and a planted offset on shuffled labels.",
+  "evidence": [
+    "Sample after the joins: 6906 craters, 28 usable cells, 520 craters at 40 to 75 degrees and 3803 below 40 degrees inside those cells",
+    "The sample counts of the source preprint (5422, 478 of 4989, 119 of 433, 4740) are reproduced by the same join code",
+    "Shuffled-label control and planted-offset control were run before the comparison"
+  ],
+  "prior_work": [
+    "Cintala and Mouginis-Mark 1980, Geophys. Res. Lett. 7, 329",
+    "Boyce, Mouginis-Mark and Garbeil 2005, doi:10.1029/2004JE002328",
+    "Stewart and Valiant 2006, Meteorit. Planet. Sci. 41, 1509",
+    "Boyce and Garbeil 2007, doi:10.1029/2007GL029731",
+    "Robbins and Hynek 2012, doi:10.1029/2011JE003967",
+    "Frallicciardi 2026, EarthArXiv doi:10.31223/x5pg1t"
+  ],
+  "data_sources": [
+    "craters.sjrdesign.net: RobbinsCraterDatabase_20121016 and Catalog_Mars_Release_2020_1kmPlus_FullMorphData",
+    "NASA Mars Trek: SIM3292_Global_Geology polygon service",
+    "Zenodo 24984837: source preprint code"
+  ]
+}
