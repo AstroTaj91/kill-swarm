@@ -1,0 +1,19 @@
+{
+  "claim_id": "p1-m71-storm-margin",
+  "claim_text": "On GOCE densities from November 2009 to October 2013, the thrust reserve an air-breathing craft needs to keep its altitude dip within 5 km differs from the reserve set by the 99th-percentile day by at least 0.10 of the model drag.",
+  "claim_type": "numerical_result",
+  "measurable": "x = (observed / NRLMSISE-00 density) / mission mean of that ratio. M_peak = 99th percentile of daily-mean x minus 1. M_dip = smallest m such that thrust capacity (1+m) x model drag keeps altitude dip 5 km or less (200 kg, drag area 2.4 m2, scale height 43 km, orbit-length bins). PASS: |M_peak - M_dip| >= 0.10. KILL: < 0.10. Run by section Definitions of claude/M71_Card_Prereg_Dec26.md.",
+  "method": "Compare the two reserves on one-minute samples of accelerometer-derived density against the model at the same place and time, integrating altitude dip over orbit-length bins.",
+  "evidence": [
+    "47 monthly GOCE v02 density files are in hand (TU Delft).",
+    "Synthetic control with a 60-day sustained step and synthetic control with scattered one-day spikes return different verdicts under this method."
+  ],
+  "prior_work": [
+    "Bruinsma et al. 2017, J. Space Weather Space Clim., swsc160034: model accuracy against GOCE densities.",
+    "Andreussi et al. 2022: review of air-breathing electric propulsion."
+  ],
+  "data_sources": [
+    "http://thermosphere.tudelft.nl/data/version_02/GOCE_data/ (CC BY 4.0)",
+    "CelesTrak SW-All.csv space weather"
+  ]
+}
