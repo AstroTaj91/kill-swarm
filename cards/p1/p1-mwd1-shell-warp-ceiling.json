@@ -1,0 +1,22 @@
+{
+ "claim_id": "p1-mwd1-shell-warp-ceiling",
+ "claim_text": "For the positive-energy warp shell of Fuchs et al. 2024 (mass 4.49e27 kg, inner radius 10 m, outer radius 20 m, uniform density), the largest one-way light-time asymmetry through the centre allowed by the rule that momentum density never exceeds energy density (weak-field, first order in the shift) is between 5 and 40 times the asymmetry of the authors' own shift profile evaluated on the same weak-field footing.",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the computed ratio (ceiling divided by the weak-field asymmetry of the published shift profile at the published shift value that best reproduces their 7.6 ns) lies in [5, 40]. Killed if the ratio is below 5 or above 40, if the ceiling is below the published design's value, or if the method proof fails: (a) the formula delta_t = (16 G / c^4) * integral of J_x ln(rho_perp) dV does not match direct light timing within 2 percent on 200 random divergence-free flows, or a curl-free shift does not give zero; (b) the model does not reproduce the published 7.6 ns within 30 percent for exactly one of the two printed shift values (0.02, 0.04). Protocol: claude/WD1_WDC_Card_Dec28.md in the OPERATION ZEUS project, claims K1 to K3.",
+ "method": "Linearised momentum constraint on flat unit-lapse slices (momentum density = minus curl curl of the shift over 16 pi G); light-time asymmetry as a line integral of the shift; bang-bang bound from |J| <= rho c with zero net momentum; numerical quadrature and random-flow checks in Python; static shell lapse from the Tolman-Oppenheimer-Volkoff equation for the known-answer comparison.",
+ "evidence": [
+  "Fuchs et al. print the shell mass, radii, shift formula and a light-ray result of 7.6 ns; they state an upper limit on the shift exists and leave it as future work.",
+  "Le 2026 proves that on flat unit-lapse slices the Eulerian momentum density is fixed by the curl of the shift's vorticity and vanishes for gradient shifts.",
+  "The shell's compactness GM/(R c^2) is 0.17 to 0.33, so weak-field formulas are being used outside their comfortable range."
+ ],
+ "prior_work": [
+  "Fuchs, Helmerich, Bobrick, Sellers et al. 2024, Constant velocity physical warp drive solution, arXiv:2405.02709",
+  "Le 2026, Observer-robust energy condition verification for warp drive spacetimes, arXiv:2602.18023",
+  "Le 2026, Radiative steering of warp shells, arXiv:2606.22531",
+  "Gao and Wald 2000, Theorems on gravitational time delay, arXiv:gr-qc/0007021",
+  "Lynden-Bell, Bicak, Katz, linear dragging of inertial frames inside shells"
+ ],
+ "data_sources": [
+  "Published parameters and formulas in arXiv:2405.02709 (no observational data; a derivation with a code toy model, tier T0)"
+ ]
+}
