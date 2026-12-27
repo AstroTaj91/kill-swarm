@@ -1,0 +1,21 @@
+{
+  "claim_id": "p1-m71q4-grace-fo-transfer",
+  "claim_text": "A thrust reserve fixed in advance on CHAMP data for the 27-day model correction (0.230 above the forecast) keeps a 250 km air-breathing reference craft within 5 km of its altitude when driven by GRACE-FO daily air-density errors from 2018 to 2026, planning 3 days ahead.",
+  "claim_type": "numerical_result",
+  "measurable": "PASS: worst altitude dip 5.0 km or less over the whole GRACE-FO record with M = 0.230. KILL: more than 5.0 km. VOID: the method proof fails, or M = 0 also stays within 5 km (record too calm to test the reserve). Run by claude/M71q4_Prereg_Dec28.md.",
+  "method": "r = daily mean observed density / daily mean NRLMSISE-00 density. Forecast = mean r of the 27 days ending 3 days before. Capacity (1+M) x forecast x model drag; dip integrated day by day (200 kg, drag area 2.4 m2, scale height 43 km, model density 7.25e-11 kg/m3); gap days carry the dip; scored from day 31. Latest file version of each month. Reported, not pass conditions: the simplest rival, newest usable value with M = 0.070 (if it also passes, the 27-day memory is not needed); the reserve each rule would have needed on GRACE-FO; unused reserved power; lead of 1 day; interpolated gaps. Method proof: GRACE-FO parsed densities reproduce the files' own running orbit mean within 2 percent.",
+  "evidence": [
+    "TU Delft publishes monthly GRACE-FO accelerometer density files from 2018 to 2026.",
+    "The same model-evaluation code reproduced a published GRACE A 2003 comparison with NRLMSISE-00.",
+    "On made-up series the test passes a quiet slow wave and fails the same series with a planted multi-day disturbance."
+  ],
+  "prior_work": [
+    "Storz et al. 2005, Advances in Space Research: HASDM, a density model corrected from recent tracking data.",
+    "Forootan et al. 2019, Geophysical Journal International 218, 479: predicting corrections for empirical thermosphere models.",
+    "Siemes et al. 2023, J. Space Weather Space Clim., doi:10.1051/swsc/2023014: CHAMP, GRACE and GRACE-FO density datasets."
+  ],
+  "data_sources": [
+    "http://thermosphere.tudelft.nl/data/version_02/GRACE_FO_data/ (CC BY 4.0)",
+    "CelesTrak SW-All.csv space weather"
+  ]
+}
