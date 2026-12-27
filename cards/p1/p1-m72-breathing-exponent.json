@@ -1,0 +1,18 @@
+{
+  "claim_id": "p1-m72-breathing-exponent",
+  "claim_text": "Across published ground tests of electric thrusters fed nitrogen, oxygen or their mixtures, with thrust at three or more propellant flow rates at matched input power, the median exponent n in thrust proportional to flow^n is 0.25 or more, and each thruster's lower bound is above 0.1.",
+  "claim_type": "numerical_result",
+  "measurable": "PASS: median n 0.25 or more, every thruster's lower bound above 0.1, at least 3 distinct thrusters. KILL: otherwise, including fewer than 3 usable thrusters or the compilation already published. VOID: method proof fails. Run by claude/M72_Prereg_Dec28.md.",
+  "method": "Matched power means main discharge or RF power equal within 5 percent, or linear interpolation inside a measured power sweep at fixed flow. Flows: 3 or more spanning a ratio of at least 1.5. Fit ln thrust on ln flow; errors by 5,000 draws from stated thrust uncertainty (5 percent direct, 10 percent indirect if none) plus 2 percent of figure axis for digitising; lower bound is the 5th percentile. Modelled curves excluded. Best simple rival: n = 0.5 from energy conservation at constant efficiency; report whether each interval contains it. Other rival: vacuum chamber backpressure rising with flow. Method proof: recover a printed thrust value from digitised points within 5 percent, and planted synthetic exponents within 0.1.",
+  "evidence": [
+    "Several laboratories have published thrust-stand or beam-diagnostic tests of thrusters running on nitrogen or nitrogen-oxygen mixtures.",
+    "At least one of these tests sweeps both propellant flow and input power."
+  ],
+  "prior_work": [
+    "Andreussi et al. 2022, Journal of Electric Propulsion: review of air-breathing electric propulsion.",
+    "Tisaev et al. 2022, Acta Astronautica 191, 374: flight envelope and control for air-breathing spacecraft."
+  ],
+  "data_sources": [
+    "Published thruster test papers and conference papers (figures and tables)"
+  ]
+}
