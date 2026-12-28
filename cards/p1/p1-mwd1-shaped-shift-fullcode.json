@@ -1,0 +1,22 @@
+{
+ "claim_id": "p1-mwd1-shaped-shift-fullcode",
+ "claim_text": "For the positive-energy warp shell of Fuchs et al. 2024 as built by the open code warpax 1.6.1, a re-shaped shift (chosen by a first-order linear programme over a family of smooth profiles) carries, in the full nonlinear code with no null-energy violation at any sampled point, a coordinate light-time difference along the travel axis of at least 3 times that of the published design at its published shift 0.02 (6.853 ns in the same code).",
+ "claim_type": "numerical_result",
+ "measurable": "Passes if the largest scale factor at which the re-shaped design shows no null-energy violation on an independent fine grid (not the grid used to choose the design) gives a light-time difference of at least 20.6 ns. Killed if that value is below 13.7 ns (2 times), if the full-code onset lies below 0.90 of the first-order limit, or if the method proof fails: the same constraint machinery, restricted to the published profile, must reproduce the published profile's first-order limit 0.02404 within 2 percent. Between 13.7 and 20.6 ns the claim is not held but not killed. Violation means the least null-energy contraction over all null directions is below minus 1e-6 times the local energy density. Protocol: claude/WD1_WDCq4_Card_Dec28.md in the OPERATION ZEUS project, claims X1 to X5.",
+ "method": "Shift one-form a(r, angle) dx on the fixed static shell metric, a expanded in cubic B-splines in radius times even Legendre terms in angle; first-order momentum response of each basis function taken from the full code by automatic differentiation; linear programme maximising the axis light-time integral subject to the first-order null-energy inequality at sampled points and directions; then the chosen design is scaled and tested in the full nonlinear code (curvature by automatic differentiation, all null directions) on a finer, offset grid.",
+ "evidence": [
+  "In the same code the published profile first violates the null energy condition at shift 0.02334, at radius 12.1 m, with momentum density about half the energy density.",
+  "The first-order rule applied to the same metric gives 0.02404 for the published profile, 3 percent above the full code.",
+  "A separate first-order calculation on an idealised shell (different stresses, sharp edges) exists; its transfer to this smoothed shell and to the full equations is untested.",
+  "A linear-programme optimum sits on its constraints at many points, so behaviour between constraint points and second-order terms are open risks."
+ ],
+ "prior_work": [
+  "Fuchs, Helmerich, Bobrick, Sellers et al. 2024, Constant velocity physical warp drive solution, arXiv:2405.02709",
+  "Le 2026, Observer-robust energy condition verification for warp drive spacetimes, arXiv:2602.18023",
+  "Le 2026, Relativistic elastic shells: material support and cavity geometry, arXiv:2605.25417",
+  "Le 2026, Radiative steering of warp shells, arXiv:2606.22531"
+ ],
+ "data_sources": [
+  "Published shell parameters in arXiv:2405.02709; the open code warpax 1.6.1 (no observational data; a computation, tier T1)"
+ ]
+}
