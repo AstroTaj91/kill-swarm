@@ -1,0 +1,100 @@
+{
+ "header": "Simulated critique, not expert opinion.",
+ "claim_id": "p1-em6-content-energy",
+ "arm": "single",
+ "models": {
+  "critic": null,
+  "judge": "claude-opus-5-5"
+ },
+ "p_kill": 0.42,
+ "cause_probs": {
+  "statistics": 0.2,
+  "identifiability": 0.12,
+  "error_calibration": 0.12,
+  "prior_art": 0.1,
+  "routine_unpublished": 0.06,
+  "our_error": 0.15,
+  "determinism": 0.17,
+  "other": 0.08
+ },
+ "objections": [
+  {
+   "text": "Several stop gates are bundled together: the answer-key cut, the two-null-text check, the repeat check and the 10% meter agreement. Each one can fail or leave the result undecided. With temperature 0.6 and long thinking traces, energy per correct answer is very noisy at 150 questions. The bootstrap range may straddle zero on at least one model, and the claim requires both models.",
+   "cause": "statistics",
+   "severity": 4,
+   "test": "Run a power analysis on the per-question energy variance from a pilot of about 20 questions. Then run the full 150 per model and check whether both bootstrap ranges exclude zero.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Energy per correct answer is a ratio. If the sheet raises accuracy on easy generated arithmetic, the ratio drops even when energy per call is unchanged. Bootstrapping over questions with a ratio of sums can give misleading ranges when correct counts are small or near ceiling.",
+   "cause": "error_calibration",
+   "severity": 3,
+   "test": "Report energy per call and accuracy separately. Bootstrap the ratio of sums with paired resampling. Check that the conclusion holds for energy per call alone.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Qwen3 thinking length on arithmetic varies strongly with the seed. With only seeds 42 and 43, the sign of the difference on the 4b model may flip across seeds.",
+   "cause": "determinism",
+   "severity": 3,
+   "test": "Rerun with 5 extra seeds. Check that the worth is positive on each seed for each model.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "Matching unrelated text by token count does not control for how plausible or relevant it seems to the model. Any instruction-like text might shorten reasoning. The effect could come from format or style rather than relevant method content.",
+   "cause": "identifiability",
+   "severity": 3,
+   "test": "Add an arm with an irrelevant but instruction-formatted method sheet, such as cooking steps, of matched length. Compare it against the relevant sheet.",
+   "citations": [
+    "arXiv 2604.01161"
+   ],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "pynvml energy counter resolution, GPU idle-baseline drift and thermal state on an RTX 3060 can bias the per-call energy. This matters most for short calls and for the order in which arms are run.",
+   "cause": "our_error",
+   "severity": 3,
+   "test": "Randomize arm order per question. Measure idle before and after each block. Confirm the counter and sampled power agree within 10% across all arms.",
+   "citations": [],
+   "raised_by": 1,
+   "vague": false
+  },
+  {
+   "text": "That relevant instructions or few-shot hints cut tokens and cost per correct answer is widely known from prompt-engineering and context-file cost studies. The novelty rests only on measuring energy on a consumer GPU.",
+   "cause": "prior_art",
+   "severity": 2,
+   "test": "Run a literature search for energy or token cost per correct answer comparing relevant against irrelevant prompts. If such results already exist, the measurement is likely confirmatory rather than new.",
+   "citations": [
+    "arXiv 2602.11988",
+    "arXiv 2611.22238"
+   ],
+   "raised_by": 1,
+   "vague": false
+  }
+ ],
+ "vague": [],
+ "critics_valid": 1,
+ "critics_dropped": [],
+ "critics_planned": 0,
+ "judge_status": "not_applicable",
+ "judge_fallback": false,
+ "degraded": false,
+ "degraded_reason": null,
+ "calls": 1,
+ "input_tokens": 1593,
+ "output_tokens": 1094,
+ "cache_write_tokens": 0,
+ "cache_read_tokens": 0,
+ "cost_usd": 0.028252,
+ "budget_usd": 0.5,
+ "budget_stopped": false,
+ "complete": true,
+ "registered": false,
+ "unverified_citations": []
+}
